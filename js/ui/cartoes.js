@@ -1,0 +1,39 @@
+// Cartões de destaque: pódio (ouro, prata, bronze) e quem mais subiu com a fórmula do usuário.
+import { htmlEscudo, escaparHtml } from '../escudos.js';
+import { formatarPontos } from './tabela.js';
+
+const titulos = (l) => (l.contagem.titulos === 1 ? '1 título' : `${l.contagem.titulos} títulos`);
+
+function cartao(classe, rotulo, linha, base, numero, contexto) {
+  const clube = linha && base.clubes.get(linha.clube);
+  return `<div class="card ${classe}">
+    <div class="lbl">${rotulo}</div>
+    <div class="who">${clube ? htmlEscudo(clube, 26) : ''}<span>${linha ? escaparHtml(linha.clube) : '—'}</span></div>
+    <div class="big">${numero}</div>
+    <div class="ctx">${contexto}</div>
+  </div>`;
+}
+
+export function renderCartoes(el, linhas, linhasPadrao, base) {
+  const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
+  const [a, b, c] = linhas;
+  const vantagem = a && b ? a.total - b.total : 0;
+
+  let subiu = null;
+  let melhor = 0;
+  for (const l of linhas) {
+    const d = (posPadrao.get(l.clube) ?? l.posicao) - l.posicao;
+    if (d > melhor) { melhor = d; subiu = l; }
+  }
+
+  const pts = (l) => (l ? formatarPontos(l.total) : '—');
+  el.innerHTML = [
+    cartao('p1', '1º lugar', a, base, pts(a), a ? `${titulos(a)} no recorte` : ''),
+    cartao('p2', '2º lugar', b, base, pts(b), b ? `${formatarPontos(vantagem)} pts atrás do líder` : ''),
+    cartao('p3', '3º lugar', c, base, pts(c), c ? `${titulos(c)} no recorte` : ''),
+    subiu
+      ? cartao('mv', 'Quem mais subiu com a sua fórmula', subiu, base, `+${melhor}`,
+        `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)
+      : cartao('mv', 'Distância do 1º para o 2º', a, base, `+${formatarPontos(vantagem)}`, 'pontos de vantagem do líder'),
+  ].join('');
+}

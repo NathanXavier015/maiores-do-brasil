@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Os maiores do Brasil</title>
+<meta name="description" content="Ranking histórico dos maiores clubes do futebol brasileiro, montado com a sua fórmula.">
+<link rel="preload" href="fontes/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Os maiores <em>do Brasil</em></h1>
+      <p class="sub" id="subtitulo">Ranking histórico com a <b>sua</b> fórmula</p>
+    </div>
+    <div class="actions" id="acoes"></div>
+  </header>
+
+  <section class="cards" id="cartoes" aria-label="Destaques"></section>
+
+  <div class="layout">
+    <main>
+      <div id="filtros"></div>
+      <div class="tablebox" id="ranking"></div>
+      <p class="sub legenda" id="legenda">A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
+
+      <section class="how">
+        <h3>Como funciona</h3>
+        <p>Cada colocação vira pontos: <i>pontos da colocação × peso da época × bônus de sequência</i>. Depois somam-se estaduais (títulos × pontos por título) e torcida (milhões × relevância internacional do clube).</p>
+        <ul>
+          <li><b>Peso da época:</b> blocos de 10 anos contados a partir da última temporada da base.</li>
+          <li><b>Sequência:</b> bi, tri e tetra seguidos valem mais. No rebaixamento, cada ano a mais na Série B sem subir pesa mais.</li>
+        </ul>
+      </section>
+    </main>
+
+    <aside class="panel" id="formula" aria-label="Sua fórmula">
+      <h2>Sua fórmula</h2>
+      <!-- Controles da fórmula: preenchidos por js/ui/formula.js (Tarefa 7). -->
+      <div id="formula-corpo"></div>
+    </aside>
+  </div>
+
+  <footer>Escudos e logos pertencem aos respectivos clubes e entidades. Projeto de fã, sem fins comerciais.</footer>
+</div>
+</body>
+</html>
