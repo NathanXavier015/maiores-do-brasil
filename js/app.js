@@ -60,6 +60,15 @@ const salvas = () => {
 };
 const gravarAtual = () => gravar(CHAVE_ATUAL, { nome: estado.nomeCfg, cfg: estado.cfg });
 
+// "Fórmula compartilhada", ou "Fórmula compartilhada 2", "… 3" se o nome já estiver em uso.
+function nomeParaCompartilhada() {
+  const existentes = salvas();
+  if (!Object.hasOwn(existentes, NOME_COMPARTILHADA)) return NOME_COMPARTILHADA;
+  let n = 2;
+  while (Object.hasOwn(existentes, `${NOME_COMPARTILHADA} ${n}`)) n++;
+  return `${NOME_COMPARTILHADA} ${n}`;
+}
+
 // Tira o #f=... da URL (mantém o caminho), para que recarregar mostre o estado salvo deste navegador.
 function esquecerLink() {
   if (location.hash.startsWith('#f=')) history.replaceState(null, '', location.pathname + location.search);
@@ -128,7 +137,7 @@ function renderFaixa() {
     + '<button type="button" class="btn primary" data-acao="usar-como-minha">Usar como minha</button></div>';
   el.onclick = (e) => {
     if (!e.target.closest('[data-acao="usar-como-minha"]')) return;
-    salvarComo(NOME_COMPARTILHADA);
+    salvarComo(nomeParaCompartilhada());
   };
 }
 

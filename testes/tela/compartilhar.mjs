@@ -114,6 +114,30 @@ async function verificarAtalhoCelular(browser, url) {
   await contexto.close();
 }
 
+async function verificarDuasAdotadas(browser, url) {
+  const a = await gerarLink(browser, url, 50);
+  const b = await gerarLink(browser, url, 60);
+  assert.notEqual(a.total, b.total);
+  const { contexto, page, erros } = await novoContexto(browser);
+  await page.goto(a.link);
+  await linhas(page).first().waitFor();
+  await page.getByRole('button', { name: 'Usar como minha' }).click();
+  const segunda = await contexto.newPage(); // nova aba: a mesma página só com outro #f= não recarregaria
+  await segunda.goto(b.link);
+  await linhas(segunda).first().waitFor();
+  await segunda.getByRole('button', { name: 'Usar como minha' }).click();
+  assert.equal(await nomeCfg(segunda), 'Fórmula compartilhada 2', 'a segunda adotada ganha outro nome');
+  const seletor = segunda.getByLabel('Minhas fórmulas…');
+  const opcoes = await seletor.locator('option').allInnerTexts();
+  assert.ok(opcoes.includes('Fórmula compartilhada') && opcoes.includes('Fórmula compartilhada 2'), `seletor: ${opcoes}`);
+  await seletor.selectOption({ label: 'Fórmula compartilhada' });
+  assert.equal(await totalSP(segunda), a.total, 'a primeira adotada não foi sobrescrita');
+  await segunda.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula compartilhada 2' });
+  assert.equal(await totalSP(segunda), b.total);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 async function verificarCopiaFalha(browser, url) {
   const contexto = await browser.newContext({ viewport: { width: 1280, height: 900 } }); // sem permissão da área de transferência
   const page = await contexto.newPage();
@@ -194,4 +218,4 @@ async function verificarBloqueado(browser, url) {
   await contexto.close();
 }
 
-await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado]);
+await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado]);
