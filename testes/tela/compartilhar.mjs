@@ -71,6 +71,10 @@ async function verificarCopiaFalha(browser, url) {
   const campo = page.locator('input[data-acao="link-manual"]');
   await campo.waitFor();
   assert.match(await campo.inputValue(), /#f=[A-Za-z0-9_-]+$/, 'link num campo selecionável');
+  const antigo = await campo.inputValue();
+  await campoBR(page).fill('40');
+  assert.equal(await campo.count(), 1, 'campo continua aberto');
+  assert.notEqual(await campo.inputValue(), antigo, 'campo mostra o link da fórmula atual, não o antigo');
   await contexto.close();
 }
 

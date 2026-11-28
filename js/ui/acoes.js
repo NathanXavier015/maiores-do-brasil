@@ -11,6 +11,8 @@ function selecionarTudo(el) {
 
 // ctx: { nomes, salvaAtual, nomeCfg, sugerirNome(), montarLink(), aoSelecionar(valor), aoSalvar(nome), aviso(texto) }
 export function renderAcoes(el, ctx) {
+  // Com o campo do link aberto, ele acompanha sempre a fórmula que está na tela.
+  if (local.link) local.link = ctx.montarLink();
   const selecionado = ctx.nomeCfg === PADRAO ? '__padrao' : (ctx.salvaAtual ? `n:${ctx.salvaAtual}` : '');
   const opcao = (valor, texto) => `<option value="${escaparHtml(valor)}"${valor === selecionado ? ' selected' : ''}>${escaparHtml(texto)}</option>`;
   el.innerHTML = '<label class="vh" for="sel-formulas">Minhas fórmulas…</label>'
