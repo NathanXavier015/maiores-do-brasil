@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ARQUIVOS, montarBase } from '../js/dados.js';
+import { VERSAO_CONFIG, configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from '../js/config.js';
+
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const base = montarBase(textos);
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+
+test('padrão igual à spec', () => {
+  const c = configPadrao(base);
+  const { relevancia, ...torcida } = c.torcida;
+  assert.equal(VERSAO_CONFIG, 1);
+  assert.deepEqual(c, {
+    versao: 1,
+    pontos: {
+      br: { campeao: 12, vice: 6, terceiro: 4, quarto: 4, queda_b: -12, queda_c: -24 },
+      lib: { campeao: 15, vice: 10, semifinal: 5 },
+      cb: { campeao: 6, vice: 3, semifinal: 2 },
+      sul: { campeao: 6, vice: 3, semifinal: 2 },
+      mun: { campeao: 20 },
+    },
+    competicoes: { br: true, lib: true, cb: true, sul: true, mun: true },
+    pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: [3, 3, 2, 2, 1, 1, 1] },
+    sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4], quedas: [2, 3, 4] },
+    estaduais: { ligado: true, pontosPorTitulo: 1 },
+    torcida: { ligado: true, relevancia },
+  });
+  assert.equal(c.torcida.relevancia.Flamengo, 3);
+  assert.equal(c.torcida.relevancia.Vasco, 1);
+  assert.equal(Object.keys(relevancia).length, base.clubes.size);
+  assert.deepEqual(torcida, { ligado: true });
+});
+
+test('mescla parcial', () => {
+  const c = mesclarConfig({ pontos: { br: { campeao: 20 } } }, base);
+  const p = configPadrao(base);
+  p.pontos.br.campeao = 20;
+  assert.deepEqual(c, p);
+});
+
+test('mescla rejeita lixo', () => {
+  const c = mesclarConfig({ pontos: { br: { campeao: 'abc', vice: Infinity, terceiro: NaN } }, pesoHistorico: { pesos: [5] }, estaduais: 7 }, base);
+  assert.equal(c.pontos.br.campeao, 12);
+  assert.equal(c.pontos.br.vice, 6);
+  assert.equal(c.pontos.br.terceiro, 4);
+  assert.deepEqual(c.pesoHistorico.pesos, [5, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(c.estaduais, { ligado: true, pontosPorTitulo: 1 });
+  assert.equal(mesclarConfig({ pesoHistorico: { alcance: 'xyz' } }, base).pesoHistorico.alcance, 'titulos_quedas');
+  assert.deepEqual(mesclarConfig(null, base), configPadrao(base));
+});
+
+test('mescla devolve objeto independente', () => {
+  const entrada = { sequencia: { titulos: [9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } };
+  const c = mesclarConfig(entrada, base);
+  c.sequencia.titulos.push(1);
+  c.pesoHistorico.pesos[0] = 99;
+  c.sequencia.quedas.push(1);
+  c.torcida.relevancia.Flamengo = 0;
+  assert.deepEqual(entrada, { sequencia: { titulos: [9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } });
+  assert.deepEqual(mesclarConfig(null, base), configPadrao(base));
+  assert.equal(configPadrao(base).torcida.relevancia.Flamengo, 3);
+});
+
+test('ida e volta do link', () => {
+  const c = configPadrao(base);
+  c.pontos.lib.campeao = 30;
+  c.competicoes.mun = false;
+  c.torcida.relevancia.Vasco = 2;
+  c.pesoHistorico.pesos[0] = 5;
+  const r = decodificarConfig(codificarConfig(c, base), base);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.cfg, c);
+  assert.deepEqual(decodificarConfig(`  ${codificarConfig(c, base)}\n`, base).cfg, c);
+});
+
+test('link padrão é curto', () => {
+  const s = codificarConfig(configPadrao(base), base);
+  assert.ok(s.length < 30, s);
+  assert.deepEqual(decodificarConfig(s, base), { cfg: configPadrao(base), ok: true });
+});
+
+test('link quebrado', () => {
+  const c = configPadrao(base);
+  c.pontos.br.campeao = 99;
+  c.estaduais.pontosPorTitulo = 3;
+  const s = codificarConfig(c, base);
+  for (const t of ['xx$%', s.slice(0, s.length >> 1), '']) {
+    const r = decodificarConfig(t, base);
+    assert.equal(r.ok, false, t);
+    assert.deepEqual(r.cfg, configPadrao(base));
+  }
+});
+
+test('versão desconhecida', () => {
+  const r = decodificarConfig(b64({ v: 99, d: { pontos: { br: { campeao: 1 } } } }), base);
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.cfg, configPadrao(base));
+});
+
+test('chaves desconhecidas em d são ignoradas', () => {
+  const r = decodificarConfig(b64({ v: 1, d: { foo: 1, pontos: { br: { campeao: 20, zzz: 1 } } } }), base);
+  assert.equal(r.ok, true);
+  assert.equal(r.cfg.pontos.br.campeao, 20);
+  assert.equal('foo' in r.cfg, false);
+});
