@@ -13,7 +13,9 @@ Os dados ficam na pasta `dados/`, em seis arquivos:
 | `mundial.csv` | campeão do Mundial de Clubes |
 | `clubes.csv` | lista de clubes, com sigla, cores, estaduais e torcida |
 
-Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão em `clubes.csv`** (mesmas letras, mesmos acentos). Quando houver mais de um clube na mesma célula, separe com uma barra, assim: `Botafogo/Vasco`.
+Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão em `clubes.csv`** (mesmas letras, mesmos acentos). Quando houver mais de um clube na mesma célula, separe com uma barra, assim: `Botafogo/Vasco`. Célula vazia, ou só com `-`, quer dizer ninguém.
+
+**E um clube que não está em `clubes.csv`?** Por exemplo o Bahia. Pode escrever o nome normalmente, inclusive numa célula com dois clubes (`Bahia/Flamengo`). O site simplesmente ignora esse clube no ranking, e a página de conferência mostra um **aviso** (não um erro). Mas atenção: um clube que **está** em `clubes.csv` escrito de outro jeito (por exemplo `Gremio` em vez de `Grêmio`, ou `são paulo` em minúsculas) é **erro**, e o site só volta a funcionar depois da correção.
 
 ---
 
@@ -26,23 +28,23 @@ Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão
 
 ### 2. Abrir no Excel e acrescentar o novo ano
 1. Abra o arquivo baixado no Excel. Se as colunas aparecerem todas juntas em uma só, use a aba **Dados → Texto para Colunas → Delimitado → Ponto e vírgula**.
+   - Se os acentos aparecerem estranhos (`SÃ£o Paulo`, `GrÃªmio` ou `�`), feche **sem salvar**. Abra uma planilha em branco e use **Dados → De Texto/CSV**, escolha o arquivo e, em "Origem do arquivo", selecione **65001: Unicode (UTF-8)**.
 2. Acrescente **uma linha nova no final** com o ano que terminou e os clubes (veja os exemplos mais abaixo).
 3. Não mude o cabeçalho (a primeira linha) e não apague colunas, mesmo as vazias.
 
 ### 3. Salvar de volta como CSV, mantendo o `;`
 1. No Excel, vá em **Arquivo → Salvar como**.
-2. Em "Tipo", escolha **uma** destas opções, conforme a sua versão do Excel:
-   - **CSV UTF-8 (delimitado por vírgulas)**, ou
-   - **CSV (separado por ponto e vírgula)**.
+2. Em "Tipo", escolha **CSV UTF-8 (delimitado por vírgulas)**. É o único tipo que guarda os acentos (ã, ê, ç) do jeito certo.
+   - **Não use** os outros tipos de CSV ("CSV (separado por vírgulas)", "CSV (separado por ponto e vírgula)", "CSV (MS-DOS)", "CSV (Macintosh)"): eles gravam os acentos em outro formato.
 3. Mantenha o mesmo nome do arquivo (por exemplo `brasileirao.csv`).
 4. Se o Excel avisar que "alguns recursos podem ser perdidos", clique em **Sim** (ou "Manter formato").
 
 ### 4. Conferir se o separador ficou `;`
-O nome "delimitado por vírgulas" confunde: dependendo do Excel em português, o arquivo sai com `;` mesmo assim, e é isso que o site quer. Para ter certeza:
+O nome do tipo diz "delimitado por vírgulas", mas o site precisa de `;`. No Excel em português o arquivo costuma sair com `;` mesmo assim, só que isso depende da configuração do computador. Por isso esta conferência continua necessária:
 1. Clique com o botão direito no arquivo salvo → **Abrir com → Bloco de Notas**.
 2. Olhe a primeira linha. Ela deve ficar assim, com ponto e vírgula entre as palavras:
    `ano;campeao;vice;terceiro;quarto;rebaixados_serie_b;rebaixados_serie_c;fora_da_serie_a`
-3. Se aparecerem vírgulas (`ano,campeao,vice,...`) no lugar dos `;`, o arquivo está errado. Salve de novo usando a **outra** opção do passo 3. Se continuar errado, no Bloco de Notas use **Editar → Substituir**, troque `,` por `;` e salve.
+3. Se aparecerem vírgulas (`ano,campeao,vice,...`) no lugar dos `;`, o arquivo está errado. No Bloco de Notas use **Editar → Substituir**, troque `,` por `;` e salve (se o Bloco de Notas perguntar a codificação, mantenha **UTF-8**).
 
 ### 5. Enviar para o GitHub
 1. No endereço do projeto no GitHub, entre na pasta `dados`.
@@ -52,7 +54,7 @@ O nome "delimitado por vírgulas" confunde: dependendo do Excel em português, o
 
 ### 6. Esperar e conferir
 1. Espere cerca de **1 minuto** para o site se atualizar.
-2. Abra a página de conferência: `https://<usuário>.github.io/maiores-do-brasil/conferencia.html` (troque `<usuário>` pelo nome da conta no GitHub).
+2. Abra a página de conferência. O endereço é o do site com `conferencia.html` no fim. Se a conta no GitHub se chama `seunome`, fica assim: `https://seunome.github.io/maiores-do-brasil/conferencia.html` (troque `seunome` pelo nome da conta).
 3. Se aparecer tudo em ordem, abra a página principal e veja o ranking. Se o navegador mostrar a versão antiga, aperte **Ctrl+F5**.
 4. Se aparecer erro, veja a seção "Se a conferência mostrar erro", no fim deste guia.
 
@@ -96,7 +98,7 @@ nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_s
 Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;
 ```
 
-Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar.
+Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar. Um `-` na célula também quer dizer ninguém.
 
 **Atenção:** o `sul_americana.csv` pode ter o mesmo ano em duas linhas. Em 1998, por exemplo, houve a Conmebol e a Mercosul, então há duas linhas com `1998`. Isso é permitido nesse arquivo, e só nele.
 
@@ -129,7 +131,7 @@ Na planilha:
 ```
 (Em 2020 e 2021 aparecem também Vasco e outros clubes que seguiram o mesmo caminho.)
 
-O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `rebaixados_serie_c` se tiver caído, ou continuado fora, no ano anterior.
+O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `rebaixados_serie_c` se tiver caído, ou continuado fora, no ano anterior. (Clubes que não estão em `clubes.csv` não são conferidos, porque o site os ignora.)
 
 ---
 
@@ -163,14 +165,15 @@ A página `conferencia.html` lista **erros** (o site não aceita os dados até s
 
 | Mensagem (parte dela) | O que significa | O que fazer |
 |---|---|---|
-| `clube "X" não existe em clubes.csv` | O nome está escrito diferente da lista de clubes | Corrija a grafia (acentos e maiúsculas contam) ou acrescente o clube em `clubes.csv` |
+| `clube "X" não existe em clubes.csv — você quis dizer "Y"?` | O nome é de um clube de `clubes.csv` (o "Y"), escrito com outro acento ou maiúscula, ou com os acentos estragados pelo Excel (`SÃ£o Paulo`) | Escreva exatamente como "Y". Se apareceu `Ã`, veja o passo 2 do roteiro e salve como no passo 3 |
+| `clube "X" em ARQUIVO (ano N) não está em clubes.csv e será ignorado.` (aviso) | O clube não está em `clubes.csv` e não conta no ranking (por exemplo o Bahia) | Nada, se for um clube não acompanhado. Se for um clube da lista com erro de digitação (`Flamego`), corrija. Se quiser que ele conte no ranking, acrescente-o em `clubes.csv` |
 | `clube "X" aparece em duas posições` ou `repetido` | O mesmo clube foi escrito duas vezes no mesmo ano (por exemplo campeão e vice) | Apague a repetição |
 | `ano N duplicado` | Há duas linhas com o mesmo ano | Apague uma das linhas (só `sul_americana.csv` pode repetir ano) |
 | `ano inválido` | A coluna `ano` tem texto ou está vazia | Escreva só o número, como `2023` |
 | `coluna "..." faltando no cabeçalho` | A primeira linha foi alterada ou o separador ficou errado | Confira o cabeçalho no Bloco de Notas (passo 4 do roteiro) |
 | `valor inválido em "..."` | Em `clubes.csv`, um número ou uma cor está errado | Use números nas colunas numéricas e cores como `#0033A0` |
 | `clube sem nome` ou `aparece mais de uma vez` | Linha de clube incompleta ou clube duplicado em `clubes.csv` | Preencha o nome ou apague a linha repetida |
-| `em fora_da_serie_a sem estar em rebaixados_serie_b ...` | O clube está como "seguiu fora da Série A", mas não caiu no ano anterior | Coloque-o em `rebaixados_serie_b` no ano em que caiu, ou corrija a coluna |
+| `em fora_da_serie_a sem estar em rebaixados_serie_b ...` ou `em rebaixados_serie_c sem estar em rebaixados_serie_b ...` | O clube está como "seguiu fora da Série A" (ou "caiu para a Série C"), mas no ano anterior não aparece em nenhuma das três colunas de queda | Coloque-o em `rebaixados_serie_b` no ano em que caiu, ou corrija a coluna |
 | `não foi possível carregar (HTTP 404)` | O arquivo não está na pasta `dados` ou mudou de nome | Envie o arquivo de novo, com o nome original |
 | `ano N faltando na sequência` (aviso) | Falta uma linha de um ano no meio da série | Acrescente o ano, se ele existiu; se a competição não foi disputada, pode ignorar |
 
