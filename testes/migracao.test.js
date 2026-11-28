@@ -60,3 +60,10 @@ test('copas', () => {
   assert.equal(linhaDoAno(ler('mundial'), 1963).campeao, 'Santos');
   assert.equal(ler('copa_do_brasil').linhas[0].ano, '1989');
 });
+
+test('CSVs com BOM UTF-8, para o Excel abrir os acentos certos', () => {
+  for (const arq of ['clubes', 'brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial']) {
+    const bytes = readFileSync(new URL(`../dados/${arq}.csv`, import.meta.url));
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${arq}.csv sem BOM`);
+  }
+});

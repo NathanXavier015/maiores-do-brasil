@@ -56,7 +56,7 @@ def linhas_da_aba(ws):
 
 
 def escrever(pasta, nome, cabecalho, linhas):
-    with open(os.path.join(pasta, nome), "w", encoding="utf-8", newline="") as f:
+    with open(os.path.join(pasta, nome), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";", lineterminator="\n")
         w.writerow(cabecalho)
         w.writerows(linhas)
