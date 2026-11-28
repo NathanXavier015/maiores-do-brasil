@@ -45,6 +45,12 @@ async function verificarLink(browser, url) {
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
   await outro.page.getByRole('button', { name: 'Usar como minha' }).click();
   assert.equal(await outro.page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'faixa some');
+  assert.equal(new URL(outro.page.url()).hash, '', 'adotar tira o #f= da URL');
+  await outro.page.reload();
+  await linhas(outro.page).first().waitFor();
+  assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada', 'depois de recarregar, continua a fórmula adotada');
+  assert.equal(await totalSP(outro.page), '1.686');
+  assert.equal(await outro.page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'sem faixa ao recarregar');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Padrão do autor' });
   assert.equal(await totalSP(outro.page), '812');
   assert.equal(await nomeCfg(outro.page), 'Padrão do autor');
@@ -56,6 +62,56 @@ async function verificarLink(browser, url) {
   assert.deepEqual(outro.erros, [], 'sem erros de console');
   await outro.contexto.close();
   assert.deepEqual(erros, [], 'sem erros de console');
+}
+
+// Gera um link de compartilhar com o campeão do Brasileirão valendo `valor`; devolve o link e o total do São Paulo.
+async function gerarLink(browser, url, valor) {
+  const { contexto, page } = await novoContexto(browser);
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await campoBR(page).fill(String(valor));
+  const total = await totalSP(page);
+  await page.getByRole('button', { name: 'Compartilhar' }).click();
+  await aviso(page).getByText('Link copiado').waitFor();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await contexto.close();
+  return { link, total };
+}
+
+const faixaAmigo = (page) => page.getByText('Você está vendo a fórmula de um amigo');
+
+async function verificarEditarLink(browser, url) {
+  const { link } = await gerarLink(browser, url, 50);
+  const { contexto, page, erros } = await novoContexto(browser);
+  await page.goto(link);
+  await linhas(page).first().waitFor();
+  await faixaAmigo(page).waitFor();
+  await campoBR(page).fill('40');
+  assert.equal(new URL(page.url()).hash, '', 'editar a fórmula do amigo tira o #f= da URL');
+  const total = await totalSP(page);
+  await page.reload();
+  await linhas(page).first().waitFor();
+  assert.equal(await campoBR(page).inputValue(), '40', 'a edição continua depois de recarregar');
+  assert.equal(await totalSP(page), total);
+  assert.equal(await nomeCfg(page), 'Minha fórmula (não salva)');
+  assert.equal(await faixaAmigo(page).count(), 0, 'sem faixa ao recarregar');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+async function verificarAtalhoCelular(browser, url) {
+  const { link } = await gerarLink(browser, url, 50);
+  const { contexto, page, erros } = await novoContexto(browser, { width: 390, height: 844 });
+  await page.goto(link);
+  await linhas(page).first().waitFor();
+  const atalho = page.getByRole('link', { name: 'Ajustar fórmula' });
+  assert.ok(await atalho.getAttribute('data-acao'), 'atalho tem atributo data-*');
+  await atalho.click();
+  await page.waitForFunction(() => Math.abs(document.getElementById('formula').getBoundingClientRect().top) < 5);
+  assert.equal(page.url(), link, 'o atalho não troca o #f= da URL');
+  assert.equal(await faixaAmigo(page).count(), 1, 'continua mostrando a fórmula do amigo');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
 }
 
 async function verificarCopiaFalha(browser, url) {
@@ -138,4 +194,4 @@ async function verificarBloqueado(browser, url) {
   await contexto.close();
 }
 
-await rodar('compartilhar', 8767, [verificarLink, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado]);
+await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado]);

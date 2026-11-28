@@ -60,6 +60,11 @@ const salvas = () => {
 };
 const gravarAtual = () => gravar(CHAVE_ATUAL, { nome: estado.nomeCfg, cfg: estado.cfg });
 
+// Tira o #f=... da URL (mantém o caminho), para que recarregar mostre o estado salvo deste navegador.
+function esquecerLink() {
+  if (location.hash.startsWith('#f=')) history.replaceState(null, '', location.pathname + location.search);
+}
+
 function sugerirNome() {
   const existentes = salvas();
   let n = Object.keys(existentes).length + 1;
@@ -73,6 +78,7 @@ function adotar(cfg, nome, salvaAtual) {
   estado.nomeCfg = nome;
   estado.salvaAtual = salvaAtual;
   estado.deAmigo = false;
+  esquecerLink();
   gravarAtual();
   renderizar();
 }
@@ -86,6 +92,7 @@ function aoEditar(cfg) {
   } else {
     estado.nomeCfg = estado.salvaAtual ? estado.salvaAtual + SUFIXO_ALTERADA : 'Minha fórmula (não salva)';
   }
+  esquecerLink();
   gravarAtual();
   renderizar();
 }
@@ -97,7 +104,10 @@ function salvarComo(nome) {
   estado.nomeCfg = nome;
   estado.salvaAtual = ok ? nome : null;
   estado.deAmigo = false;
-  if (ok) gravarAtual();
+  if (ok) {
+    esquecerLink();
+    gravarAtual();
+  }
   renderizar();
   mostrarAviso(ok ? MSG_SALVA : MSG_SEM_ARMAZENAMENTO);
   return ok;
@@ -184,7 +194,16 @@ function carregarInicial() {
   estado.salvaAtual = nomeBase in salvas() ? nomeBase : null;
 }
 
+// "Ajustar fórmula" (celular) rola até o painel sem trocar o #f= da URL.
+function ligarAtalhoFormula() {
+  document.querySelector('[data-acao="ajustar-formula"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    $('formula').scrollIntoView({ block: 'start' });
+  });
+}
+
 async function iniciar() {
+  ligarAtalhoFormula();
   try {
     const { base, erros } = await carregarBase();
     if (!base || erros.length > 0) {
