@@ -1,0 +1,67 @@
+# Maiores do Brasil
+
+Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado.
+
+Sem dependências, sem etapa de build: HTML, CSS e JavaScript puros, com dados em CSV.
+
+## Rodar localmente
+
+```
+python3 -m http.server
+```
+
+Depois abra http://localhost:8000. (O site carrega os CSVs com `fetch`, então não funciona abrindo o `index.html` direto do disco.)
+
+A página `http://localhost:8000/conferencia.html` valida os arquivos de `dados/`.
+
+## Testes
+
+Precisa de Node.js recente, sem instalar pacotes.
+
+```
+npm test
+```
+
+Testes de tela (usam Chromium via Playwright, que precisa estar instalado; cada um sobe o próprio servidor):
+
+```
+node testes/tela/principal.mjs
+node testes/tela/formula.mjs
+node testes/tela/compartilhar.mjs
+node testes/tela/conferencia.mjs
+```
+
+## Estrutura
+
+- `index.html`, `conferencia.html`: as duas páginas.
+- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`) e `js/ui/` (componentes de tela).
+- `css/`: estilos.
+- `dados/`: os CSVs editados pelo autor a cada ano.
+- `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`).
+- `fontes/`: fontes Barlow e Barlow Condensed.
+- `testes/`: testes automatizados e fixtures.
+- `ferramentas/`: script da migração inicial da planilha.
+- `docs/`: especificação e plano.
+
+## Atualizar os dados
+
+Veja [COMO_ATUALIZAR.md](COMO_ATUALIZAR.md), escrito para quem não programa.
+
+## Créditos e licenças
+
+- Escudos e logos pertencem aos respectivos clubes e entidades.
+- As fontes Barlow e Barlow Condensed são distribuídas sob a licença SIL Open Font License; o texto está em `fontes/OFL.txt`.
+
+## Publicar
+
+O site é estático e pode ser servido pelo GitHub Pages.
+
+1. No GitHub, crie um repositório chamado `maiores-do-brasil` (sem README inicial).
+2. No computador, dentro da pasta do projeto:
+   ```
+   git remote add origin https://github.com/<usuário>/maiores-do-brasil.git
+   git push -u origin main
+   ```
+   (Se o trabalho estiver na branch `feat/site`, faça o merge em `main` antes, ou envie `feat/site:main`.)
+3. No repositório, vá em **Settings → Pages → Build and deployment → Source: Deploy from a branch**, escolha a branch `main` e a pasta `/ (root)` e clique em **Save**.
+4. Em cerca de 1 minuto o site estará em `https://<usuário>.github.io/maiores-do-brasil/` e a conferência em `.../conferencia.html`.

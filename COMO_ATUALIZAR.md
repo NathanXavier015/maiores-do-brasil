@@ -1,0 +1,180 @@
+# Como atualizar o site a cada ano
+
+Este guia é para quem cuida dos dados do site. Não precisa saber programar nem usar linha de comando: só Excel (ou outro programa de planilha) e um navegador.
+
+Os dados ficam na pasta `dados/`, em seis arquivos:
+
+| Arquivo | O que guarda |
+|---|---|
+| `brasileirao.csv` | campeão, vice, 3º e 4º do Brasileirão, e quem caiu de divisão |
+| `copa_do_brasil.csv` | campeão, vice e semifinalistas da Copa do Brasil |
+| `libertadores.csv` | campeão, vice e semifinalistas da Libertadores |
+| `sul_americana.csv` | campeão, vice e semifinalistas da Sul-Americana |
+| `mundial.csv` | campeão do Mundial de Clubes |
+| `clubes.csv` | lista de clubes, com sigla, cores, estaduais e torcida |
+
+Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão em `clubes.csv`** (mesmas letras, mesmos acentos). Quando houver mais de um clube na mesma célula, separe com uma barra, assim: `Botafogo/Vasco`.
+
+---
+
+## Roteiro do fim de cada temporada
+
+### 1. Baixar o arquivo atual
+1. Abra o endereço do projeto no GitHub e entre na pasta `dados`.
+2. Clique no arquivo que vai mudar (por exemplo `brasileirao.csv`).
+3. Clique no botão de baixar (ícone de seta para baixo, "Download raw file").
+
+### 2. Abrir no Excel e acrescentar o novo ano
+1. Abra o arquivo baixado no Excel. Se as colunas aparecerem todas juntas em uma só, use a aba **Dados → Texto para Colunas → Delimitado → Ponto e vírgula**.
+2. Acrescente **uma linha nova no final** com o ano que terminou e os clubes (veja os exemplos mais abaixo).
+3. Não mude o cabeçalho (a primeira linha) e não apague colunas, mesmo as vazias.
+
+### 3. Salvar de volta como CSV, mantendo o `;`
+1. No Excel, vá em **Arquivo → Salvar como**.
+2. Em "Tipo", escolha **uma** destas opções, conforme a sua versão do Excel:
+   - **CSV UTF-8 (delimitado por vírgulas)**, ou
+   - **CSV (separado por ponto e vírgula)**.
+3. Mantenha o mesmo nome do arquivo (por exemplo `brasileirao.csv`).
+4. Se o Excel avisar que "alguns recursos podem ser perdidos", clique em **Sim** (ou "Manter formato").
+
+### 4. Conferir se o separador ficou `;`
+O nome "delimitado por vírgulas" confunde: dependendo do Excel em português, o arquivo sai com `;` mesmo assim, e é isso que o site quer. Para ter certeza:
+1. Clique com o botão direito no arquivo salvo → **Abrir com → Bloco de Notas**.
+2. Olhe a primeira linha. Ela deve ficar assim, com ponto e vírgula entre as palavras:
+   `ano;campeao;vice;terceiro;quarto;rebaixados_serie_b;rebaixados_serie_c;fora_da_serie_a`
+3. Se aparecerem vírgulas (`ano,campeao,vice,...`) no lugar dos `;`, o arquivo está errado. Salve de novo usando a **outra** opção do passo 3. Se continuar errado, no Bloco de Notas use **Editar → Substituir**, troque `,` por `;` e salve.
+
+### 5. Enviar para o GitHub
+1. No endereço do projeto no GitHub, entre na pasta `dados`.
+2. Clique em **Add file → Upload files**.
+3. Arraste o arquivo salvo para a janela (ou use "choose your files"). Ele substitui o antigo, pois tem o mesmo nome.
+4. Role a página até o fim e clique em **Commit changes**.
+
+### 6. Esperar e conferir
+1. Espere cerca de **1 minuto** para o site se atualizar.
+2. Abra a página de conferência: `https://<usuário>.github.io/maiores-do-brasil/conferencia.html` (troque `<usuário>` pelo nome da conta no GitHub).
+3. Se aparecer tudo em ordem, abra a página principal e veja o ranking. Se o navegador mostrar a versão antiga, aperte **Ctrl+F5**.
+4. Se aparecer erro, veja a seção "Se a conferência mostrar erro", no fim deste guia.
+
+---
+
+## Exemplo de uma linha de cada arquivo
+
+**brasileirao.csv** (cabeçalho e uma linha de 2020):
+```
+ano;campeao;vice;terceiro;quarto;rebaixados_serie_b;rebaixados_serie_c;fora_da_serie_a
+2020;Flamengo;Internacional;Galo;São Paulo;Botafogo/Vasco;;Cruzeiro
+```
+
+**copa_do_brasil.csv**:
+```
+ano;campeao;vice;semifinalistas
+1989;Grêmio;;Flamengo
+```
+
+**libertadores.csv**:
+```
+ano;campeao;vice;semifinalistas
+1962;Santos;;
+```
+
+**sul_americana.csv**:
+```
+ano;campeao;vice;semifinalistas
+1993;Botafogo;;Galo
+```
+
+**mundial.csv**:
+```
+ano;campeao
+1962;Santos
+```
+
+**clubes.csv**:
+```
+nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo
+Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;
+```
+
+Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar.
+
+**Atenção:** o `sul_americana.csv` pode ter o mesmo ano em duas linhas. Em 1998, por exemplo, houve a Conmebol e a Mercosul, então há duas linhas com `1998`. Isso é permitido nesse arquivo, e só nele.
+
+---
+
+## As colunas de queda de divisão do Brasileirão
+
+Servem para o site saber em que divisão cada clube esteve. Escreva o clube **no ano em que ele caiu** ou, depois, enquanto continuou fora da Série A.
+
+- **`rebaixados_serie_b`**: clubes que caíram da Série A para a Série B naquele ano.
+- **`rebaixados_serie_c`**: clubes que caíram da Série B para a Série C naquele ano.
+- **`fora_da_serie_a`**: clubes que **já tinham caído antes** e **seguiram fora da Série A** naquele ano (continuaram na B sem subir, ou na C).
+- Se o clube voltou para a Série A, ele simplesmente **não aparece** em nenhuma das três colunas naquele ano.
+
+**Exemplo, o Cruzeiro:**
+
+| Ano | O que aconteceu | Onde aparece |
+|---|---|---|
+| 2019 | Caiu para a Série B | `rebaixados_serie_b` |
+| 2020 | Seguiu na B, sem subir | `fora_da_serie_a` |
+| 2021 | Seguiu na B, sem subir | `fora_da_serie_a` |
+| 2022 | Subiu de volta | em nenhuma coluna |
+
+Na planilha:
+```
+2019;Flamengo;Santos;Palmeiras;Grêmio;Cruzeiro;;
+2020;Flamengo;Internacional;Galo;São Paulo;Botafogo/Vasco;;Cruzeiro
+2021;Galo;Flamengo;Palmeiras;;Grêmio;;Vasco/Cruzeiro
+2022;Palmeiras;Internacional;Fluminense;Corinthians;;;
+```
+(Em 2020 e 2021 aparecem também Vasco e outros clubes que seguiram o mesmo caminho.)
+
+O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `rebaixados_serie_c` se tiver caído, ou continuado fora, no ano anterior.
+
+---
+
+## Como adicionar um clube novo
+
+1. Baixe `clubes.csv` (como no passo 1 do roteiro) e abra no Excel.
+2. Acrescente uma linha no final, preenchendo todas as colunas:
+   - `nome`: o nome como será escrito em todos os outros arquivos;
+   - `sigla`: 3 letras maiúsculas, sem repetir a de outro clube (ex.: `CRU`);
+   - `estaduais`: quantidade de títulos estaduais;
+   - `torcida_milhoes`: tamanho da torcida, em milhões;
+   - `relevancia_internacional`: número de 1 a 3 (veja os clubes já cadastrados para comparar);
+   - `cor_primaria` e `cor_secundaria`: cores em formato `#RRGGBB`, como `#0033A0`;
+   - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores.
+3. Salve como CSV mantendo o `;` e envie (passos 3, 4 e 5 do roteiro).
+4. Se tiver o arquivo do escudo, veja a próxima seção.
+
+## Como adicionar um escudo
+
+1. Prepare a imagem em **SVG** ou **WebP**, com até cerca de 20 KB.
+2. Dê a ela o nome da sigla **em letras minúsculas**, com a extensão. Exemplo: o Cruzeiro (`CRU`) vira `cru.svg`.
+3. No GitHub, abra a pasta `img`, depois `escudos`. Clique em **Add file → Upload files**, arraste a imagem e clique em **Commit changes**.
+4. Abra o `clubes.csv` e, na linha do clube, escreva o nome do arquivo na coluna `escudo` (exemplo: `cru.svg`). Salve e envie como no roteiro.
+5. Espere cerca de 1 minuto e confira no site. Clube sem nome de arquivo na coluna `escudo` continua com o escudo desenhado pelo site.
+
+---
+
+## Se a conferência mostrar erro
+
+A página `conferencia.html` lista **erros** (o site não aceita os dados até serem corrigidos) e **avisos** (só um alerta, o site funciona). Cada mensagem diz o arquivo, a linha ou o ano e o problema.
+
+| Mensagem (parte dela) | O que significa | O que fazer |
+|---|---|---|
+| `clube "X" não existe em clubes.csv` | O nome está escrito diferente da lista de clubes | Corrija a grafia (acentos e maiúsculas contam) ou acrescente o clube em `clubes.csv` |
+| `clube "X" aparece em duas posições` ou `repetido` | O mesmo clube foi escrito duas vezes no mesmo ano (por exemplo campeão e vice) | Apague a repetição |
+| `ano N duplicado` | Há duas linhas com o mesmo ano | Apague uma das linhas (só `sul_americana.csv` pode repetir ano) |
+| `ano inválido` | A coluna `ano` tem texto ou está vazia | Escreva só o número, como `2023` |
+| `coluna "..." faltando no cabeçalho` | A primeira linha foi alterada ou o separador ficou errado | Confira o cabeçalho no Bloco de Notas (passo 4 do roteiro) |
+| `valor inválido em "..."` | Em `clubes.csv`, um número ou uma cor está errado | Use números nas colunas numéricas e cores como `#0033A0` |
+| `clube sem nome` ou `aparece mais de uma vez` | Linha de clube incompleta ou clube duplicado em `clubes.csv` | Preencha o nome ou apague a linha repetida |
+| `em fora_da_serie_a sem estar em rebaixados_serie_b ...` | O clube está como "seguiu fora da Série A", mas não caiu no ano anterior | Coloque-o em `rebaixados_serie_b` no ano em que caiu, ou corrija a coluna |
+| `não foi possível carregar (HTTP 404)` | O arquivo não está na pasta `dados` ou mudou de nome | Envie o arquivo de novo, com o nome original |
+| `ano N faltando na sequência` (aviso) | Falta uma linha de um ano no meio da série | Acrescente o ano, se ele existiu; se a competição não foi disputada, pode ignorar |
+
+Se tudo parecer certo e o erro continuar:
+1. Reabra o arquivo no Bloco de Notas e confira o separador `;` (passo 4 do roteiro).
+2. Apague a linha nova que você acrescentou, envie de novo e veja se o erro some. Assim você descobre onde está o problema.
+3. Em último caso, no GitHub abra o arquivo, clique em **History** e volte para a versão anterior que funcionava.
