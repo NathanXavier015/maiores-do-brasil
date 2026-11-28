@@ -1,0 +1,289 @@
+# Ranking dos Maiores Clubes Brasileiros — Design
+
+Data: 2026-11-28
+Origem: planilha `Ranking_Maiores_brasileiros.xlsx` do autor (abas Times, Rankings, Brasileirão, Libertadores, Copa do Brasil, Sul-americana, Mundial).
+
+## 1. Intenção e o porquê
+
+Hoje o autor mantém uma planilha que calcula quais são os maiores clubes do Brasil a partir do desempenho em competições nacionais, internacionais e estaduais desde 1961. Os pesos da conta (pontos por colocação, peso de cada época, bônus por bicampeonato etc.) refletem as convicções dele.
+
+O objetivo é transformar isso num **site público** onde **qualquer pessoa monta o seu próprio ranking**: o site guarda a base de resultados e a estrutura da fórmula; o usuário ajusta as constantes e as regras conforme o que acredita, vê o ranking resultante e **compartilha com os amigos**. Os valores padrão são os da planilha do autor.
+
+O valor do produto está em duas coisas: (1) liberdade real para discordar da fórmula — não só dos números, mas das regras (peso histórico, bônus de sequência, estaduais, torcida); (2) poder mostrar a alguém "o meu ranking" com um link.
+
+## 2. Objetivos, não-objetivos e anti-objetivos
+
+**Objetivos**
+- Ranking geral, por competição e por período, recalculado instantaneamente a cada ajuste.
+- Todas as constantes e regras da seção 5 configuráveis pelo usuário, com os valores padrão da seção 6.
+- Salvar configurações no navegador (várias, com nome) sem cadastro.
+- Compartilhar por link: quem abre vê exatamente a mesma configuração e ranking, e pode adotá-la como sua.
+- Atualização anual da base pelo autor, simples e sem instalar nada.
+- Base preparada para receber novos clubes; lançamento com os 13 clubes atuais.
+
+**Não-objetivos (fora desta versão)**
+- Contas de usuário, login, servidor ou banco de dados.
+- Página de administração com login.
+- Compartilhar como imagem.
+- Estaduais registrados ano a ano (a base tem só a quantidade de títulos por clube).
+- App nativo de celular.
+
+**Anti-objetivos (falharia mesmo "funcionando")**
+- Depender de framework, etapa de build ou bibliotecas externas.
+- Um erro de digitação na base quebrar o site em silêncio ou produzir ranking errado sem aviso.
+- Ranking cujos pontos o usuário não consegue entender de onde vieram.
+- Link compartilhado que abre um ranking diferente do que o remetente viu (com a mesma base).
+
+## 3. Restrições
+
+- **Zero dependências em tempo de execução**: HTML, CSS e JavaScript puro, sem build. Nenhuma biblioteca de terceiros, nem por CDN.
+- Hospedagem estática gratuita (GitHub Pages).
+- Interface em português do Brasil; funciona bem no celular (o compartilhamento será majoritariamente por WhatsApp).
+- O autor não é obrigado a usar linha de comando: a atualização anual deve ser possível só com Excel e o site do GitHub.
+
+## 4. Abordagens consideradas
+
+| | Abordagem | Prós | Contras |
+|---|---|---|---|
+| **A (escolhida)** | Site estático + arquivos CSV no repositório | Zero dependências; hospedagem grátis; mantém o modelo mental "uma linha por ano em cada aba"; dados conferidos antes de publicar | Passo manual anual (enviar o CSV pelo GitHub) |
+| B | Site estático lendo Google Sheets publicada | Atualiza sem republicar | Depende do Google; uma coluna renomeada quebra o site sem conferência prévia; mais lento |
+| C | Framework (React etc.) | Bom para apps grandes | Dezenas de dependências e build — contradiz a restrição principal |
+
+O autor escolheu **A**, pela simplicidade e por a atualização ser anual.
+
+## 5. Modelo de cálculo
+
+### 5.1 Eventos
+
+A base é convertida numa lista de **eventos**: `(clube, competição, ano, tipo)`, com tipo ∈ {campeão, vice, terceiro, quarto, semifinal, rebaixamento, temporada fora da Série A}. Os pontos de cada evento:
+
+```
+pontos(evento) = base(competição, tipo) × pesoHistórico(evento) × multiplicadorSequência(evento)
+```
+
+Total do clube:
+
+```
+total = Σ pontos(eventos do clube nas competições ligadas)
+      + (estaduais ligados ? títulosEstaduais × pontosPorEstadual : 0)
+      + (torcida ligada   ? torcidaMilhões × relevânciaInternacional(clube) : 0)
+```
+
+### 5.2 Pontos base por competição (configuráveis)
+
+| Competição | Posições configuráveis |
+|---|---|
+| Brasileirão | 1º, 2º, 3º, 4º, queda para Série B, queda para Série C |
+| Libertadores | campeão, vice, semifinalista |
+| Copa do Brasil | campeão, vice, semifinalista |
+| Sul-Americana (inclui Mercosul/Conmebol) | campeão, vice, semifinalista |
+| Mundial | só campeão |
+
+Rebaixamentos têm valor negativo. O usuário também pode **desligar uma competição inteira**.
+
+### 5.3 Peso histórico
+
+- Liga/desliga. Desligado → peso 1 para tudo.
+- Ligado → o usuário escolhe o **alcance**: (a) só títulos e rebaixamentos (inclui temporadas fora da Série A), ou (b) todas as pontuações.
+- O peso vem do **bloco de 10 anos** em que o evento ocorreu. Blocos são contados para trás a partir da **última temporada presente na base**: com base até 2025 → 2016–2025, 2006–2015, 1996–2005, 1986–1995, 1976–1985, 1966–1975, 1956–1965 (este parcial). O usuário define o peso de cada bloco.
+- Os pesos são associados à **posição do bloco** ("mais recente", "2º mais recente"…), não aos anos. Quando 2026 entrar na base, os blocos andam um ano e os pesos acompanham.
+- O número de blocos é o necessário para cobrir o ano mais antigo da base.
+
+### 5.4 Bônus por sequência
+
+- Liga/desliga. Ligado → alcance: (a) só títulos, ou (b) títulos e rebaixamentos.
+- **Títulos**: títulos consecutivos do mesmo clube na **mesma competição** em anos seguidos. O 1º título da sequência vale normal; o 2º usa o multiplicador "bi", o 3º "tri", do 4º em diante "tetra+". Ex.: campeão 2019, 2020, 2021 → ×1, ×2, ×3. O app detecta as sequências automaticamente.
+- "Ano seguido" = ano civil seguinte. Se a competição não teve edição num ano, a sequência quebra. *Decidido pelo autor.*
+- **Rebaixamentos**: a queda é registrada no ano da temporada em que o clube caiu. Depois, **cada temporada disputada fora da Série A que termina sem acesso** gera um evento "temporada fora", registrado no ano dessa temporada, com base = valor de "queda para Série B" e multiplicador pela posição na sequência (2º evento, 3º, 4º+). A temporada em que o clube conquista o acesso não gera evento. Ex. (padrões): Cruzeiro cai em 2019 → −12; fica na B em 2020 sem subir → −24; fica em 2021 sem subir → −36; sobe em 2022 → nada. Botafogo cai em 2020 e sobe em 2021 → só −12. Isso reproduz as colunas Série B / B² / B³ da planilha.
+- **Queda para a Série C** (clube que já estava fora da Série A e cai mais uma divisão): nessa temporada o evento é "queda para Série C" no lugar do evento "temporada fora", e ele conta como mais um passo da sequência (recebe o multiplicador correspondente). *Chamada do designer.*
+- Com o bônus desligado ou com alcance "só títulos", as temporadas fora não geram pontos — só o ano da queda conta. *Chamada do designer, coerente com a regra do autor.*
+- Multiplicadores de títulos e de rebaixamentos são configuráveis separadamente.
+- Peso histórico e sequência se multiplicam.
+
+### 5.5 Estaduais
+
+- Liga/desliga. Pontos = quantidade de títulos estaduais × pontos por título (configurável).
+- Sem ano por título: não recebem peso histórico nem bônus, e **não aparecem nos rankings por período**. A interface avisa isso onde for relevante.
+
+### 5.6 Torcida e relevância internacional
+
+- Liga/desliga. Pontos = torcida (milhões) × relevância internacional do clube.
+- A torcida é dado da base (mantido pelo autor). A relevância internacional é **configurável por clube** pelo usuário, com padrão = valor da planilha.
+- Sem ano: mesmo tratamento dos estaduais nos rankings por período.
+
+## 6. Valores padrão
+
+Reproduzem a planilha, exceto onde indicado.
+
+| Parâmetro | Padrão |
+|---|---|
+| Brasileirão 1º / 2º / 3º / 4º | 12 / 6 / 4 / 4 |
+| Queda para Série B / Série C | −12 / −24 |
+| Libertadores campeão / vice / semi | 15 / 10 / 5 |
+| Copa do Brasil campeão / vice / semi | 6 / 3 / 2 |
+| Sul-Americana campeão / vice / semi | 6 / 3 / 2 |
+| Mundial campeão | 20 |
+| Peso histórico | ligado, só títulos e rebaixamentos |
+| Pesos por bloco (mais recente → mais antigo) | 3, 3, 2, 2, 1, 1, 1 |
+| Bônus por sequência | ligado, títulos e rebaixamentos |
+| Multiplicadores títulos bi / tri / tetra+ | 2 / 3 / 4 |
+| Multiplicadores rebaixamento 2ª / 3ª / 4ª+ temporada fora | 2 / 3 / 4 |
+| Estaduais | ligado, 1 ponto por título |
+| Torcida | ligada |
+| Relevância internacional | por clube, conforme planilha |
+| Competições | todas ligadas |
+
+Dados por clube vindos da planilha:
+
+| Clube | Estaduais | Torcida (mi) | Relevância |
+|---|---|---|---|
+| Galo | 50 | 5 | 1 |
+| Athletico | 26 | 3 | 1 |
+| Botafogo | 21 | 2 | 2 |
+| Corinthians | 31 | 30 | 3 |
+| Cruzeiro | 38 | 9 | 2 |
+| Flamengo | 39 | 42 | 3 |
+| Fluminense | 33 | 2 | 1 |
+| Grêmio | 43 | 9 | 2 |
+| Internacional | 46 | 7 | 2 |
+| Palmeiras | 26 | 13 | 2 |
+| São Paulo | 22 | 17 | 3 |
+| Santos | 22 | 7 | 3 |
+| Vasco | 24 | 9 | 1 |
+
+**Diferenças conhecidas em relação à planilha** (o ranking padrão não será idêntico, e isso é esperado):
+- A planilha usa épocas por competição (ex.: peso 2 começa em 1986 no Brasileirão, 1989 na Libertadores, 1992 no Mundial) e peso 3 a partir de 2006. O app usa blocos de 10 anos comuns a todas as competições.
+- Na planilha os multiplicadores de sequência foram digitados à mão e variam caso a caso (×2 na maioria, mas há ×3, ×4 e ×5, como Santos 1963–65 e São Paulo 2008); o app detecta sequências automaticamente e aplica os multiplicadores configurados.
+- O 4º lugar do Brasileirão vale às vezes 3, às vezes 4 na planilha; o app usa um único valor.
+
+## 7. Rankings e filtros
+
+- **Geral**: soma de tudo que estiver ligado.
+- **Por competição**: Brasileirão, Libertadores, Copa do Brasil, Sul-Americana, Mundial, Estaduais, Torcida.
+- **Por período**, com dois modos à escolha do usuário:
+  - *Blocos móveis* — os mesmos blocos do peso histórico (2016–2025 …);
+  - *Década real* — 1961–1970, 1971–1980 … 2021–2030 (como a planilha).
+  Nos rankings por período só entram eventos com ano; estaduais e torcida ficam de fora com aviso.
+- Período e competição podem ser combinados (ex.: Libertadores em 2011–2020).
+- Ordenação automática decrescente; empates dividem a posição.
+- **Transparência**: ao abrir um clube, o usuário vê a decomposição dos pontos (por competição, por período e a lista de eventos com base × peso × multiplicador). Atende o anti-objetivo "pontos inexplicáveis".
+- **Leitura do detalhamento** (*decidido pelo autor após o protótipo*): eventos ordenados do mais recente para o mais antigo, fluindo **na vertical em colunas** — preenche a coluna da esquerda de cima a baixo, depois a do meio, depois a da direita (até 3 colunas; 1 no celular). Estaduais e torcida, que não têm ano, aparecem no início.
+- **Protótipo aprovado**: https://claude.ai/artifact/XraD3mfhHSvL9s9pKGx6mo — referência visual para o construtor (cartões do pódio, filtros em pílula, tabela com escudos e setas de variação vs. fórmula padrão, painel "Sua fórmula"). O código do protótipo é descartável.
+
+## 8. Salvar e compartilhar
+
+- **Configuração** = um objeto com todos os parâmetros da seção 5, com um número de versão do formato.
+- **Salvar**: no `localStorage` do navegador. Várias configurações com nome; uma "atual". Se o armazenamento não estiver disponível (aba anônima etc.), o app funciona normalmente sem salvar.
+- **Compartilhar**: botão gera um link com a configuração codificada no fragmento da URL (`#…`). Quem abre vê a mesma configuração e ranking, com destaque "ranking compartilhado", e pode clicar em "usar como minha" (salva localmente).
+- O link carrega só a configuração; o ranking é recalculado com a base atual. Depois de uma atualização anual o resultado do link muda conforme os novos dados. *Chamada do designer.*
+- Links de versões antigas do formato continuam abrindo (parâmetros ausentes assumem o padrão).
+- O app avisa que o que foi salvo vale só para aquele navegador e sugere guardar o link como backup.
+
+## 9. Base de dados e atualização anual
+
+### 9.1 Arquivos
+
+Na pasta `dados/` do repositório, CSV em UTF-8, separador `;` (padrão do Excel em português), primeira linha com cabeçalho. Vários clubes numa mesma célula são separados por `/` (convenção já usada na planilha, ex.: `Palmeiras/Botafogo`). Célula vazia ou `-` = ninguém.
+
+- `clubes.csv`: `nome; estaduais; torcida_milhoes; relevancia_internacional`
+- `brasileirao.csv`: `ano; campeao; vice; terceiro; quarto; rebaixados_serie_b; rebaixados_serie_c; fora_da_serie_a`
+  - `fora_da_serie_a` = clubes que disputaram esta temporada fora da Série A (por terem caído antes) e **terminaram sem conquistar o acesso** (as colunas B²/B³ da planilha). Clube que sobe no ano não é listado. A posição na sequência é derivada encadeando os anos.
+  - `rebaixados_serie_c` = clubes que, nesta temporada, estavam fora da Série A e caíram para a Série C. Não repetir o clube em `fora_da_serie_a` no mesmo ano.
+- `libertadores.csv`, `copa_do_brasil.csv`, `sul_americana.csv`: `ano; campeao; vice; semifinalistas`
+- `mundial.csv`: `ano; campeao`
+
+Só clubes presentes em `clubes.csv` entram no ranking. Os CSVs registram apenas colocações, **nunca pontos**.
+
+### 9.2 Migração inicial
+
+Conversão única da planilha atual para esses CSVs, **copiando os fatos como estão na planilha** (sem pesquisa histórica para corrigi-la), feita pelo construtor (o script de conversão não vai para o site). Normalizar nomes (ex.: "Gremio" → "Grêmio"), tratar `-` e células com dois clubes. Caso especial decidido pelo autor: Fluminense fica **como na planilha** — 1996 em `rebaixados_serie_b` e 1997 em `fora_da_serie_a` (2º passo da sequência; com os padrões dá −12 × 2 × peso 2 = −48, o mesmo valor da planilha); nada em 1998–1999. A coluna mista "Serie B²/C" da planilha vai para `fora_da_serie_a`. Entregar ao autor um relatório comparando o total de cada clube com a configuração padrão do app vs. o total da planilha, explicando as diferenças pelas razões da seção 6.
+
+### 9.3 Página de conferência (só para o autor)
+
+`conferencia.html`, publicada mas não linkada da página principal. Lê os CSVs e lista problemas:
+- erros (impedem cálculo correto): nome de clube que não existe em `clubes.csv` aparecendo numa competição com clubes cadastrados; ano duplicado; mesmo clube em duas posições no mesmo ano e competição; clube em `fora_da_serie_a` ou `rebaixados_serie_c` sem estar, no ano anterior, em `rebaixados_serie_b`, `fora_da_serie_a` ou `rebaixados_serie_c`; arquivo ou coluna faltando;
+- avisos: ano faltando na sequência; nome desconhecido (pode ser clube não acompanhado).
+Mostra também o ranking com a configuração padrão, para o autor conferir antes e depois de atualizar.
+
+Na página principal, se a base tiver erro, o site mostra um aviso claro em vez de um ranking possivelmente errado.
+
+### 9.4 Roteiro anual do autor
+
+1. Abrir o CSV da competição no Excel, acrescentar a linha do ano, salvar como "CSV UTF-8 (delimitado por ponto e vírgula)".
+2. No site do GitHub, enviar o arquivo para a pasta `dados/` (Add file → Upload files → Commit).
+3. Aguardar ~1 minuto e abrir `conferencia.html`.
+
+O construtor entrega esse roteiro como `COMO_ATUALIZAR.md`, com capturas de tela ou passos exatos, incluindo como adicionar um clube novo.
+
+## 10. Interface e identidade visual
+
+**Pedido do autor:** visual chamativo, com **escudos dos clubes** e **logos das competições**, tomando como modelo os sites de esporte do Canal do Canedo (`vcanedo88.github.io/simulador-brasileirao` e `vcanedo88.github.io/ranking-freguesias/g12.html`).
+
+**O que tomar dos modelos** (estudados a partir do código público deles):
+- Fundo branco, muito respiro, tipografia sans geométrica e pesada (Poppins/Montserrat) com títulos grandes em negrito e uma palavra do título na cor de destaque.
+- **Cartões de destaque** no topo: escudo + nome do clube + número grande em negrito + uma linha de contexto, com um filete colorido em cima do cartão (ex.: "Líder", "Maior campeão de Libertadores", "Quem mais subiu com a sua fórmula", "Maior distância para o 2º").
+- **Tabela limpa** com escudo em cada linha, cabeçalho em versalete pequeno, linhas finas cinza, faixa colorida suave para destacar posições (ex.: top 4).
+- **Abas** no topo (Ranking · Por competição · Por período · Como funciona) e **filtros em botões-pílula** (selecionado = preenchido escuro).
+- Logo da competição ao lado do título quando a visão é de uma competição.
+- No celular, colunas secundárias somem e os cartões viram carrossel/coluna.
+
+**O que não copiar:** a marca, as cores e os elementos de identidade do Canal do Canedo (roxo #400078, assinatura "@vcanedo", logos do canal). O app tem paleta e nome próprios. *Chamada do designer:* paleta clara com uma cor de destaque própria (sugestão: verde-bandeira escuro com dourado para os pódios), a definir pelo construtor.
+
+**Escudos e logos — regras técnicas:**
+- Arquivos **locais no repositório** (SVG ou WebP pequenos, ou embutidos num `escudos.js` como os modelos fazem). Nada carregado de sites externos em tempo de uso.
+- Fonte também local (arquivos da fonte no repositório, licença SIL OFL), sem Google Fonts — mantém a restrição de zero dependências externas.
+- `clubes.csv` ganha a coluna `escudo` (nome do arquivo). Clube sem escudo mostra o escudo provisório do protótipo (formato de escudo nas cores do clube, com a sigla), para que adicionar clubes nunca quebre a tela; por isso `clubes.csv` também traz `sigla`, `cor_primaria` e `cor_secundaria`.
+- Rodapé com o crédito "Escudos e logos pertencem aos respectivos clubes e entidades", como nos modelos. Site sem fins comerciais.
+- Obter os arquivos de escudos e logos fica com o construtor (ex.: Wikimedia Commons); se não conseguir baixá-los, pede ao autor.
+
+**Rascunho da página principal:**
+
+```
+┌──────────────────────────────────────────────────────┐
+│ Ranking · Por competição · Por período · Como funciona│
+├──────────────────────────────────────────────────────┤
+│ Os Maiores do Brasil  · com a SUA fórmula             │
+│ base até 2025 · [Minhas configs ▾] [Compartilhar]     │
+├──────────┬──────────┬──────────┬─────────────────────┤
+│▔▔▔▔▔▔▔▔▔ │▔▔▔▔▔▔▔▔▔ │▔▔▔▔▔▔▔▔▔ │▔▔▔▔▔▔▔▔▔             │
+│(SPFC) 1º │(FLA) 2º  │(PAL) 3º  │ Maior distância      │
+│  806     │  778     │  693     │  +28 pts             │
+│ São Paulo│ Flamengo │ Palmeiras│ 1º para o 2º         │
+├──────────┴──────────┴──────────┴─────────────────────┤
+│ Competição: [Todas] [BR] [LIB] [CB] [SUL] [MUN]        │
+│ Período:    [Tudo] [Blocos] [Décadas]                  │
+├──────────────────────────────────────────────────────┤
+│ #   CLUBE           BR   LIB  CB  SUL  MUN  EST  TOR  TOTAL│
+│ 1  (esc) São Paulo  341  165  31  36   160  22   51   806 │
+│ 2  (esc) Flamengo   ...                                    │
+├──────────────────────────────────────────────────────┤
+│ ⚙ Ajustar a fórmula  (gaveta lateral; no celular, aba)│
+└──────────────────────────────────────────────────────┘
+ Escudos e logos pertencem aos respectivos clubes e entidades.
+```
+
+Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao clicar num clube abre o detalhamento (seção 7). O ranking atualiza ao vivo a cada ajuste; controles condicionais só aparecem quando a regra correspondente está ligada.
+
+## 11. Decidido pelo autor
+
+- Opção A (site estático + CSV), mínimo de dependências.
+- Peso histórico opcional, com alcance "títulos e rebaixamentos" ou "tudo"; peso por bloco de 10 anos contado da data atual para trás (operacionalizado como "última temporada da base").
+- Pontos configuráveis por competição e posição, com o conjunto de posições da seção 5.2.
+- Relevância internacional configurável por clube.
+- Bônus por sequência opcional, alcance "títulos" ou "títulos e rebaixamentos"; rebaixamento em sequência = cair e não voltar no ano seguinte; tri mais bonificado que bi.
+- Estaduais opcionais, contados pela quantidade de títulos.
+- Filtro por período com modo "blocos" e modo "década real".
+- Salvar sem cadastro (navegador) e compartilhar por link.
+- Lançar com os 13 clubes da planilha, preparado para novos clubes.
+- Migração copia a planilha como está; Fluminense 1996–1997 registrado como na planilha.
+- Sequência de títulos por anos civis consecutivos.
+- Visual chamativo com escudos dos clubes e logos das competições, tendo como modelo os sites do Canal do Canedo.
+- Todas as propostas do designer nas conversas foram aprovadas.
+
+## 12. Deixado ao construtor
+
+- Estrutura de arquivos JS/CSS, paleta exata e nome do site, dentro das diretrizes da seção 10.
+- Formato exato de codificação da configuração na URL (compacto e versionado).
+- Parser de CSV próprio (tolerar `,` como separador também é bem-vindo).
+- Testes do motor de cálculo (recomendado: casos com resultado conhecido, incluindo Cruzeiro 2019–2021 e sequências de títulos).
+- Como apresentar a decomposição de pontos de cada clube.

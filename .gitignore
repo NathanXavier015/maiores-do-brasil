@@ -1,0 +1,4 @@
+node_modules/
+*.xlsx
+.superpowers/
+ferramentas/__pycache__/
