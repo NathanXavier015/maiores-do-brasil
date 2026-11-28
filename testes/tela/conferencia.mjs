@@ -33,9 +33,25 @@ async function verificarBaseComErro(browser, url) {
   const lista = await page.locator('#erros').innerText();
   assert.ok(lista.includes('duplicado'), 'erro de ano duplicado');
   assert.ok(lista.includes('Gremio'), 'erro citando Gremio');
+  assert.ok(lista.includes('você quis dizer "Grêmio"?'), 'erro sugere Grêmio');
   assert.ok(!(await page.locator('body').innerText()).includes('Nenhum erro encontrado'));
   assert.deepEqual(erros, []);
   await contexto.close();
 }
 
-rodar('conferencia', 8768, [verificarBaseBoa, verificarBaseComErro]);
+async function verificarClubeNaoAcompanhado(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.route('**/dados/brasileirao.csv', async (rota) => {
+    const resposta = await rota.fetch();
+    const texto = await resposta.text();
+    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Bahia;Palmeiras;') });
+  });
+  await page.goto(paginaConferencia(url));
+  await page.locator('#ranking tbody tr').first().waitFor();
+  assert.ok((await page.locator('#erros').innerText()).includes('Nenhum erro encontrado'), 'Bahia não é erro');
+  assert.ok((await page.locator('#avisos').innerText()).includes('clube "Bahia" em brasileirao.csv (ano 1978) não está em clubes.csv e será ignorado.'), 'aviso do Bahia');
+  assert.deepEqual(erros, []);
+  await contexto.close();
+}
+
+rodar('conferencia', 8768, [verificarBaseBoa, verificarBaseComErro, verificarClubeNaoAcompanhado]);

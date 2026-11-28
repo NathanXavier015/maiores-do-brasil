@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase, validarBase, carregarBase } from '../js/dados.js';
+import { configPadrao } from '../js/config.js';
+import { calcularRanking } from '../js/calculo.js';
 
 const ler = (pasta, arq) => readFileSync(new URL(`${pasta}/${arq}`, import.meta.url), 'utf8');
 const textos = (pasta) => Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, ler(pasta, a)]));
@@ -39,12 +41,39 @@ test('clube sem sigla e sem cor', () => {
 
 test('erro: nome desconhecido', () => {
   const t = ok();
+  t.clubes += 'Grêmio;GRE;0;0;0;;;\n';
   t.br = t.br.replace('2001;Beta', '2001;Gremio');
   const { erros } = validar(t);
   assert.equal(erros.length, 1);
   assert.match(erros[0], /brasileirao\.csv/);
   assert.match(erros[0], /Gremio/);
   assert.match(erros[0], /2001/);
+  assert.match(erros[0], /você quis dizer "Grêmio"\?/);
+});
+
+test('erro: grafia diferente só em acento ou maiúsculas de um clube cadastrado', () => {
+  const t = ok();
+  t.br = t.br.replace('2001;Beta', '2001;beta');
+  const { erros, avisos } = validar(t);
+  assert.deepEqual(avisos, []);
+  assert.deepEqual(erros, ['brasileirao.csv, ano 2001: clube "beta" não existe em clubes.csv — você quis dizer "Beta"?']);
+});
+
+test('aviso: clube fora de clubes.csv (Bahia) é ignorado', () => {
+  const t = ok();
+  t.br = t.br.replace('2001;Beta;Alfa/Gama;;;;;Delta', '2001;Beta;Alfa/Gama;Bahia;;;;Delta')
+    .replace('2002;Alfa;Beta;Gama;;;Delta;', '2002;Alfa;Beta;Gama;;;Delta;Bahia'); // fora sem queda anterior: ignorado também
+  const antes = calcularRanking(montarBase(ok()), configPadrao(montarBase(ok())), { competicao: 'todas', modo: 'tudo', periodo: 0 });
+  const base = montarBase(t);
+  const { erros, avisos } = validarBase(base);
+  assert.deepEqual(erros, []);
+  assert.deepEqual(avisos, [
+    'clube "Bahia" em brasileirao.csv (ano 2001) não está em clubes.csv e será ignorado.',
+    'clube "Bahia" em brasileirao.csv (ano 2002) não está em clubes.csv e será ignorado.',
+  ]);
+  const depois = calcularRanking(base, configPadrao(base), { competicao: 'todas', modo: 'tudo', periodo: 0 });
+  assert.ok(!depois.some((l) => l.clube === 'Bahia'), 'Bahia não entra no ranking');
+  assert.deepEqual(depois.map((l) => [l.clube, l.total]), antes.map((l) => [l.clube, l.total]));
 });
 
 test('erro: ano duplicado na mesma competição', () => {

@@ -98,4 +98,24 @@ async function verificarBaseComErro(browser, url) {
   await ctx.close();
 }
 
-await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarBaseComErro]);
+// Clube fora de clubes.csv (Bahia) é só aviso: a página funciona e o ranking o ignora.
+async function verificarClubeNaoAcompanhado(browser, url) {
+  const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.route('**/dados/brasileirao.csv', async (rota) => {
+    const resposta = await rota.fetch();
+    const texto = await resposta.text();
+    assert.ok(texto.includes('\n1978;;Palmeiras;'), 'linha de 1978 com campeão vazio');
+    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Bahia;Palmeiras;') });
+  });
+  await page.goto(url);
+  await linhas(page).first().waitFor({ timeout: 5000 });
+  assert.equal(await linhas(page).count(), 13, '13 linhas, sem Bahia');
+  assert.equal(await page.locator('#ranking tr.row[data-clube="Bahia"]').count(), 0);
+  assert.equal(await nomeDa(page, 0), 'São Paulo');
+  assert.equal(await totalDa(page, 0), '812', 'totais não mudam');
+  assert.equal(await page.locator('.erro-base').count(), 0, 'sem mensagem de base com problema');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await ctx.close();
+}
+
+await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarBaseComErro, verificarClubeNaoAcompanhado]);

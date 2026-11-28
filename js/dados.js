@@ -126,21 +126,31 @@ export function montarBase(textos) {
   return base;
 }
 
+// Sem acentos e em minúsculas: "Grêmio" e "gremio" ficam iguais.
+const dobrar = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export function validarBase(base) {
   const erros = [...(base.errosDeLeitura ?? [])];
   const avisos = [];
+  const cadastrados = new Map([...base.clubes.keys()].map((n) => [dobrar(n), n]));
 
   for (const k of COMPETICOES) {
     const arquivo = ARQUIVOS[k];
     const linhas = base[k];
 
-    // Nomes desconhecidos e clube em duas posições (por linha).
+    // Nomes fora de clubes.csv e clube em duas posições (por linha).
+    // Fora de clubes.csv: grafia errada de um clube cadastrado é erro; outro clube (não acompanhado) é só aviso.
     for (const l of linhas) {
       const vistos = new Map();
       for (const campo of POSICOES[k]) {
         for (const nome of l[campo]) {
           if (!base.clubes.has(nome)) {
-            erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" não existe em ${ARQUIVOS.clubes}.`);
+            const parecido = cadastrados.get(dobrar(nome));
+            if (parecido) {
+              erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" não existe em ${ARQUIVOS.clubes} — você quis dizer "${parecido}"?`);
+            } else {
+              avisos.push(`clube "${nome}" em ${arquivo} (ano ${l.ano}) não está em ${ARQUIVOS.clubes} e será ignorado.`);
+            }
           }
           if (vistos.has(nome) && vistos.get(nome) !== campo) {
             erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" aparece em duas posições (${vistos.get(nome)} e ${campo}).`);
@@ -183,6 +193,7 @@ export function validarBase(base) {
     const abaixo = new Set(anteriores.flatMap((a) => [...a.quedaB, ...a.quedaC, ...a.fora]));
     for (const [campo, rotulo] of [['quedaC', 'rebaixados_serie_c'], ['fora', 'fora_da_serie_a']]) {
       for (const nome of l[campo]) {
+        if (!base.clubes.has(nome)) continue; // clube fora de clubes.csv: já avisado e ignorado
         if (!abaixo.has(nome)) {
           erros.push(`brasileirao.csv, ano ${l.ano}: clube "${nome}" em ${rotulo} sem estar em rebaixados_serie_b, rebaixados_serie_c ou fora_da_serie_a em ${l.ano - 1}.`);
         }
