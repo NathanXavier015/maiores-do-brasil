@@ -4,6 +4,14 @@ import { formatarPontos } from './tabela.js';
 
 const titulos = (l) => (l.contagem.titulos === 1 ? '1 título' : `${l.contagem.titulos} títulos`);
 
+// Linha de contexto do 1º e do 3º: na visão de estaduais ou de torcida, o dado do próprio clube.
+function contextoDoPodio(linha, base, visao) {
+  const clube = base.clubes.get(linha.clube);
+  if (visao.competicao === 'est') return clube.estaduais === 1 ? '1 título estadual' : `${clube.estaduais} títulos estaduais`;
+  if (visao.competicao === 'tor') return `${formatarPontos(clube.torcida)} mi de torcedores`;
+  return `${titulos(linha)} no recorte`;
+}
+
 function cartao(classe, rotulo, linha, base, numero, contexto) {
   const clube = linha && base.clubes.get(linha.clube);
   return `<div class="card ${classe}">
@@ -14,7 +22,7 @@ function cartao(classe, rotulo, linha, base, numero, contexto) {
   </div>`;
 }
 
-export function renderCartoes(el, linhas, linhasPadrao, base) {
+export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
   const [a, b, c] = linhas;
   const vantagem = a && b ? a.total - b.total : 0;
@@ -28,9 +36,9 @@ export function renderCartoes(el, linhas, linhasPadrao, base) {
 
   const pts = (l) => (l ? formatarPontos(l.total) : '—');
   el.innerHTML = [
-    cartao('p1', '1º lugar', a, base, pts(a), a ? `${titulos(a)} no recorte` : ''),
+    cartao('p1', '1º lugar', a, base, pts(a), a ? contextoDoPodio(a, base, visao) : ''),
     cartao('p2', '2º lugar', b, base, pts(b), b ? `${formatarPontos(vantagem)} pts atrás do líder` : ''),
-    cartao('p3', '3º lugar', c, base, pts(c), c ? `${titulos(c)} no recorte` : ''),
+    cartao('p3', '3º lugar', c, base, pts(c), c ? contextoDoPodio(c, base, visao) : ''),
     subiu
       ? cartao('mv', 'Quem mais subiu com a sua fórmula', subiu, base, `+${melhor}`,
         `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)

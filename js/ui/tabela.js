@@ -1,10 +1,16 @@
 // Tabela do ranking: escudo, variação em relação à fórmula padrão, colunas por competição e total.
+// Clicar (ou Enter/Espaço) numa linha abre o detalhamento com a conta de cada evento.
 import { htmlEscudo, htmlSelo, escaparHtml } from '../escudos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const SEM_ANO = new Set(['est', 'tor']);
 // Colunas que somem no celular.
 const SECUNDARIAS = new Set(['cb', 'sul', 'mun', 'est', 'tor']);
+const COLOCACOES = {
+  campeao: 'Campeão', vice: 'Vice', terceiro: '3º lugar', quarto: '4º lugar', semifinal: 'Semifinal',
+  queda_b: 'Rebaixado', queda_c: 'Caiu para a Série C', fora: 'Seguiu na Série B',
+};
+const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
 
 // Até uma casa decimal, no formato brasileiro; nunca "-0".
 export function formatarPontos(v) {
@@ -34,11 +40,50 @@ const classes = (...lista) => {
   return c ? ` class="${c}"` : '';
 };
 
+// Nome do multiplicador: "tri", "tetra+" nos títulos; "3º ano" nas temporadas fora da Série A.
+function nomeDoPasso(e) {
+  if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}º ano`;
+  return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
+}
+
+// "12 × peso 3 × tri ×3 = 108", sem os fatores iguais a 1.
+function conta(e) {
+  const fatores = [formatarPontos(e.base)];
+  if (e.peso !== 1) fatores.push(`peso ${formatarPontos(e.peso)}`);
+  if (e.mult !== 1) fatores.push(`${nomeDoPasso(e)} ×${formatarPontos(e.mult)}`);
+  return `${fatores.join(' × ')} = <b>${formatarPontos(e.pontos)}</b>`;
+}
+
+const item = (comp, ano, rotulo, calculo) =>
+  `<div class="ev" data-comp="${comp}"${ano ? ` data-ano="${ano}"` : ''}><span>${htmlSelo(comp)} ${rotulo}</span><span class="calc">${calculo}</span></div>`;
+
+function detalhamento(linha, estado) {
+  const { base, cfg, visao } = estado;
+  const clube = base.clubes.get(linha.clube);
+  const semAno = visao.modo === 'tudo';
+  const quer = (k) => semAno && (visao.competicao === 'todas' || visao.competicao === k);
+  let h = '';
+  if (cfg.estaduais.ligado && quer('est')) {
+    h += item('est', null, `${clube.estaduais} ${clube.estaduais === 1 ? 'estadual' : 'estaduais'}`,
+      `${clube.estaduais} × ${formatarPontos(cfg.estaduais.pontosPorTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
+  }
+  if (cfg.torcida.ligado && quer('tor')) {
+    const r = cfg.torcida.relevancia[clube.nome];
+    const relevancia = Number.isFinite(r) ? r : clube.relevancia;
+    h += item('tor', null, `torcida ${formatarPontos(clube.torcida)} mi`,
+      `${formatarPontos(clube.torcida)} × relev. ${formatarPontos(relevancia)} = <b>${formatarPontos(linha.porComp.tor)}</b>`);
+  }
+  const eventos = [...linha.eventos].sort((a, b) => b.ano - a.ano);
+  for (const e of eventos) h += item(e.comp, e.ano, `${e.ano} · ${COLOCACOES[e.tipo]}`, conta(e));
+  return `<div class="evs">${h || '<span>Nenhum ponto neste recorte.</span>'}</div>`;
+}
+
 export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
   const { base, visao } = estado;
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
   const cols = colunasDe(estado);
   const contagens = visao.competicao !== 'todas' && !SEM_ANO.has(visao.competicao);
+  const colunas = 3 + (contagens ? 3 : 0) + cols.length;
 
   let h = '<table><thead><tr><th>#</th><th class="l">Clube</th>';
   if (contagens) h += '<th>Títulos</th><th class="hide-s">Vices</th><th class="hide-s">Outras</th>';
@@ -48,7 +93,8 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
   for (const l of linhas) {
     const d = (posPadrao.get(l.clube) ?? l.posicao) - l.posicao;
     const nome = escaparHtml(l.clube);
-    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}" tabindex="0" data-clube="${nome}">`
+    const aberto = estado.abertoClube === l.clube;
+    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}" tabindex="0" data-clube="${nome}" aria-expanded="${aberto}">`
       + `<td class="pos">${l.posicao}</td>`
       + `<td class="l club"><div class="clube">${htmlEscudo(base.clubes.get(l.clube))}<span class="nome">${nome}</span>${seta(d)}</div></td>`;
     if (contagens) {
@@ -60,6 +106,7 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
       h += `<td${classes(SECUNDARIAS.has(k) && 'hide-s', v < 0 && 'neg')}>${formatarPontos(v)}</td>`;
     }
     h += `<td class="tot${l.total < 0 ? ' neg' : ''}">${formatarPontos(l.total)}</td></tr>`;
+    if (aberto) h += `<tr class="det"><td colspan="${colunas}">${detalhamento(l, estado)}</td></tr>`;
   }
   el.innerHTML = `${h}</tbody></table>`;
 

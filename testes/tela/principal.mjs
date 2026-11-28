@@ -1,54 +1,19 @@
 // Verificação da página principal no Chromium (Playwright já instalado no ambiente).
 // Uso: node testes/tela/principal.mjs  (sobe e derruba o próprio servidor na porta 8765)
-import { spawn, execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { abrir, linhas, rodar } from './apoio.mjs';
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const PORTA = 8765;
-const URL_PAGINA = `http://localhost:${PORTA}/index.html`;
-
-async function carregarPlaywright() {
-  try {
-    return await import('playwright');
-  } catch {
-    try {
-      return createRequire(import.meta.url)('playwright');
-    } catch {
-      const caminho = execFileSync('node', ['-e', "console.log(require.resolve('playwright'))"], { cwd: '/tmp' }).toString().trim();
-      return createRequire(caminho)(caminho);
-    }
-  }
-}
-
-async function esperarServidor() {
-  for (let i = 0; i < 50; i++) {
-    try {
-      const r = await fetch(URL_PAGINA);
-      if (r.status < 500) return;
-    } catch { /* ainda subindo */ }
-    await new Promise((ok) => setTimeout(ok, 100));
-  }
-  throw new Error('servidor não subiu');
-}
-
-const linhas = (page) => page.locator('#ranking tbody tr.row');
 const nomeDa = (page, i) => linhas(page).nth(i).locator('td.club .nome').innerText();
 const totalDa = (page, i) => linhas(page).nth(i).locator('td.tot').innerText();
+const focado = (page) => page.evaluate(() => {
+  const a = document.activeElement;
+  return a ? { tag: a.tagName, ...a.dataset } : null;
+});
+const contexto = (page, classe) => page.locator(`.card.${classe} .ctx`).innerText();
 
-async function abrir(browser, viewport) {
-  const contexto = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  const page = await contexto.newPage();
-  const erros = [];
-  page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
-  page.on('pageerror', (e) => erros.push(String(e)));
-  return { contexto, page, erros };
-}
-
-async function verificarDesktop(browser) {
-  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
-  await page.goto(URL_PAGINA);
+async function verificarDesktop(browser, url) {
+  const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.goto(url);
   await linhas(page).first().waitFor();
   assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
@@ -63,8 +28,37 @@ async function verificarDesktop(browser) {
 
   await page.locator('.pill', { hasText: 'Libertadores' }).click();
   assert.equal(await nomeDa(page, 0), 'Palmeiras', 'Palmeiras lidera na Libertadores');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', comp: 'lib' }, 'foco fica na pílula clicada');
 
+  // Teclado: a pílula continua focada depois de redesenhar.
+  await page.locator('.pill[data-comp="todas"]').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await nomeDa(page, 0), 'São Paulo');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', comp: 'todas' }, 'foco fica na pílula após Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press(' ');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', comp: 'br' }, 'foco fica na pílula após Espaço');
+  await page.locator('.pill[data-comp="todas"]').click();
+
+  // Estaduais e torcida: os cartões não falam em "0 títulos".
+  await page.locator('.pill', { hasText: 'Estaduais' }).click();
+  assert.equal(await contexto(page, 'p1'), '50 títulos estaduais');
+  assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
+  await page.locator('.pill', { hasText: 'Torcida' }).click();
+  assert.equal(await contexto(page, 'p1'), '42 mi de torcedores');
+  assert.equal(await contexto(page, 'p3'), '17 mi de torcedores');
   await page.locator('.pill', { hasText: 'Todas' }).click();
+  assert.match(await contexto(page, 'p1'), /^\d+ títulos no recorte$/, 'títulos no recorte nas demais visões');
+
+  // Linha da tabela: Enter abre o detalhamento e o foco fica na mesma linha.
+  await linhas(page).nth(1).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#ranking tr.det').count(), 1, 'detalhamento aberto com Enter');
+  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Enter');
+  await page.keyboard.press(' ');
+  assert.equal(await page.locator('#ranking tr.det').count(), 0, 'detalhamento fechado com Espaço');
+  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Espaço');
+
   await page.locator('.pill', { hasText: 'Blocos de 10 anos' }).click();
   assert.equal(await aviso.isVisible(), true, 'aviso de período nos blocos');
   assert.equal(await page.getByLabel('Escolher período').isVisible(), true, 'seletor de bloco');
@@ -73,12 +67,12 @@ async function verificarDesktop(browser) {
   await page.locator('.pill', { hasText: 'Toda a história' }).click();
   await page.screenshot({ path: '/tmp/principal-desktop.png', fullPage: true });
   assert.deepEqual(erros, [], 'sem erros de console no desktop');
-  await contexto.close();
+  await ctx.close();
 }
 
-async function verificarCelular(browser) {
-  const { contexto, page, erros } = await abrir(browser, { width: 390, height: 844 });
-  await page.goto(URL_PAGINA);
+async function verificarCelular(browser, url) {
+  const { contexto: ctx, page, erros } = await abrir(browser, { width: 390, height: 844 });
+  await page.goto(url);
   await linhas(page).first().waitFor();
   assert.equal(await linhas(page).count(), 13);
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -90,35 +84,18 @@ async function verificarCelular(browser) {
   assert.equal(await page.locator('#ranking thead th', { hasText: 'LIB' }).isVisible(), true);
   await page.screenshot({ path: '/tmp/principal-celular.png', fullPage: true });
   assert.deepEqual(erros, [], 'sem erros de console no celular');
-  await contexto.close();
+  await ctx.close();
 }
 
-async function verificarBaseComErro(browser) {
-  const { contexto, page } = await abrir(browser, { width: 1280, height: 900 });
+async function verificarBaseComErro(browser, url) {
+  const { contexto: ctx, page } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/mundial.csv', (r) => r.fulfill({ status: 404, body: 'não encontrado' }));
-  await page.goto(URL_PAGINA);
+  await page.goto(url);
   const msg = page.getByText('A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.');
   await msg.waitFor({ timeout: 5000 });
   assert.equal(await linhas(page).count(), 0, 'sem tabela com base quebrada');
-  await contexto.close();
+  assert.equal(await page.locator('#cartoes').isVisible(), false, 'cartões escondidos com base quebrada');
+  await ctx.close();
 }
 
-const servidor = spawn('python3', ['-m', 'http.server', String(PORTA)], { cwd: RAIZ, stdio: 'ignore' });
-let codigo = 0;
-let browser;
-try {
-  await esperarServidor();
-  const { chromium } = await carregarPlaywright();
-  browser = await chromium.launch();
-  await verificarDesktop(browser);
-  await verificarCelular(browser);
-  await verificarBaseComErro(browser);
-  console.log('principal: OK');
-} catch (e) {
-  console.error('principal: FALHOU\n', e);
-  codigo = 1;
-} finally {
-  await browser?.close();
-  servidor.kill();
-}
-process.exit(codigo);
+await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarBaseComErro]);

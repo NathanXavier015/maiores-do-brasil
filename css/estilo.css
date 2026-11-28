@@ -20,6 +20,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; }
 .wrap {
   max-width: 1240px; margin: 0 auto;
@@ -65,7 +66,6 @@ select { border: 1px solid var(--line); background: var(--surface); padding: 7px
 .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-weight: 600; font-size: 13px; }
 .pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .note { font-size: 13px; color: var(--muted); background: var(--accent-soft); padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
-.note[hidden] { display: none; }
 
 /* Tabela */
 .tablebox { overflow-x: auto; margin-top: 6px; }
@@ -89,13 +89,42 @@ td.neg { color: var(--neg); }
 .selo-logo { vertical-align: middle; }
 .legenda { font-size: 13px; }
 
+/* Detalhamento do clube: eventos em colunas, de cima para baixo e da esquerda para a direita */
+tr.det td { background: var(--sunk); white-space: normal; text-align: left; padding: 12px 14px; }
+.evs { columns: 3 250px; column-gap: 18px; font-size: 13px; }
+.ev { display: flex; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px dotted var(--line); padding: 3px 0; break-inside: avoid; }
+.ev .calc { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.ev b { color: var(--fg); font-variant-numeric: tabular-nums; }
+
 /* Base com problema */
 .erro-base { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--neg); border-left-width: 4px; border-radius: 6px; background: var(--surface); color: var(--neg); font-weight: 600; }
 
-/* Painel "Sua fórmula" (conteúdo na Tarefa 7) */
+/* Painel "Sua fórmula" */
 aside.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
 .panel h2 { font-family: var(--display); font-weight: 800; font-size: 26px; text-transform: uppercase; margin: 0 0 4px; }
 .panel .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.panel details .hint { margin: 8px 0 0; }
+details { border-top: 1px solid var(--line); padding: 10px 0; }
+summary { cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--muted); font-weight: 700; }
+details[open] summary::after { content: "–"; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 6px 10px; align-items: center; margin-top: 10px; font-size: 14px; }
+.grid2 .sec { grid-column: 1 / -1; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+.grid2 .mi { color: var(--muted); }
+input[type="number"] { width: 76px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.swrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 14px; }
+.sw { appearance: none; width: 40px; height: 22px; margin: 0; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.sw:checked { background: var(--accent); }
+.sw:checked::after { left: 21px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 6px 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.panel .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mob-cfg { display: none; }
 
 /* Como funciona e rodapé */
 .how { margin-top: 36px; max-width: 72ch; }
@@ -107,6 +136,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
   .layout { grid-template-columns: minmax(0, 1fr); }
   aside.panel { position: static; max-height: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mob-cfg { display: inline-flex; }
 }
 @media (max-width: 560px) {
   .hide-s { display: none; }
