@@ -1,0 +1,62 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseCSV, celulaParaClubes } from '../js/csv.js';
+
+const ler = (nome) =>
+  parseCSV(readFileSync(new URL(`../dados/${nome}.csv`, import.meta.url), 'utf8'));
+const linhaDoAno = (csv, ano) => csv.linhas.find((l) => l.ano === String(ano));
+const clubes = (linha, coluna) => celulaParaClubes(linha[coluna]);
+
+test('brasileirão de 1961 a 2025', () => {
+  const { linhas } = ler('brasileirao');
+  assert.equal(linhas.length, 65);
+  assert.equal(new Set(linhas.map((l) => l.ano)).size, 65);
+});
+
+test('Cruzeiro 2019–2021', () => {
+  const b = ler('brasileirao');
+  assert.ok(clubes(linhaDoAno(b, 2019), 'rebaixados_serie_b').includes('Cruzeiro'));
+  assert.ok(clubes(linhaDoAno(b, 2020), 'fora_da_serie_a').includes('Cruzeiro'));
+  assert.ok(clubes(linhaDoAno(b, 2021), 'fora_da_serie_a').includes('Cruzeiro'));
+  const l2022 = linhaDoAno(b, 2022);
+  for (const col of ['rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a']) {
+    assert.ok(!clubes(l2022, col).includes('Cruzeiro'));
+  }
+});
+
+test('Fluminense como na planilha', () => {
+  const b = ler('brasileirao');
+  assert.ok(clubes(linhaDoAno(b, 1996), 'rebaixados_serie_b').includes('Fluminense'));
+  assert.ok(clubes(linhaDoAno(b, 1997), 'fora_da_serie_a').includes('Fluminense'));
+});
+
+test('dois rebaixados na mesma célula', () => {
+  const l = linhaDoAno(ler('brasileirao'), 2020);
+  const r = clubes(l, 'rebaixados_serie_b');
+  assert.ok(r.includes('Botafogo') && r.includes('Vasco'));
+});
+
+test('todos os nomes existem em clubes.csv', () => {
+  const nomes = new Set(ler('clubes').linhas.map((l) => l.nome));
+  assert.equal(nomes.size, 13);
+  for (const arq of ['brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial']) {
+    const { cabecalho, linhas } = ler(arq);
+    for (const l of linhas) {
+      for (const col of cabecalho.filter((c) => c !== 'ano')) {
+        for (const n of clubes(l, col)) {
+          assert.notEqual(n, 'Gremio');
+          assert.ok(nomes.has(n), `${arq} ${l.ano} ${col}: "${n}" ausente em clubes.csv`);
+        }
+      }
+    }
+  }
+});
+
+test('copas', () => {
+  const lib = linhaDoAno(ler('libertadores'), 2025);
+  assert.equal(lib.campeao, 'Flamengo');
+  assert.equal(lib.vice, 'Palmeiras');
+  assert.equal(linhaDoAno(ler('mundial'), 1963).campeao, 'Santos');
+  assert.equal(ler('copa_do_brasil').linhas[0].ano, '1989');
+});

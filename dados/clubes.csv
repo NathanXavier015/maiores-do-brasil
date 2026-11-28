@@ -1,0 +1,14 @@
+nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo
+Galo;CAM;50;5;1;#111111;#FFFFFF;
+Athletico;CAP;26;3;1;#C8102E;#111111;
+Botafogo;BOT;21;2;2;#111111;#FFFFFF;
+Corinthians;COR;31;30;3;#FFFFFF;#111111;
+Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;
+Flamengo;FLA;39;42;3;#C8102E;#111111;
+Fluminense;FLU;33;2;1;#7A1E3A;#00704A;
+Grêmio;GRE;43;9;2;#0D80BF;#111111;
+Internacional;INT;46;7;2;#D7141A;#FFFFFF;
+Palmeiras;PAL;26;13;2;#006437;#FFFFFF;
+São Paulo;SAO;22;17;3;#FFFFFF;#D7141A;
+Santos;SAN;22;7;3;#FFFFFF;#111111;
+Vasco;VAS;24;9;1;#111111;#FFFFFF;
