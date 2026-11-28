@@ -64,7 +64,7 @@ maiores-do-brasil/
 
 ---
 
-### Tarefa 1: Repositório e parser de CSV
+### Task 1: Repositório e parser de CSV
 
 **Files:**
 - Create: `package.json`, `.gitignore`, `.nojekyll`, `js/csv.js`
@@ -88,7 +88,7 @@ maiores-do-brasil/
 
 ---
 
-### Tarefa 2: Migração da planilha para CSV
+### Task 2: Migração da planilha para CSV
 
 **Files:**
 - Create: `ferramentas/migrar_planilha.py`, `dados/*.csv` (gerados), `ferramentas/relatorio_migracao.md` (gerado)
@@ -122,7 +122,7 @@ Regras do script (`python3 ferramentas/migrar_planilha.py <caminho.xlsx> dados/`
 
 ---
 
-### Tarefa 3: Base de dados e validação
+### Task 3: Base de dados e validação
 
 **Files:**
 - Create: `js/dados.js`, `testes/fixtures/` (CSVs mínimos)
@@ -161,7 +161,7 @@ Regras do script (`python3 ferramentas/migrar_planilha.py <caminho.xlsx> dados/`
 
 ---
 
-### Tarefa 4: Períodos e configuração
+### Task 4: Períodos e configuração
 
 **Files:**
 - Create: `js/periodos.js`, `js/config.js`
@@ -217,7 +217,7 @@ Regras do script (`python3 ferramentas/migrar_planilha.py <caminho.xlsx> dados/`
 
 ---
 
-### Tarefa 5: Motor de cálculo
+### Task 5: Motor de cálculo
 
 **Files:**
 - Create: `js/calculo.js`
@@ -271,7 +271,7 @@ Regras, todas da seção 5 da spec. As que exigem algoritmo:
 
 ---
 
-### Tarefa 6: Página principal com cartões, filtros e tabela
+### Task 6: Página principal com cartões, filtros e tabela
 
 **Files:**
 - Create: `index.html`, `css/estilo.css`, `css/fontes.css`, `fontes/*`, `js/escudos.js`, `js/app.js`, `js/ui/cartoes.js`, `js/ui/filtros.js`, `js/ui/tabela.js`
@@ -307,7 +307,7 @@ Base com erro: a página mostra "A base de dados tem problemas e o ranking não 
 
 ---
 
-### Tarefa 7: Painel "Sua fórmula" e detalhamento por clube
+### Task 7: Painel "Sua fórmula" e detalhamento por clube
 
 **Files:**
 - Create: `js/ui/formula.js`
@@ -344,7 +344,7 @@ Detalhamento: clicar ou apertar Enter numa linha abre os eventos dela.
 
 ---
 
-### Tarefa 8: Salvar e compartilhar
+### Task 8: Salvar e compartilhar
 
 **Files:**
 - Create: `js/armazenamento.js`
@@ -379,7 +379,7 @@ Comportamento:
 
 ---
 
-### Tarefa 9: Página de conferência
+### Task 9: Página de conferência
 
 **Files:**
 - Create: `conferencia.html`, `js/ui/conferencia.js`
@@ -404,7 +404,7 @@ Comportamento:
 
 ---
 
-### Tarefa 10: Escudos, logos, documentação e publicação
+### Task 10: Escudos, logos, documentação e publicação
 
 **Files:**
 - Create: `img/escudos/*`, `img/competicoes/*` (se obtidos), `README.md`, `COMO_ATUALIZAR.md`
