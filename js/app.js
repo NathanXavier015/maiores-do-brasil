@@ -143,6 +143,8 @@ function renderizar() {
   const linhas = calcularRanking(base, cfg, visao);
   const linhasPadrao = calcularRanking(base, configPadrao(base), visao);
 
+  $('atualizado').textContent = `Dados atualizados até a temporada ${base.ultimoAno}`;
+  $('atualizado').hidden = false;
   $('subtitulo').innerHTML = `Ranking histórico de ${base.primeiroAno} a ${base.ultimoAno} · com a <b>sua</b> fórmula · `
     + `<span id="nome-cfg">${escaparHtml(estado.nomeCfg)}</span>`;
   renderCartoes($('cartoes'), linhas, linhasPadrao, base, visao);

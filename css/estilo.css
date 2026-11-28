@@ -2,20 +2,20 @@
    ranking em tabela à esquerda e painel "Sua fórmula" à direita (no celular, empilhado). */
 :root {
   --bg: #F7F9F6; --surface: #FFFFFF; --sunk: #EEF2ED; --line: #DDE3DC; --fg: #111612; --muted: #5A645C;
-  --accent: #0A6B3C; --accent-soft: #E2F0E7; --gold: #B58A12; --silver: #7D898E; --bronze: #9C5B33; --neg: #B3261E; --pos: #0A7A41;
+  --logo-bg: transparent; --accent: #0A6B3C; --accent-soft: #E2F0E7; --gold: #B58A12; --silver: #7D898E; --bronze: #9C5B33; --neg: #B3261E; --pos: #0A7A41;
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0E1310; --surface: #151B17; --sunk: #1B231E; --line: #29332C; --fg: #E9EFEA; --muted: #9BA89F;
-    --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
+    --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0E1310; --surface: #151B17; --sunk: #1B231E; --line: #29332C; --fg: #E9EFEA; --muted: #9BA89F;
-  --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
+  --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
   color-scheme: dark;
 }
 
@@ -34,6 +34,7 @@ header.top { display: flex; justify-content: space-between; align-items: flex-en
 h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 58px); line-height: .95; margin: 0; letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--accent); }
 .sub { color: var(--muted); margin: 6px 0 0; }
+.atualizado { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--fg); text-decoration: none; }
 .btn:hover { border-color: var(--fg); }
@@ -86,7 +87,7 @@ td.neg { color: var(--neg); }
 .delta.down { color: var(--neg); }
 .delta.eq { color: var(--muted); }
 .chip { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .04em; border-radius: 4px; padding: 1px 5px; color: #fff; }
-.selo-logo { vertical-align: middle; height: 18px; width: auto; max-width: 40px; object-fit: contain; }
+.selo-logo { vertical-align: middle; background: var(--logo-bg); border-radius: 4px; padding: 1px 3px; box-sizing: content-box; height: 18px; width: auto; max-width: 40px; object-fit: contain; }
 .legenda { font-size: 13px; }
 
 /* Detalhamento do clube: eventos em colunas, de cima para baixo e da esquerda para a direita */
