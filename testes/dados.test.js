@@ -7,6 +7,9 @@ const ler = (pasta, arq) => readFileSync(new URL(`${pasta}/${arq}`, import.meta.
 const textos = (pasta) => Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, ler(pasta, a)]));
 const ok = () => textos('./fixtures/ok');
 const validar = (t) => validarBase(montarBase(t));
+// Resposta falsa de fetch: o carregador lê os bytes (arrayBuffer) e decodifica.
+const resposta = (bytes, status = 200) => ({ ok: status === 200, status, arrayBuffer: async () => Uint8Array.from(bytes).buffer });
+const utf8 = (texto) => new TextEncoder().encode(texto);
 
 test('monta a base', () => {
   const b = montarBase(ok());
@@ -110,8 +113,8 @@ test('aviso de ano faltando não se aplica a mundial.csv', () => {
 test('carregarBase com arquivo ausente', async () => {
   const buscar = async (url) => {
     const arq = String(url).split('/').pop();
-    if (arq === 'mundial.csv') return { ok: false, status: 404, text: async () => '' };
-    return { ok: true, status: 200, text: async () => ler('./fixtures/ok', arq) };
+    if (arq === 'mundial.csv') return resposta([], 404);
+    return resposta(utf8(ler('./fixtures/ok', arq)));
   };
   const r = await carregarBase('dados/', buscar);
   assert.equal(r.base, null);
@@ -119,10 +122,28 @@ test('carregarBase com arquivo ausente', async () => {
 });
 
 test('carregarBase com todos os arquivos', async () => {
-  const buscar = async (url) => ({ ok: true, status: 200, text: async () => ler('./fixtures/ok', String(url).split('/').pop()) });
+  const buscar = async (url) => resposta(utf8(ler('./fixtures/ok', String(url).split('/').pop())));
   const r = await carregarBase('dados/', buscar);
   assert.equal(r.base.ultimoAno, 2002);
   assert.deepEqual(r.erros, []);
+});
+
+test('carregarBase lê CSV salvo pelo Excel em windows-1252', async () => {
+  const cab = (k) => ler('./fixtures/ok', ARQUIVOS[k]).split('\n')[0];
+  const textos1252 = {
+    clubes: `${cab('clubes')}\nSão Paulo;SAO;22;17;3;;;\nGrêmio;GRE;43;9;2;;;\n`,
+    br: `${cab('br')}\n2000;São Paulo;Grêmio;;;;;\n`,
+    lib: `${cab('lib')}\n2000;Grêmio;São Paulo;;\n`,
+    cb: `${cab('cb')}\n`, sul: `${cab('sul')}\n`, mun: `${cab('mun')}\n`,
+  };
+  const porArquivo = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [a, textos1252[k]]));
+  const buscar = async (url) => resposta(Buffer.from(porArquivo[String(url).split('/').pop()], 'latin1'));
+  assert.notDeepEqual([...Buffer.from(porArquivo['clubes.csv'], 'latin1')], [...utf8(porArquivo['clubes.csv'])], 'bytes não são UTF-8');
+  const r = await carregarBase('dados/', buscar);
+  assert.deepEqual(r.erros, []);
+  assert.deepEqual([...r.base.clubes.keys()], ['São Paulo', 'Grêmio']);
+  assert.deepEqual(r.base.br[0].vice, ['Grêmio']);
+  assert.deepEqual(r.base.lib[0].campeao, ['Grêmio']);
 });
 
 test('carregarBase com falha de rede vira erro', async () => {

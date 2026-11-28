@@ -193,6 +193,16 @@ export function validarBase(base) {
   return { erros, avisos };
 }
 
+// UTF-8 (com ou sem BOM) é o formato certo; se os bytes não forem UTF-8 válido,
+// o arquivo veio do Excel como "CSV (separado por ...)", em windows-1252.
+function decodificar(bytes) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 export async function carregarBase(pasta = 'dados/', buscar = fetch) {
   const prefixo = pasta.endsWith('/') ? pasta : `${pasta}/`;
   const erros = [];
@@ -204,7 +214,7 @@ export async function carregarBase(pasta = 'dados/', buscar = fetch) {
         erros.push(`${arquivo}: não foi possível carregar (HTTP ${r.status}).`);
         return;
       }
-      textos[chave] = await r.text();
+      textos[chave] = decodificar(await r.arrayBuffer());
     } catch (e) {
       erros.push(`${arquivo}: não foi possível carregar (${e?.message ?? e}).`);
     }
