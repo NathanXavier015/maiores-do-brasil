@@ -1,0 +1,216 @@
+// Carrega os CSVs, monta a Base tipada e valida a consistência dos dados.
+import { parseCSV, celulaParaClubes } from './csv.js';
+
+export const ARQUIVOS = {
+  clubes: 'clubes.csv',
+  br: 'brasileirao.csv',
+  lib: 'libertadores.csv',
+  cb: 'copa_do_brasil.csv',
+  sul: 'sul_americana.csv',
+  mun: 'mundial.csv',
+};
+
+const COR1_PADRAO = '#5E6670';
+const COR2_PADRAO = '#FFFFFF';
+
+const COLUNAS = {
+  clubes: ['nome', 'sigla', 'estaduais', 'torcida_milhoes', 'relevancia_internacional', 'cor_primaria', 'cor_secundaria', 'escudo'],
+  br: ['ano', 'campeao', 'vice', 'terceiro', 'quarto', 'rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'],
+  lib: ['ano', 'campeao', 'vice', 'semifinalistas'],
+  cb: ['ano', 'campeao', 'vice', 'semifinalistas'],
+  sul: ['ano', 'campeao', 'vice', 'semifinalistas'],
+  mun: ['ano', 'campeao'],
+};
+
+// Posições (campo da linha) de cada competição, na ordem de verificação.
+const POSICOES = {
+  br: ['campeao', 'vice', 'terceiro', 'quarto', 'quedaB', 'quedaC', 'fora'],
+  lib: ['campeao', 'vice', 'semifinal'],
+  cb: ['campeao', 'vice', 'semifinal'],
+  sul: ['campeao', 'vice', 'semifinal'],
+  mun: ['campeao'],
+};
+
+const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
+// sul_americana.csv repete anos legitimamente (Copa Conmebol e Copa Mercosul em 1998).
+const PERMITE_ANO_REPETIDO = new Set(['sul']);
+// mundial.csv lista só os anos com campeão brasileiro: lacunas são normais.
+const SEM_AVISO_ANO_FALTANDO = new Set(['mun']);
+
+function numero(valor, arquivo, linha, coluna, erros) {
+  const v = valor.replace(',', '.');
+  if (v === '') return 0;
+  const n = Number(v);
+  if (Number.isNaN(n)) {
+    erros.push(`${arquivo}, linha ${linha}: valor inválido em "${coluna}": "${valor}".`);
+    return 0;
+  }
+  return n;
+}
+
+function montarClubes(texto, erros) {
+  const arquivo = ARQUIVOS.clubes;
+  const clubes = new Map();
+  const { cabecalho, linhas } = parseCSV(texto);
+  if (!colunasOk(cabecalho, COLUNAS.clubes, arquivo, erros)) return clubes;
+  linhas.forEach((l, i) => {
+    const n = i + 2;
+    if (l.nome === '') {
+      erros.push(`${arquivo}, linha ${n}: clube sem nome.`);
+      return;
+    }
+    if (clubes.has(l.nome)) {
+      erros.push(`${arquivo}: clube "${l.nome}" aparece mais de uma vez.`);
+      return;
+    }
+    clubes.set(l.nome, {
+      nome: l.nome,
+      sigla: l.sigla !== '' ? l.sigla : l.nome.slice(0, 3).toUpperCase(),
+      estaduais: numero(l.estaduais, arquivo, n, 'estaduais', erros),
+      torcida: numero(l.torcida_milhoes, arquivo, n, 'torcida_milhoes', erros),
+      relevancia: numero(l.relevancia_internacional, arquivo, n, 'relevancia_internacional', erros),
+      cor1: l.cor_primaria !== '' ? l.cor_primaria : COR1_PADRAO,
+      cor2: l.cor_secundaria !== '' ? l.cor_secundaria : COR2_PADRAO,
+      escudo: l.escudo,
+    });
+  });
+  return clubes;
+}
+
+function colunasOk(cabecalho, esperadas, arquivo, erros) {
+  const faltando = esperadas.filter((c) => !cabecalho.includes(c));
+  faltando.forEach((c) => erros.push(`${arquivo}: coluna "${c}" faltando no cabeçalho.`));
+  return faltando.length === 0;
+}
+
+function lerAno(l, arquivo, n, erros) {
+  if (!/^\d{4}$/.test(l.ano)) {
+    erros.push(`${arquivo}, linha ${n}: ano inválido "${l.ano}".`);
+    return null;
+  }
+  return Number(l.ano);
+}
+
+function montarCompeticao(chave, texto, erros) {
+  const arquivo = ARQUIVOS[chave];
+  const { cabecalho, linhas } = parseCSV(texto);
+  if (!colunasOk(cabecalho, COLUNAS[chave], arquivo, erros)) return [];
+  const saida = [];
+  linhas.forEach((l, i) => {
+    const ano = lerAno(l, arquivo, i + 2, erros);
+    if (ano === null) return;
+    const c = celulaParaClubes;
+    if (chave === 'br') {
+      saida.push({
+        ano, campeao: c(l.campeao), vice: c(l.vice), terceiro: c(l.terceiro), quarto: c(l.quarto),
+        quedaB: c(l.rebaixados_serie_b), quedaC: c(l.rebaixados_serie_c), fora: c(l.fora_da_serie_a),
+      });
+    } else if (chave === 'mun') {
+      saida.push({ ano, campeao: c(l.campeao) });
+    } else {
+      saida.push({ ano, campeao: c(l.campeao), vice: c(l.vice), semifinal: c(l.semifinalistas) });
+    }
+  });
+  return saida;
+}
+
+export function montarBase(textos) {
+  const erros = [];
+  const base = { clubes: montarClubes(textos.clubes ?? '', erros) };
+  for (const k of COMPETICOES) base[k] = montarCompeticao(k, textos[k] ?? '', erros);
+  const anos = COMPETICOES.flatMap((k) => base[k].map((l) => l.ano));
+  base.ultimoAno = anos.length ? Math.max(...anos) : 0;
+  base.primeiroAno = anos.length ? Math.min(...anos) : 0;
+  // Problemas de leitura (colunas faltando, valores inválidos), repassados por validarBase.
+  base.errosDeLeitura = erros;
+  return base;
+}
+
+export function validarBase(base) {
+  const erros = [...(base.errosDeLeitura ?? [])];
+  const avisos = [];
+
+  for (const k of COMPETICOES) {
+    const arquivo = ARQUIVOS[k];
+    const linhas = base[k];
+
+    // Nomes desconhecidos e clube em duas posições (por linha).
+    for (const l of linhas) {
+      const vistos = new Map();
+      for (const campo of POSICOES[k]) {
+        for (const nome of l[campo]) {
+          if (!base.clubes.has(nome)) {
+            erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" não existe em ${ARQUIVOS.clubes}.`);
+          }
+          if (vistos.has(nome) && vistos.get(nome) !== campo) {
+            erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" aparece em duas posições (${vistos.get(nome)} e ${campo}).`);
+          } else if (vistos.get(nome) === campo) {
+            erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" repetido em "${campo}".`);
+          } else {
+            vistos.set(nome, campo);
+          }
+        }
+      }
+    }
+
+    // Anos duplicados e anos faltando.
+    const contagem = new Map();
+    for (const l of linhas) contagem.set(l.ano, (contagem.get(l.ano) ?? 0) + 1);
+    if (!PERMITE_ANO_REPETIDO.has(k)) {
+      for (const [ano, n] of contagem) {
+        if (n > 1) erros.push(`${arquivo}: ano ${ano} duplicado (${n} linhas).`);
+      }
+    }
+    if (!SEM_AVISO_ANO_FALTANDO.has(k) && contagem.size > 0) {
+      const anos = [...contagem.keys()];
+      const min = Math.min(...anos);
+      const max = Math.max(...anos);
+      for (let a = min; a <= max; a++) {
+        if (!contagem.has(a)) avisos.push(`${arquivo}: ano ${a} faltando na sequência.`);
+      }
+    }
+  }
+
+  // Queda de divisão: quem está em quedaC ou fora no ano N precisa ter caído (ou estado fora) em N-1.
+  const porAno = new Map();
+  for (const l of base.br) {
+    if (!porAno.has(l.ano)) porAno.set(l.ano, []);
+    porAno.get(l.ano).push(l);
+  }
+  for (const l of base.br) {
+    const anteriores = porAno.get(l.ano - 1);
+    if (!anteriores) continue; // sem dados do ano anterior (primeiro ano), nada a conferir
+    const abaixo = new Set(anteriores.flatMap((a) => [...a.quedaB, ...a.quedaC, ...a.fora]));
+    for (const [campo, rotulo] of [['quedaC', 'rebaixados_serie_c'], ['fora', 'fora_da_serie_a']]) {
+      for (const nome of l[campo]) {
+        if (!abaixo.has(nome)) {
+          erros.push(`brasileirao.csv, ano ${l.ano}: clube "${nome}" em ${rotulo} sem estar em rebaixados_serie_b, rebaixados_serie_c ou fora_da_serie_a em ${l.ano - 1}.`);
+        }
+      }
+    }
+  }
+
+  return { erros, avisos };
+}
+
+export async function carregarBase(pasta = 'dados/', buscar = fetch) {
+  const prefixo = pasta.endsWith('/') ? pasta : `${pasta}/`;
+  const erros = [];
+  const textos = {};
+  await Promise.all(Object.entries(ARQUIVOS).map(async ([chave, arquivo]) => {
+    try {
+      const r = await buscar(prefixo + arquivo);
+      if (!r.ok) {
+        erros.push(`${arquivo}: não foi possível carregar (HTTP ${r.status}).`);
+        return;
+      }
+      textos[chave] = await r.text();
+    } catch (e) {
+      erros.push(`${arquivo}: não foi possível carregar (${e?.message ?? e}).`);
+    }
+  }));
+  if (erros.length > 0) return { base: null, erros, avisos: [] };
+  const base = montarBase(textos);
+  const v = validarBase(base);
+  return { base, erros: v.erros, avisos: v.avisos };
+}

@@ -1,0 +1,137 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ARQUIVOS, montarBase, validarBase, carregarBase } from '../js/dados.js';
+
+const ler = (pasta, arq) => readFileSync(new URL(`${pasta}/${arq}`, import.meta.url), 'utf8');
+const textos = (pasta) => Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, ler(pasta, a)]));
+const ok = () => textos('./fixtures/ok');
+const validar = (t) => validarBase(montarBase(t));
+
+test('monta a base', () => {
+  const b = montarBase(ok());
+  assert.ok(b.clubes instanceof Map);
+  assert.equal(b.clubes.size, 4);
+  const alfa = b.clubes.get('Alfa');
+  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, relevancia: 2, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg' });
+  assert.equal(b.br.length, 3);
+  assert.deepEqual(b.br[1], { ano: 2001, campeao: ['Beta'], vice: ['Alfa', 'Gama'], terceiro: [], quarto: [], quedaB: [], quedaC: [], fora: ['Delta'] });
+  assert.deepEqual(b.lib[0], { ano: 2000, campeao: ['Alfa'], vice: ['Beta'], semifinal: ['Gama', 'Delta'] });
+  assert.equal(b.cb.length, 3);
+  assert.equal(b.sul.length, 3);
+  assert.deepEqual(b.mun, [{ ano: 2000, campeao: ['Alfa'] }, { ano: 2002, campeao: ['Beta'] }]);
+  assert.equal(b.ultimoAno, 2002);
+  assert.equal(b.primeiroAno, 2000);
+  const v = validarBase(b);
+  assert.deepEqual(v.erros, []);
+  assert.deepEqual(v.avisos, []);
+});
+
+test('clube sem sigla e sem cor', () => {
+  const beta = montarBase(ok()).clubes.get('Beta');
+  assert.equal(beta.sigla, 'BET');
+  assert.equal(beta.cor1, '#5E6670');
+  assert.equal(beta.cor2, '#FFFFFF');
+});
+
+test('erro: nome desconhecido', () => {
+  const t = ok();
+  t.br = t.br.replace('2001;Beta', '2001;Gremio');
+  const { erros } = validar(t);
+  assert.equal(erros.length, 1);
+  assert.match(erros[0], /brasileirao\.csv/);
+  assert.match(erros[0], /Gremio/);
+  assert.match(erros[0], /2001/);
+});
+
+test('erro: ano duplicado na mesma competição', () => {
+  const t = ok();
+  t.lib += '2001;Alfa;;\n';
+  const { erros } = validar(t);
+  assert.ok(erros.some((e) => /libertadores\.csv/.test(e) && /2001/.test(e) && /duplicado|repetido/i.test(e)));
+});
+
+test('sul_americana.csv pode repetir ano; outras competições não', () => {
+  const t = ok();
+  t.sul += '2001;Alfa;;\n';
+  const r = validar(t);
+  assert.deepEqual(r.erros, []);
+  assert.deepEqual(r.avisos, []);
+  const t2 = ok();
+  t2.mun += '2000;Beta\n';
+  assert.ok(validar(t2).erros.some((e) => /mundial\.csv/.test(e) && /2000/.test(e)));
+  const t3 = ok();
+  t3.br += '2002;Beta;;;;;;\n';
+  assert.ok(validar(t3).erros.some((e) => /brasileirao\.csv/.test(e) && /2002/.test(e)));
+});
+
+test('erro: clube em duas posições', () => {
+  const t = ok();
+  t.cb = t.cb.replace('2000;Alfa;Beta;Gama/Delta', '2000;Alfa;Beta;Alfa/Delta');
+  const { erros } = validar(t);
+  assert.equal(erros.length, 1);
+  assert.match(erros[0], /copa_do_brasil\.csv/);
+  assert.match(erros[0], /Alfa/);
+  assert.match(erros[0], /2000/);
+});
+
+test('erro: fora sem queda anterior', () => {
+  const t = ok();
+  t.br = t.br.replace('2001;Beta;Alfa/Gama;;;;;Delta', '2001;Beta;Alfa/Gama;;;;;Beta');
+  const { erros } = validar(t);
+  assert.ok(erros.some((e) => /brasileirao\.csv/.test(e) && /Beta/.test(e) && /2001/.test(e)));
+  const t2 = ok();
+  t2.br = t2.br.replace('2002;Alfa;Beta;Gama;;;Delta;', '2002;Alfa;Beta;Gama;;;Alfa;');
+  assert.ok(validar(t2).erros.some((e) => /Alfa/.test(e) && /2002/.test(e)));
+});
+
+test('erro: coluna faltando', () => {
+  const t = ok();
+  t.lib = t.lib.replace('semifinalistas', 'outra');
+  const { erros } = validar(t);
+  assert.ok(erros.some((e) => /libertadores\.csv/.test(e) && /semifinalistas/.test(e)));
+});
+
+test('aviso: ano faltando', () => {
+  const t = ok();
+  t.cb = t.cb.replace('2001;Beta;;\n', '');
+  const { erros, avisos } = validar(t);
+  assert.deepEqual(erros, []);
+  assert.equal(avisos.length, 1);
+  assert.match(avisos[0], /copa_do_brasil\.csv/);
+  assert.match(avisos[0], /2001/);
+});
+
+test('aviso de ano faltando não se aplica a mundial.csv', () => {
+  const { avisos } = validar(ok()); // mundial pula 2001
+  assert.deepEqual(avisos, []);
+});
+
+test('carregarBase com arquivo ausente', async () => {
+  const buscar = async (url) => {
+    const arq = String(url).split('/').pop();
+    if (arq === 'mundial.csv') return { ok: false, status: 404, text: async () => '' };
+    return { ok: true, status: 200, text: async () => ler('./fixtures/ok', arq) };
+  };
+  const r = await carregarBase('dados/', buscar);
+  assert.equal(r.base, null);
+  assert.ok(r.erros.some((e) => /mundial\.csv/.test(e)));
+});
+
+test('carregarBase com todos os arquivos', async () => {
+  const buscar = async (url) => ({ ok: true, status: 200, text: async () => ler('./fixtures/ok', String(url).split('/').pop()) });
+  const r = await carregarBase('dados/', buscar);
+  assert.equal(r.base.ultimoAno, 2002);
+  assert.deepEqual(r.erros, []);
+});
+
+test('carregarBase com falha de rede vira erro', async () => {
+  const r = await carregarBase('dados/', async () => { throw new Error('offline'); });
+  assert.equal(r.base, null);
+  assert.ok(r.erros.length >= 1);
+});
+
+test('base real é válida', () => {
+  const { erros } = validar(textos('../dados'));
+  assert.deepEqual(erros, []);
+});
