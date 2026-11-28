@@ -59,6 +59,18 @@ test('erro: grafia diferente só em acento ou maiúsculas de um clube cadastrado
   assert.deepEqual(erros, ['brasileirao.csv, ano 2001: clube "beta" não existe em clubes.csv — você quis dizer "Beta"?']);
 });
 
+test('erro: acentos estragados pelo Excel (Ã) não passam como clube não acompanhado', () => {
+  const t = ok();
+  t.clubes += 'Grêmio;GRE;0;0;0;;;\nSÃ£o Paulo;SAO;0;0;0;;;\n';
+  t.br = t.br.replace('2001;Beta', '2001;GrÃªmio').replace('2002;Alfa', '2002;São Paulo');
+  const { erros, avisos } = validar(t);
+  assert.deepEqual(avisos, []);
+  assert.deepEqual(erros, [
+    'brasileirao.csv, ano 2001: clube "GrÃªmio" não existe em clubes.csv — você quis dizer "Grêmio"?',
+    'brasileirao.csv, ano 2002: clube "São Paulo" não existe em clubes.csv — você quis dizer "SÃ£o Paulo"?',
+  ]);
+});
+
 test('aviso: clube fora de clubes.csv (Bahia) é ignorado', () => {
   const t = ok();
   t.br = t.br.replace('2001;Beta;Alfa/Gama;;;;;Delta', '2001;Beta;Alfa/Gama;Bahia;;;;Delta')

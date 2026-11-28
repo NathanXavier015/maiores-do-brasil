@@ -129,23 +129,40 @@ export function montarBase(textos) {
 // Sem acentos e em minúsculas: "Grêmio" e "gremio" ficam iguais.
 const dobrar = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+// Texto UTF-8 que o Excel abriu como windows-1252 e salvou de novo ("SÃ£o Paulo" no lugar de "São Paulo"): desfaz, se der.
+function consertarAcentos(nome) {
+  if (!/[ÂÃ]/.test(nome) || /[^\u0000-\u00ff]/.test(nome)) return nome;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(nome, (c) => c.charCodeAt(0)));
+  } catch {
+    return nome;
+  }
+}
+
+// Formas comparáveis de um nome: sem acentos/maiúsculas e, se for o caso, com os acentos consertados.
+const formas = (nome) => [dobrar(nome), dobrar(consertarAcentos(nome))];
+
 export function validarBase(base) {
   const erros = [...(base.errosDeLeitura ?? [])];
   const avisos = [];
-  const cadastrados = new Map([...base.clubes.keys()].map((n) => [dobrar(n), n]));
+  const cadastrados = new Map();
+  for (const n of base.clubes.keys()) {
+    for (const f of formas(n)) if (!cadastrados.has(f)) cadastrados.set(f, n);
+  }
 
   for (const k of COMPETICOES) {
     const arquivo = ARQUIVOS[k];
     const linhas = base[k];
 
     // Nomes fora de clubes.csv e clube em duas posições (por linha).
-    // Fora de clubes.csv: grafia errada de um clube cadastrado é erro; outro clube (não acompanhado) é só aviso.
+    // Fora de clubes.csv: grafia errada (acentos, maiúsculas ou acentos estragados pelo Excel) de um clube
+    // cadastrado é erro; outro clube (não acompanhado) é só aviso.
     for (const l of linhas) {
       const vistos = new Map();
       for (const campo of POSICOES[k]) {
         for (const nome of l[campo]) {
           if (!base.clubes.has(nome)) {
-            const parecido = cadastrados.get(dobrar(nome));
+            const parecido = formas(nome).map((f) => cadastrados.get(f)).find(Boolean);
             if (parecido) {
               erros.push(`${arquivo}, ano ${l.ano}: clube "${nome}" não existe em ${ARQUIVOS.clubes} — você quis dizer "${parecido}"?`);
             } else {
