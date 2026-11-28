@@ -53,7 +53,7 @@ select { border: 1px solid var(--line); background: var(--surface); padding: 7px
 .card .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .big { font-family: var(--display); font-weight: 800; font-size: 46px; line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .card .ctx { color: var(--muted); font-size: 13px; }
-.escudo { flex: none; }
+.escudo { flex: none; object-fit: contain; }
 
 /* Layout: ranking + painel da fórmula */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; margin-top: 18px; align-items: start; }
@@ -86,7 +86,7 @@ td.neg { color: var(--neg); }
 .delta.down { color: var(--neg); }
 .delta.eq { color: var(--muted); }
 .chip { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: .04em; border-radius: 4px; padding: 1px 5px; color: #fff; }
-.selo-logo { vertical-align: middle; }
+.selo-logo { vertical-align: middle; height: 18px; width: auto; max-width: 40px; object-fit: contain; }
 .legenda { font-size: 13px; }
 
 /* Detalhamento do clube: eventos em colunas, de cima para baixo e da esquerda para a direita */

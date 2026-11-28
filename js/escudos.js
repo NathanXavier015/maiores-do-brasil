@@ -1,7 +1,7 @@
 // HTML do escudo de cada clube e do selo de cada competição (imagem local quando existe, desenho provisório senão).
 
-// Competições cujo logo já está em img/competicoes/{comp}.svg (preenchido na Tarefa 10).
-export const LOGOS_DISPONIVEIS = [];
+// Competições com logo em img/competicoes/: chave da competição -> nome do arquivo (.svg ou .png).
+export const LOGOS_DISPONIVEIS = { lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' };
 
 export const SELOS = {
   br: { sigla: 'BR', nome: 'Brasileirão', cor: '#1F7A3E' },
@@ -33,8 +33,9 @@ export function htmlEscudo(clube, tamanho = 30) {
 
 export function htmlSelo(comp) {
   const s = SELOS[comp];
-  if (LOGOS_DISPONIVEIS.includes(comp)) {
-    return `<img class="selo-logo" src="img/competicoes/${comp}.svg" alt="${s.sigla}" title="${s.nome}" height="18">`;
+  const arquivo = Object.hasOwn(LOGOS_DISPONIVEIS, comp) ? LOGOS_DISPONIVEIS[comp] : '';
+  if (arquivo) {
+    return `<img class="selo-logo" src="img/competicoes/${escaparHtml(arquivo)}" alt="${s.sigla}" title="${s.nome}" height="18">`;
   }
   return `<span class="chip" style="background:${s.cor}" title="${s.nome}">${s.sigla}</span>`;
 }

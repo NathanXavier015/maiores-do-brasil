@@ -70,6 +70,12 @@ async function verificarDesktop(browser, url) {
   await ctx.close();
 }
 
+// Cabeçalho da coluna de uma competição: selo de texto (chip) ou logo em imagem (alt = sigla).
+const thDaColuna = (page, sigla) => {
+  const ths = page.locator('#ranking thead th');
+  return ths.filter({ hasText: new RegExp(`^${sigla}$`, 'i') }).or(ths.filter({ has: page.locator(`img[alt="${sigla}"]`) }));
+};
+
 async function verificarCelular(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 390, height: 844 });
   await page.goto(url);
@@ -78,10 +84,11 @@ async function verificarCelular(browser, url) {
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largura <= 390, `sem rolagem horizontal no celular (scrollWidth ${largura})`);
   for (const sigla of ['CB', 'SUL', 'MUN', 'EST', 'TOR']) {
-    const th = page.locator('#ranking thead th', { hasText: sigla });
+    const th = thDaColuna(page, sigla);
+    assert.equal(await th.count(), 1, `coluna ${sigla} existe`);
     assert.equal(await th.isVisible(), false, `coluna ${sigla} escondida no celular`);
   }
-  assert.equal(await page.locator('#ranking thead th', { hasText: 'LIB' }).isVisible(), true);
+  assert.equal(await thDaColuna(page, 'LIB').isVisible(), true);
   await page.screenshot({ path: '/tmp/principal-celular.png', fullPage: true });
   assert.deepEqual(erros, [], 'sem erros de console no celular');
   await ctx.close();
@@ -104,7 +111,7 @@ async function verificarCelular360(browser, url) {
   assert.ok(medidas.thDir <= medidas.caixaDir && medidas.thDir <= 360, `cabeçalho TOTAL inteiro visível (${JSON.stringify(medidas)})`);
   assert.ok(medidas.pagina <= 360, `sem rolagem horizontal da página (scrollWidth ${medidas.pagina})`);
   for (const sigla of ['BR', 'LIB', 'Total']) {
-    const th = page.locator('#ranking thead th', { hasText: new RegExp(`^${sigla}$`, 'i') });
+    const th = thDaColuna(page, sigla);
     assert.equal(await th.isVisible(), true, `coluna ${sigla} visível em 360px`);
   }
   assert.deepEqual(erros, [], 'sem erros de console em 360px');

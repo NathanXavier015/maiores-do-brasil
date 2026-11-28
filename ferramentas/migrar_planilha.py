@@ -25,6 +25,12 @@ CLUBES = [
     ("Santos", "SAN", 22, 7, 3, "#FFFFFF", "#111111"),
     ("Vasco", "VAS", 24, 9, 1, "#111111", "#FFFFFF"),
 ]
+# Arquivo do escudo em img/escudos/, por sigla (sigla minúscula + extensão).
+ESCUDOS = {
+    "BOT": "bot.svg", "CAM": "cam.svg", "CAP": "cap.svg", "COR": "cor.png", "CRU": "cru.svg",
+    "FLA": "fla.svg", "FLU": "flu.svg", "GRE": "gre.svg", "INT": "int.svg", "PAL": "pal.svg",
+    "SAO": "sao.svg", "SAN": "san.png", "VAS": "vas.svg",
+}
 CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes", "relevancia_internacional",
               "cor_primaria", "cor_secundaria", "escudo"]
 
@@ -80,7 +86,7 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     wb = openpyxl.load_workbook(xlsx, data_only=True)
 
-    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + ("",) for c in CLUBES])
+    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + (ESCUDOS[c[1]],) for c in CLUBES])
 
     escrever(pasta, "brasileirao.csv",
              ["ano", "campeao", "vice", "terceiro", "quarto",

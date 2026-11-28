@@ -38,28 +38,37 @@ test('sigla e nome de arquivo são escapados', () => {
   assert.match(htmlEscudo(clube({ escudo: 'a"b.svg' })), /a&quot;b\.svg/);
 });
 
-test('selo de competição com a cor do protótipo', () => {
-  const h = htmlSelo('lib');
-  assert.match(h, /LIB/);
-  assert.match(h, /#B08A1E/);
-  const cores = { br: '#1F7A3E', cb: '#1D4E9E', sul: '#2A7FA8', mun: '#7A1E2C', est: '#5E6670', tor: '#8A4FB0' };
+test('selo de competição sem logo usa a cor do protótipo', () => {
+  const cores = { br: '#1F7A3E', mun: '#7A1E2C', est: '#5E6670', tor: '#8A4FB0' };
   for (const [k, cor] of Object.entries(cores)) {
     assert.ok(htmlSelo(k).includes(cor), k);
     assert.ok(htmlSelo(k).includes(k.toUpperCase()), k);
   }
 });
 
-test('sem logos disponíveis, o selo não usa imagem', () => {
-  assert.deepEqual(LOGOS_DISPONIVEIS, []);
-  assert.doesNotMatch(htmlSelo('br'), /<img/);
+test('LOGOS_DISPONIVEIS mapeia competição para o arquivo do logo', () => {
+  assert.deepEqual(LOGOS_DISPONIVEIS, { lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' });
 });
 
-test('selo usa o logo só quando ele está listado', () => {
-  LOGOS_DISPONIVEIS.push('lib');
+test('selo usa o arquivo mapeado, com a extensão certa', () => {
+  assert.match(htmlSelo('lib'), /<img[^>]+src="img\/competicoes\/lib\.svg"/);
+  assert.match(htmlSelo('cb'), /<img[^>]+src="img\/competicoes\/cb\.png"/);
+  assert.match(htmlSelo('sul'), /<img[^>]+src="img\/competicoes\/sul\.png"/);
+});
+
+test('competição sem logo mantém o chip colorido', () => {
+  for (const k of ['br', 'mun', 'est', 'tor']) {
+    assert.doesNotMatch(htmlSelo(k), /<img/, k);
+    assert.match(htmlSelo(k), /class="chip"/, k);
+  }
+});
+
+test('selo cai para o chip se o logo mapeado for removido', () => {
+  const guardado = LOGOS_DISPONIVEIS.lib;
+  delete LOGOS_DISPONIVEIS.lib;
   try {
-    assert.match(htmlSelo('lib'), /<img[^>]+src="img\/competicoes\/lib\.svg"/);
-    assert.doesNotMatch(htmlSelo('cb'), /<img/);
+    assert.match(htmlSelo('lib'), /class="chip"/);
   } finally {
-    LOGOS_DISPONIVEIS.length = 0;
+    LOGOS_DISPONIVEIS.lib = guardado;
   }
 });

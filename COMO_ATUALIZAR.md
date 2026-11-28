@@ -151,11 +151,19 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
 
 ## Como adicionar um escudo
 
-1. Prepare a imagem em **SVG** ou **WebP**, com até cerca de 20 KB.
-2. Dê a ela o nome da sigla **em letras minúsculas**, com a extensão. Exemplo: o Cruzeiro (`CRU`) vira `cru.svg`.
+1. Prepare a imagem em **SVG**, **PNG** ou **WebP**, com até cerca de 20 KB (PNG de escudo pode ser maior).
+2. Dê a ela o nome da sigla **em letras minúsculas**, com a extensão. Exemplo: o Cruzeiro (`CRU`) vira `cru.svg`; o Corinthians (`COR`), que usa PNG, vira `cor.png`.
 3. No GitHub, abra a pasta `img`, depois `escudos`. Clique em **Add file → Upload files**, arraste a imagem e clique em **Commit changes**.
 4. Abra o `clubes.csv` e, na linha do clube, escreva o nome do arquivo na coluna `escudo` (exemplo: `cru.svg`). Salve e envie como no roteiro.
 5. Espere cerca de 1 minuto e confira no site. Clube sem nome de arquivo na coluna `escudo` continua com o escudo desenhado pelo site.
+
+## Como adicionar o logo de uma competição
+
+Brasileirão (`br`), Mundial (`mun`), Estaduais (`est`) e Torcida (`tor`) usam um selo colorido desenhado pelo site; Libertadores, Copa do Brasil e Sul-Americana já têm logo. Para trocar ou incluir um logo:
+
+1. Envie a imagem (SVG ou PNG) para a pasta `img/competicoes`, como nos escudos.
+2. Em `js/escudos.js`, acrescente a competição em `LOGOS_DISPONIVEIS`, que é um mapa da chave da competição para o nome do arquivo: `{ lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' }`. A chave é uma de `br`, `lib`, `cb`, `sul`, `mun`, `est`, `tor`.
+3. O logo aparece com 18 px de altura (e no máximo 40 px de largura). Competição fora do mapa continua com o selo colorido.
 
 ---
 
