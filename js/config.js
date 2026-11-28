@@ -4,6 +4,8 @@ import { numeroDeBlocos } from './periodos.js';
 export const VERSAO_CONFIG = 1;
 
 const ALCANCES = { 'pesoHistorico.alcance': ['titulos_quedas', 'tudo'], 'sequencia.alcance': ['titulos_quedas', 'titulos'] };
+// Multiplicadores: o motor indexa [0..2], então precisam ter exatamente 3 números.
+const TAMANHO_FIXO = new Set(['sequencia.titulos', 'sequencia.quedas']);
 const PESO_PADRAO = [3, 3, 2, 2, 1, 1, 1];
 
 const nBlocos = (base) => numeroDeBlocos(base.primeiroAno, base.ultimoAno);
@@ -43,7 +45,8 @@ function mesclar(padrao, entrada, caminho, base) {
     return ok.length === entrada.length && ok.length ? ajustarPesos(ok, base) : padrao.slice();
   }
   if (Array.isArray(padrao)) {
-    return Array.isArray(entrada) && entrada.length && entrada.every(ehNumero) ? entrada.slice() : padrao.slice();
+    const tamanhoOk = !TAMANHO_FIXO.has(caminho) || (Array.isArray(entrada) && entrada.length === padrao.length);
+    return tamanhoOk && Array.isArray(entrada) && entrada.length && entrada.every(ehNumero) ? entrada.slice() : padrao.slice();
   }
   if (ehObjeto(padrao)) {
     const e = ehObjeto(entrada) ? entrada : {};

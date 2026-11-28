@@ -52,13 +52,13 @@ test('mescla rejeita lixo', () => {
 });
 
 test('mescla devolve objeto independente', () => {
-  const entrada = { sequencia: { titulos: [9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } };
+  const entrada = { sequencia: { titulos: [9, 9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } };
   const c = mesclarConfig(entrada, base);
   c.sequencia.titulos.push(1);
   c.pesoHistorico.pesos[0] = 99;
   c.sequencia.quedas.push(1);
   c.torcida.relevancia.Flamengo = 0;
-  assert.deepEqual(entrada, { sequencia: { titulos: [9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } });
+  assert.deepEqual(entrada, { sequencia: { titulos: [9, 9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } });
   assert.deepEqual(mesclarConfig(null, base), configPadrao(base));
   assert.equal(configPadrao(base).torcida.relevancia.Flamengo, 3);
 });
@@ -104,4 +104,13 @@ test('chaves desconhecidas em d são ignoradas', () => {
   assert.equal(r.ok, true);
   assert.equal(r.cfg.pontos.br.campeao, 20);
   assert.equal('foo' in r.cfg, false);
+});
+
+test('multiplicadores de sequência têm sempre 3 números', () => {
+  const m = (s) => mesclarConfig({ sequencia: s }, base).sequencia;
+  assert.deepEqual(m({ titulos: [5, 6, 7], quedas: [8, 9, 10] }), { ligado: true, alcance: 'titulos_quedas', titulos: [5, 6, 7], quedas: [8, 9, 10] });
+  for (const ruim of [[9], [1, 2], [1, 2, 3, 4], [1, 2, 'x'], [1, 2, NaN], 'abc', null]) {
+    assert.deepEqual(m({ titulos: ruim, quedas: ruim }).titulos, [2, 3, 4]);
+    assert.deepEqual(m({ titulos: ruim, quedas: ruim }).quedas, [2, 3, 4]);
+  }
 });

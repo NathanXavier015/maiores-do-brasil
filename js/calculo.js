@@ -1,0 +1,136 @@
+// Motor de cálculo: transforma Base + Config em eventos pontuados e em ranking (spec, seção 5 e 7).
+import { blocoDe, decadaDe } from './periodos.js';
+
+const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
+const POSICOES = {
+  br: ['campeao', 'vice', 'terceiro', 'quarto'],
+  lib: ['campeao', 'vice', 'semifinal'],
+  cb: ['campeao', 'vice', 'semifinal'],
+  sul: ['campeao', 'vice', 'semifinal'],
+  mun: ['campeao'],
+};
+// Tipos que recebem peso histórico quando o alcance é "titulos_quedas".
+const TIPOS_TITULO_E_QUEDA = new Set(['campeao', 'queda_b', 'queda_c', 'fora']);
+const OUTRAS = new Set(['terceiro', 'quarto', 'semifinal']);
+
+const finito = (x, padrao) => (typeof x === 'number' && Number.isFinite(x) ? x : padrao);
+const multDeSequencia = (lista, passo) => (passo < 2 ? 1 : finito(lista[Math.min(passo, 4) - 2], 1));
+
+// Para cada clube e ano, o tamanho da sequência de títulos na competição (anos civis consecutivos).
+function passosDeTitulo(linhas) {
+  const campeoes = new Map();
+  for (const l of linhas) {
+    if (!campeoes.has(l.ano)) campeoes.set(l.ano, new Set());
+    for (const c of l.campeao) campeoes.get(l.ano).add(c);
+  }
+  const memo = new Map();
+  const passo = (clube, ano) => {
+    const chave = `${clube}|${ano}`;
+    if (memo.has(chave)) return memo.get(chave);
+    let n = 0;
+    if (campeoes.get(ano)?.has(clube)) n = 1 + (campeoes.has(ano - 1) ? passo(clube, ano - 1) : 0);
+    memo.set(chave, n);
+    return n;
+  };
+  return passo;
+}
+
+// Passo de cada clube nas temporadas de queda/fora da Série A (independe de gerar evento).
+function passosDeQueda(linhas) {
+  const passos = new Map();
+  for (const l of [...linhas].sort((a, b) => a.ano - b.ano)) {
+    for (const c of l.quedaB) passos.set(`${c}|${l.ano}`, 1);
+    for (const c of [...l.fora, ...l.quedaC]) passos.set(`${c}|${l.ano}`, 1 + (passos.get(`${c}|${l.ano - 1}`) ?? 0));
+  }
+  return (clube, ano) => passos.get(`${clube}|${ano}`) ?? 1;
+}
+
+export function gerarEventos(base, cfg) {
+  const eventos = [];
+  const seq = cfg.sequencia;
+  const seqTitulos = seq.ligado;
+  const seqQuedas = seq.ligado && seq.alcance === 'titulos_quedas';
+  const peso = cfg.pesoHistorico;
+
+  for (const comp of COMPETICOES) {
+    if (!cfg.competicoes[comp]) continue;
+    const linhas = base[comp];
+    const pontos = cfg.pontos[comp];
+    const passoTitulo = passosDeTitulo(linhas);
+    const passoQueda = comp === 'br' ? passosDeQueda(linhas) : null;
+
+    const empilhar = (clube, ano, tipo, valorBase, passo, mult) => {
+      if (!base.clubes.has(clube)) return;
+      const noAlcance = peso.alcance === 'tudo' || TIPOS_TITULO_E_QUEDA.has(tipo);
+      const p = peso.ligado && noAlcance ? finito(peso.pesos[blocoDe(ano, base.ultimoAno)], 1) : 1;
+      const b = finito(valorBase, 0);
+      eventos.push({ clube, comp, ano, tipo, base: b, peso: p, mult, passo, pontos: b * p * mult });
+    };
+
+    for (const l of linhas) {
+      for (const tipo of POSICOES[comp]) {
+        for (const clube of l[tipo]) {
+          const titulo = tipo === 'campeao';
+          const passo = titulo ? passoTitulo(clube, l.ano) : 1;
+          const mult = titulo && seqTitulos ? multDeSequencia(seq.titulos, passo) : 1;
+          empilhar(clube, l.ano, tipo, pontos[tipo], passo, mult);
+        }
+      }
+      if (comp === 'br') {
+        for (const clube of l.quedaB) empilhar(clube, l.ano, 'queda_b', pontos.queda_b, 1, 1);
+        if (seqQuedas) {
+          for (const clube of l.fora) {
+            const passo = passoQueda(clube, l.ano);
+            empilhar(clube, l.ano, 'fora', pontos.queda_b, passo, multDeSequencia(seq.quedas, passo));
+          }
+        }
+        for (const clube of l.quedaC) {
+          const passo = passoQueda(clube, l.ano);
+          empilhar(clube, l.ano, 'queda_c', pontos.queda_c, passo, seqQuedas ? multDeSequencia(seq.quedas, passo) : 1);
+        }
+      }
+    }
+  }
+  return eventos;
+}
+
+function noPeriodo(ano, visao, ultimoAno) {
+  if (visao.modo === 'blocos') return blocoDe(ano, ultimoAno) === visao.periodo;
+  if (visao.modo === 'decadas') return decadaDe(ano) === visao.periodo;
+  return true;
+}
+
+export function calcularRanking(base, cfg, visao) {
+  const eventos = gerarEventos(base, cfg).filter(
+    (e) => (visao.competicao === 'todas' || visao.competicao === e.comp) && noPeriodo(e.ano, visao, base.ultimoAno),
+  );
+  const porClube = new Map();
+  for (const e of eventos) {
+    if (!porClube.has(e.clube)) porClube.set(e.clube, []);
+    porClube.get(e.clube).push(e);
+  }
+  const extras = visao.modo === 'tudo';
+  const quer = (extra) => extras && (visao.competicao === 'todas' || visao.competicao === extra);
+
+  const linhas = [...base.clubes.values()].map((c) => {
+    const evs = porClube.get(c.nome) ?? [];
+    const porComp = { br: 0, lib: 0, cb: 0, sul: 0, mun: 0, est: 0, tor: 0 };
+    const contagem = { titulos: 0, vices: 0, outras: 0 };
+    for (const e of evs) {
+      porComp[e.comp] += e.pontos;
+      if (e.tipo === 'campeao') contagem.titulos++;
+      else if (e.tipo === 'vice') contagem.vices++;
+      else if (OUTRAS.has(e.tipo)) contagem.outras++;
+    }
+    if (cfg.estaduais.ligado && quer('est')) porComp.est = finito(c.estaduais, 0) * finito(cfg.estaduais.pontosPorTitulo, 0);
+    if (cfg.torcida.ligado && quer('tor')) porComp.tor = finito(c.torcida, 0) * finito(cfg.torcida.relevancia[c.nome], finito(c.relevancia, 1));
+    const total = Object.values(porComp).reduce((a, b) => a + b, 0);
+    return { clube: c.nome, posicao: 0, total, porComp, contagem, eventos: evs };
+  });
+
+  linhas.sort((a, b) => b.total - a.total || a.clube.localeCompare(b.clube, 'pt-BR'));
+  linhas.forEach((l, i) => {
+    l.posicao = i > 0 && linhas[i - 1].total === l.total ? linhas[i - 1].posicao : i + 1;
+  });
+  return linhas;
+}
