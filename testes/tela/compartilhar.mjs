@@ -218,4 +218,19 @@ async function verificarBloqueado(browser, url) {
   await contexto.close();
 }
 
-await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado]);
+// Sem armazenamento não há estado salvo para mostrar ao recarregar: o #f= fica na URL.
+async function verificarBloqueadoComLink(browser, url) {
+  const { link } = await gerarLink(browser, url, 50);
+  const { contexto, page, erros } = await novoContexto(browser);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('bloqueado'); } });
+  });
+  await page.goto(link);
+  await linhas(page).first().waitFor();
+  await campoBR(page).fill('40');
+  assert.equal(page.url(), link, 'sem armazenamento, editar não tira o #f=');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado, verificarBloqueadoComLink]);

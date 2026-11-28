@@ -70,6 +70,7 @@ function nomeParaCompartilhada() {
 }
 
 // Tira o #f=... da URL (mantém o caminho), para que recarregar mostre o estado salvo deste navegador.
+// Só é chamada depois de gravar o estado atual: sem armazenamento, o link continua sendo a única cópia.
 function esquecerLink() {
   if (location.hash.startsWith('#f=')) history.replaceState(null, '', location.pathname + location.search);
 }
@@ -87,8 +88,7 @@ function adotar(cfg, nome, salvaAtual) {
   estado.nomeCfg = nome;
   estado.salvaAtual = salvaAtual;
   estado.deAmigo = false;
-  esquecerLink();
-  gravarAtual();
+  if (gravarAtual()) esquecerLink();
   renderizar();
 }
 
@@ -101,8 +101,7 @@ function aoEditar(cfg) {
   } else {
     estado.nomeCfg = estado.salvaAtual ? estado.salvaAtual + SUFIXO_ALTERADA : 'Minha fórmula (não salva)';
   }
-  esquecerLink();
-  gravarAtual();
+  if (gravarAtual()) esquecerLink();
   renderizar();
 }
 
@@ -113,10 +112,7 @@ function salvarComo(nome) {
   estado.nomeCfg = nome;
   estado.salvaAtual = ok ? nome : null;
   estado.deAmigo = false;
-  if (ok) {
-    esquecerLink();
-    gravarAtual();
-  }
+  if (ok && gravarAtual()) esquecerLink();
   renderizar();
   mostrarAviso(ok ? MSG_SALVA : MSG_SEM_ARMAZENAMENTO);
   return ok;
