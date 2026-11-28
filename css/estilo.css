@@ -132,6 +132,15 @@ input[type="number"] { width: 76px; border: 1px solid var(--line); background: v
 .how h3 { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 0 0 6px; }
 .how p, .how li { color: var(--muted); }
 footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+.rodape { display: flex; flex-direction: column; gap: 8px; }
+.rodape p { margin: 0; }
+.autoria { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--fg); font-size: 14px; }
+.rede { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); text-decoration: none; font-weight: 600; }
+.rede:hover { color: var(--accent); }
+.rede:focus-visible, .assinatura a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.assinatura { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.assinatura a { color: var(--fg); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line); }
+.assinatura a:hover { color: var(--accent); }
 
 @media (max-width: 980px) {
   .layout { grid-template-columns: minmax(0, 1fr); }

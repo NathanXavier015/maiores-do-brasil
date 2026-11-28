@@ -39,7 +39,7 @@ test('sigla e nome de arquivo são escapados', () => {
 });
 
 test('selo de competição sem logo usa a cor do protótipo', () => {
-  const cores = { mun: '#7A1E2C', est: '#5E6670', tor: '#8A4FB0' };
+  const cores = { est: '#5E6670', tor: '#8A4FB0' };
   for (const [k, cor] of Object.entries(cores)) {
     assert.ok(htmlSelo(k).includes(cor), k);
     assert.ok(htmlSelo(k).includes(k.toUpperCase()), k);
@@ -47,7 +47,7 @@ test('selo de competição sem logo usa a cor do protótipo', () => {
 });
 
 test('LOGOS_DISPONIVEIS mapeia competição para o arquivo do logo', () => {
-  assert.deepEqual(LOGOS_DISPONIVEIS, { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' });
+  assert.deepEqual(LOGOS_DISPONIVEIS, { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png', mun: 'mun.png' });
 });
 
 test('selo usa o arquivo mapeado, com a extensão certa', () => {
@@ -58,7 +58,7 @@ test('selo usa o arquivo mapeado, com a extensão certa', () => {
 });
 
 test('competição sem logo mantém o chip colorido', () => {
-  for (const k of ['mun', 'est', 'tor']) {
+  for (const k of ['est', 'tor']) {
     assert.doesNotMatch(htmlSelo(k), /<img/, k);
     assert.match(htmlSelo(k), /class="chip"/, k);
   }

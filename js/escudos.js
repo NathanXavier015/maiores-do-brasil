@@ -1,7 +1,7 @@
 // HTML do escudo de cada clube e do selo de cada competição (imagem local quando existe, desenho provisório senão).
 
 // Competições com logo em img/competicoes/: chave da competição -> nome do arquivo (.svg ou .png).
-export const LOGOS_DISPONIVEIS = { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' };
+export const LOGOS_DISPONIVEIS = { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png', mun: 'mun.png' };
 
 export const SELOS = {
   br: { sigla: 'BR', nome: 'Brasileirão', cor: '#1F7A3E' },
