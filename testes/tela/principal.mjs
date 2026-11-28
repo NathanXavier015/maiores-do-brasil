@@ -87,6 +87,30 @@ async function verificarCelular(browser, url) {
   await ctx.close();
 }
 
+// 360px (Android mais comum): a tabela cabe na caixa e a coluna Total aparece inteira.
+async function verificarCelular360(browser, url) {
+  const { contexto: ctx, page, erros } = await abrir(browser, { width: 360, height: 740 });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  const medidas = await page.evaluate(() => {
+    const caixa = document.getElementById('ranking');
+    const tabela = caixa.querySelector('table');
+    const th = [...tabela.querySelectorAll('thead th')].find((e) => e.textContent.trim() === 'Total');
+    const r = th.getBoundingClientRect();
+    const c = caixa.getBoundingClientRect();
+    return { scroll: tabela.scrollWidth, caixa: caixa.clientWidth, thDir: r.right, thEsq: r.left, caixaDir: c.right, pagina: document.documentElement.scrollWidth };
+  });
+  assert.ok(medidas.scroll <= medidas.caixa, `tabela cabe na caixa (scrollWidth ${medidas.scroll} > clientWidth ${medidas.caixa})`);
+  assert.ok(medidas.thDir <= medidas.caixaDir && medidas.thDir <= 360, `cabeçalho TOTAL inteiro visível (${JSON.stringify(medidas)})`);
+  assert.ok(medidas.pagina <= 360, `sem rolagem horizontal da página (scrollWidth ${medidas.pagina})`);
+  for (const sigla of ['BR', 'LIB', 'Total']) {
+    const th = page.locator('#ranking thead th', { hasText: new RegExp(`^${sigla}$`, 'i') });
+    assert.equal(await th.isVisible(), true, `coluna ${sigla} visível em 360px`);
+  }
+  assert.deepEqual(erros, [], 'sem erros de console em 360px');
+  await ctx.close();
+}
+
 async function verificarBaseComErro(browser, url) {
   const { contexto: ctx, page } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/mundial.csv', (r) => r.fulfill({ status: 404, body: 'não encontrado' }));
@@ -118,4 +142,4 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   await ctx.close();
 }
 
-await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarBaseComErro, verificarClubeNaoAcompanhado]);
+await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarCelular360, verificarBaseComErro, verificarClubeNaoAcompanhado]);

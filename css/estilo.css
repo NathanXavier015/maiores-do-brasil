@@ -143,6 +143,13 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
   .flbl { width: auto; }
   .card .big { font-size: 38px; }
 }
+@media (max-width: 400px) {
+  th { padding: 8px 5px; }
+  td { padding: 8px 5px; }
+  td.pos { width: 30px; font-size: 18px; }
+  td.club .clube { gap: 6px; }
+  .delta { margin-left: 2px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Salvar e compartilhar */
