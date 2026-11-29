@@ -1,7 +1,7 @@
 // Imagem de compartilhar (Canvas 2D): marca, pódio, lista, "Minha fórmula" e endereço do site.
 // Formatos: story 1080×1920 (top 10) e post 1080×1350 (top 8).
 import { LOGOS_DISPONIVEIS } from '../escudos.js';
-import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, numero } from './resumo.js';
+import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, numero, linhasDoResumo } from './resumo.js';
 
 export const FORMATOS = { story: { w: 1080, h: 1920, lista: 10 }, post: { w: 1080, h: 1350, lista: 8 } };
 export const MAX_DIFERENCAS = 3;
@@ -525,10 +525,10 @@ export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, vis
   const imagens = new Map();
   await Promise.all(mostrados.map(async (l) => {
     const c = base.clubes.get(l.clube);
-    imagens.set(l.clube, c?.escudo ? await carregarImagem(`img/escudos/${c.escudo}`) : null);
+    imagens.set(l.clube, c?.escudo ? await carregarImagem(`img/escudos/${encodeURI(c.escudo)}`) : null);
   }));
   const logoComp = Object.hasOwn(LOGOS_DISPONIVEIS, visao.competicao)
-    ? await carregarImagem(`img/competicoes/${LOGOS_DISPONIVEIS[visao.competicao]}`) : null;
+    ? await carregarImagem(`img/competicoes/${encodeURI(LOGOS_DISPONIVEIS[visao.competicao])}`) : null;
 
   const canvas = document.createElement('canvas');
   canvas.width = f.w;
@@ -538,7 +538,7 @@ export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, vis
   const variacaoDe = (l) => (posPadrao.get(l.clube) ?? l.posicao) - l.posicao;
   // Com todas as variações zeradas (fórmula padrão), a coluna de "=" só faria barulho.
   const dados = { base, imagens, variacao: variacaoDe, mostrarVariacao: mostrados.some((l) => variacaoDe(l) !== 0) };
-  const difs = diferencasFormula(cfg, padrao, base).slice(0, MAX_DIFERENCAS);
+  const difs = linhasDoResumo(diferencasFormula(cfg, padrao, base), MAX_DIFERENCAS);
 
   // Cabeçalho de cima para baixo; rodapé, fórmula e lista de baixo para cima; o pódio fica com o meio.
   const yLegenda = layout.topo + layout.marca * (layout.marcaEmDuasLinhas ? 1.62 : 0.8) + layout.vaoLegenda;

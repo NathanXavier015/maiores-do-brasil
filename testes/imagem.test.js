@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { configPadrao } from '../js/config.js';
-import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao } from '../js/imagem/resumo.js';
+import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, linhasDoResumo } from '../js/imagem/resumo.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -114,4 +114,12 @@ test('contextoDaVisao: vazio na visão padrão; competição e período nas outr
   assert.equal(contextoDaVisao({ competicao: 'lib', modo: 'blocos', periodo: 0 }, base), 'Libertadores · 2016–2025');
   assert.equal(contextoDaVisao({ competicao: 'br', modo: 'tudo', periodo: 0 }, base), 'Brasileirão · toda a história');
   assert.equal(contextoDaVisao({ competicao: 'todas', modo: 'decadas', periodo: 1971 }, base), 'Todas as competições · 1971–1980');
+});
+
+test('linhasDoResumo: até 3 linhas; com mais, as 2 primeiras e "+N outras alterações"', () => {
+  assert.deepEqual(linhasDoResumo([]), []);
+  assert.deepEqual(linhasDoResumo(['a', 'b', 'c']), ['a', 'b', 'c']);
+  assert.deepEqual(linhasDoResumo(['a', 'b', 'c', 'd']), ['a', 'b', '+2 outras alterações']);
+  assert.deepEqual(linhasDoResumo(['a', 'b', 'c', 'd', 'e', 'f']), ['a', 'b', '+4 outras alterações']);
+  assert.deepEqual(linhasDoResumo(['a', 'b', 'c'], 2), ['a', '+2 outras alterações']);
 });

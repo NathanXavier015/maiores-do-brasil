@@ -23,7 +23,8 @@ const pts = (v) => `${numero(v)} ${Math.abs(v) === 1 ? 'pt' : 'pts'}`;
 const mults = (lista) => lista.map((m) => `×${numero(m)}`).join(', ');
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// Diferenças da fórmula em relação ao padrão, em português curto, das que mais mexem no ranking às que menos mexem.
+// Diferenças da fórmula em relação ao padrão, em português curto, numa ordem fixa por tipo de regra:
+// competições desligadas, pontos por colocação, peso histórico, sequência, estaduais e torcida.
 export function diferencasFormula(cfg, padrao, base) {
   const linhas = [];
   for (const k of COMPETICOES) if (!cfg.competicoes[k]) linhas.push(`${SELOS[k].nome} não conta`);
@@ -76,6 +77,12 @@ export function diferencasFormula(cfg, padrao, base) {
     } else if (clubes.length > 1) linhas.push(`Relevância internacional alterada em ${clubes.length} clubes`);
   }
   return linhas;
+}
+
+// Linhas que cabem na imagem: até `max`; se houver mais, as primeiras e "+N outras alterações" no lugar da última.
+export function linhasDoResumo(difs, max = 3) {
+  if (difs.length <= max) return difs.slice();
+  return [...difs.slice(0, max - 1), `+${difs.length - max + 1} outras alterações`];
 }
 
 export function resumoChaves(cfg) {

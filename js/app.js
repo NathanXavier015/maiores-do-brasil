@@ -169,16 +169,20 @@ function renderizar() {
     aoSelecionar: selecionar,
     aoSalvar: salvarComo,
     aoCompartilhar: () => abrirCompartilhar({
-      obterDados: () => ({
-        linhas: calcularRanking(estado.base, estado.cfg, estado.visao),
-        linhasPadrao: calcularRanking(estado.base, configPadrao(estado.base), estado.visao),
-        base: estado.base,
-        cfg: estado.cfg,
-        padrao: configPadrao(estado.base),
-        visao: estado.visao,
-        nomeCfg: estado.nomeCfg,
-        link: montarLink(),
-      }),
+      // Chamada uma vez por abertura do diálogo: os dois formatos usam o mesmo retrato do estado.
+      obterDados: () => {
+        const padrao = configPadrao(estado.base);
+        return {
+          linhas: calcularRanking(estado.base, estado.cfg, estado.visao),
+          linhasPadrao: calcularRanking(estado.base, padrao, estado.visao),
+          base: estado.base,
+          cfg: estado.cfg,
+          padrao,
+          visao: estado.visao,
+          nomeCfg: estado.nomeCfg,
+          link: montarLink(),
+        };
+      },
       montarLink,
       copiarLink,
     }),

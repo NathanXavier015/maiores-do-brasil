@@ -212,6 +212,71 @@ async function verificarEscudoFalho(browser, url) {
   await contexto.close();
 }
 
+// Uma imagem que demora (de antes de a fórmula mudar) não pode substituir a da fórmula nova.
+async function verificarImagemAntiga(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  let liberar;
+  const trava = new Promise((ok) => { liberar = ok; });
+  // O escudo do Galo (8º no padrão, fora do top 8 depois da mudança) só chega quando o teste deixar.
+  await page.route('**/img/escudos/cam.svg', async (r) => { await trava; await r.continue(); });
+  await page.addInitScript(() => {
+    window.__compartilhado = null;
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__compartilhado = { file: d.files[0], texto: d.text }; } });
+  });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await botaoCompartilhar(page).click(); // começa a gerar com a fórmula padrão (presa no escudo do Galo)
+  await dialogo(page).waitFor();
+  await page.keyboard.press('Escape');
+  await dialogo(page).waitFor({ state: 'hidden' });
+  await page.locator('#formula-corpo summary', { hasText: 'Torcida e relevância internacional' }).click();
+  await page.locator('#formula-corpo input[data-caminho="torcida.relevancia"][data-chave="Cruzeiro"]').fill('20');
+  assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Galo', 'Galo sai do top 8');
+  await botaoCompartilhar(page).click();
+  await esperarPrevia(page, 1080, 1350);
+  liberar(); // agora a imagem antiga termina
+  await page.waitForTimeout(1000);
+  await dialogo(page).getByRole('button', { name: 'Compartilhar imagem' }).click();
+  await page.waitForFunction(() => window.__compartilhado);
+
+  // O PNG compartilhado e a prévia têm de ser iguais à imagem desenhada agora para a fórmula do link.
+  const r = await page.evaluate(async () => {
+    const { carregarBase } = await import('/js/dados.js');
+    const { configPadrao, decodificarConfig } = await import('/js/config.js');
+    const { calcularRanking } = await import('/js/calculo.js');
+    const { gerarImagem } = await import('/js/imagem/cartao.js');
+    const { base } = await carregarBase();
+    const { file, texto } = window.__compartilhado;
+    const link = texto.slice(texto.indexOf('http'));
+    const { cfg } = decodificarConfig(link.split('#f=')[1], base);
+    const visao = { competicao: 'todas', modo: 'tudo', periodo: 0 };
+    const padrao = configPadrao(base);
+    const { canvas } = await gerarImagem({
+      linhas: calcularRanking(base, cfg, visao), linhasPadrao: calcularRanking(base, padrao, visao),
+      base, cfg, padrao, visao, nomeCfg: document.getElementById('nome-cfg').textContent, link, formato: 'post',
+    });
+    const pixels = (fonte) => {
+      const c = document.createElement('canvas');
+      c.width = 1080;
+      c.height = 1350;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(fonte, 0, 0);
+      return ctx.getImageData(0, 0, 1080, 1350).data;
+    };
+    const esperado = pixels(canvas);
+    const diferentes = (a) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== esperado[i] || a[i + 1] !== esperado[i + 1] || a[i + 2] !== esperado[i + 2]) n++; return n; };
+    return {
+      arquivo: diferentes(pixels(await createImageBitmap(file))),
+      previa: diferentes(pixels(document.querySelector('#dlg-compartilhar canvas.dlg-canvas'))),
+    };
+  });
+  assert.equal(r.arquivo, 0, `PNG compartilhado é o da fórmula nova (${r.arquivo} pixels diferentes)`);
+  assert.equal(r.previa, 0, `prévia é a da fórmula nova (${r.previa} pixels diferentes)`);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 // 360px: o diálogo cabe na tela, sem rolagem horizontal.
 async function verificar360(browser, url) {
   const { contexto, page, erros, externos } = await preparar(browser, url, { width: 360, height: 740 });
@@ -230,4 +295,4 @@ async function verificar360(browser, url) {
   await contexto.close();
 }
 
-await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificar360]);
+await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificar360]);

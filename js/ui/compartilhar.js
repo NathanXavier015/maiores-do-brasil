@@ -18,6 +18,8 @@ const local = {
   dlg: null,
   formato: null, // escolhido pela pessoa nesta visita (ou o padrão da largura da tela)
   assinatura: '',
+  geracao: 0, // muda junto com a assinatura: imagem de uma geração antiga não entra no cache
+  dados: null, // retrato do estado tirado ao abrir o diálogo
   cache: new Map(), // formato -> Promise<{ canvas, blob, file } | null>
   prontas: new Map(), // formato -> { canvas, blob, file } já gerada
   ctx: null,
@@ -94,13 +96,18 @@ function habilitar(pronta) {
 
 function gerar(formato) {
   if (!local.cache.has(formato)) {
-    const d = local.ctx.obterDados();
-    const p = gerarImagem({ ...d, formato }).then(({ canvas, blob }) => {
+    const geracao = local.geracao;
+    const atual = () => geracao === local.geracao;
+    const p = gerarImagem({ ...local.dados, formato }).then(({ canvas, blob }) => {
       if (!blob) return null;
-      const r = { canvas, blob, file: new File([blob], NOME_ARQUIVO, { type: 'image/png' }) };
-      local.prontas.set(formato, r);
+      const r = { canvas, blob, file: new File([blob], NOME_ARQUIVO, { type: 'image/png' }), geracao };
+      if (atual()) local.prontas.set(formato, r);
       return r;
-    }).catch(() => null);
+    }).catch(() => null).then((r) => {
+      // Falhou: sai do cache para a próxima abertura tentar de novo.
+      if (!r && atual() && local.cache.get(formato) === p) local.cache.delete(formato);
+      return r;
+    });
     local.cache.set(formato, p);
   }
   return local.cache.get(formato);
@@ -112,8 +119,9 @@ async function mostrarPrevia() {
   const caixa = $('.dlg-previa');
   habilitar(local.prontas.has(formato));
   if (!local.prontas.has(formato)) caixa.innerHTML = `<p class="dlg-gerando">${MSG_GERANDO}</p>`;
+  const geracao = local.geracao;
   const r = await gerar(formato);
-  if (formato !== local.formato || !local.dlg.open) return;
+  if (formato !== local.formato || geracao !== local.geracao || !local.dlg.open) return;
   if (!r) {
     caixa.innerHTML = `<p class="dlg-gerando">${MSG_ERRO}</p>`;
     return;
@@ -205,7 +213,7 @@ function aoClicar(e) {
   }
 }
 
-// ctx: { obterDados() → { linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, link }, montarLink(), copiarLink() }
+// ctx: { obterDados() → { linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, link } (uma vez por abertura), montarLink(), copiarLink() }
 export function abrirCompartilhar(ctx) {
   local.dlg ??= montarDialogo();
   local.ctx = ctx;
@@ -213,6 +221,8 @@ export function abrirCompartilhar(ctx) {
   const assinatura = JSON.stringify([d.link, d.visao, d.nomeCfg]);
   if (assinatura !== local.assinatura) {
     local.assinatura = assinatura;
+    local.geracao++;
+    local.dados = d;
     local.cache.clear();
     local.prontas.clear();
   }
@@ -226,5 +236,6 @@ export function abrirCompartilhar(ctx) {
   mostrarPrevia();
   // Depois, o outro formato, para a troca ser instantânea.
   const outro = local.formato === 'story' ? 'post' : 'story';
-  gerar(local.formato).then(() => gerar(outro));
+  const geracao = local.geracao;
+  gerar(local.formato).then(() => { if (geracao === local.geracao) gerar(outro); });
 }
