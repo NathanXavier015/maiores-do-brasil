@@ -286,6 +286,31 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - **Corrida de barras e régua** como antes (sem timers órfãos, sem animação com `prefers-reduced-motion`, anúncios para leitor de tela), restritas ao período.
 - Fora desta etapa: imagem de compartilhar da linha do tempo (a imagem segue mostrando o ranking da história toda).
 
+## 10c. Meu time (adicionada em 2026-11-29)
+
+**Pedido do autor:** o usuário cadastra o time do coração; uma aba nova "Meu time" é liberada com uma análise detalhada do clube: títulos que mais impactaram (mudança de posição, distância para o clube mais próximo), melhor e pior posição no ranking e outros insights.
+
+**Público e objetivo (estudo).** O público é o torcedor que discute "qual é o maior do Brasil": quer munição para o debate, orgulho dos momentos de glória e algo para mostrar aos amigos. A identificação com o clube é o principal motor de engajamento do torcedor brasileiro, que acompanha o time mais pelo celular e pelas redes do que no estádio (pesquisa CBF/AtlasIntel 2024, Trivela; InfoMoney/TM20). Em apps esportivos, a personalização pelo time favorito é o recurso mais usado (estudos de caso ESPN, LiveScore "Evolution of a Fan", Sportmonks). Por isso a aba prioriza: (1) onde meu time está e quanto falta para subir; (2) recordes e momentos de glória; (3) comparação com rivais; (4) quanto a posição depende da fórmula — o centro do debate.
+
+**O que os dados permitem.** A base tem, por ano, colocações em 5 competições (BR 1º–4º, rebaixamentos e anos fora da Série A; copas campeão/vice/semifinal; Mundial campeão), mais estaduais (quantidade), torcida e relevância internacional. Com o motor e a linha do tempo dá para derivar posição, pontos e distâncias em cada ano, com a fórmula do usuário. Não há dados de jogos, gols, públicos ou receitas, nem o ano de cada estadual.
+
+**Conteúdo da aba (nesta ordem):**
+1. **Cabeçalho:** escudo, posição atual e pontos na fórmula do usuário; distância para o clube logo acima ("faltam X pts para passar o Y") e vantagem para o de baixo; a distância traduzida em equivalentes com a fórmula atual ("≈ N títulos de Libertadores hoje").
+2. **Recordes no ranking** (linha do tempo acumulada, regra da §10b): melhor posição (e em quais anos), pior posição, anos como 1º, anos no top 3, maior sequência seguida no top 3, primeira vez no top 3.
+3. **Momentos decisivos** (até 5): anos em que o clube mais ganhou com o que conquistou — posições ganhas naquele ano e quanto encurtou a distância para o clube logo acima (ou ampliou a vantagem sobre o de baixo), com frase pronta: "Libertadores 1992: subiu de 6º para 3º e a distância para o 2º caiu de 120 para 30 pts".
+4. **Momentos difíceis** (até 3): maiores quedas de posição e os rebaixamentos, com a perda de pontos.
+5. **Galeria de títulos:** por competição, títulos/vices/semifinais com os anos, destacando bi/tri seguidos; estaduais e torcida.
+6. **De onde vêm os pontos:** composição dos pontos por competição e extras (barra 100%) e pontos conquistados por década.
+7. **Era de ouro:** a janela de 10 anos com mais pontos conquistados, com os títulos dela.
+8. **Rivais:** rival direto (clube com quem mais trocou de posição na história) e o retrospecto "anos à frente" contra ele; "No seu estado": mini-ranking dos clubes do mesmo estado.
+9. **Seu time em outras fórmulas:** posição em variações da fórmula — a sua, a padrão do autor, sem peso histórico, sem estaduais e torcida, só títulos (vices e semifinais valem 0), só competições nacionais, só internacionais — com a frase "Em N de 7 fórmulas o seu time fica no top 3".
+
+**Cadastro e uso:** seletor "Meu time do coração" (escudos) no topo; fica salvo no navegador (`armazenamento.js`, chave `mdb-time`); com um time escolhido aparece a aba "Meu time" ao lado de Ranking e Linha do tempo; dá para trocar ou remover. O time do coração ganha destaque discreto na tabela do ranking e entra entre os destaques padrão da linha do tempo. Tudo recalcula ao vivo com a fórmula e o filtro de competição; a análise usa sempre a história toda.
+
+**Dados novos:** coluna `estado` (UF) em `clubes.csv` para "No seu estado" (Galo MG, Athletico PR, Botafogo RJ, Corinthians SP, Cruzeiro MG, Flamengo RJ, Fluminense RJ, Grêmio RS, Internacional RS, Palmeiras SP, São Paulo SP, Santos SP, Vasco RJ); opcional para clubes novos.
+
+**Fora desta etapa:** imagem de compartilhar do "Meu time" (próxima candidata), comparação lado a lado com qualquer clube, notificações.
+
 ## 11. Decidido pelo autor
 
 - Opção A (site estático + CSV), mínimo de dependências.
