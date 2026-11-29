@@ -138,6 +138,7 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   // Mouse passando só mostra o ano; clique, toque e arrasto com o dedo marcam (e levam a régua junto).
   caixa.onpointerdown = (e) => {
     const ano = anoNoPonteiro(e);
+    marcadoDesenhado.set(el, ano); // já está à vista: não rola a caixa por causa do próprio toque
     aoMudar({ anoMarcado: ano, anoSobMouse: e.pointerType === 'mouse' ? ano : null });
   };
   caixa.onpointermove = (e) => {
@@ -145,6 +146,7 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
     if (e.pointerType === 'mouse') {
       if (ano !== anoSobMouse) aoMudar({ anoSobMouse: ano });
     } else if (e.pressure > 0 && ano !== anoMarcado) {
+      marcadoDesenhado.set(el, ano);
       aoMudar({ anoMarcado: ano });
     }
   };

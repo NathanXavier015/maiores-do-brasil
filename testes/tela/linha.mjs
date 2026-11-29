@@ -317,4 +317,32 @@ function verificarCelular(largura) {
   };
 }
 
-await rodar('linha', 8770, [verificarDesktop, verificarCorrida, verificarSemMovimento, verificarSiglaSemEscudo, verificarCelular(390), verificarCelular(360)]);
+// Toque perto da borda direita da caixa marca o ano sem rolar o gráfico (só teclado, régua e corrida levam o ano à vista).
+async function verificarToqueNaBorda(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 360, height: 800 }, { hasTouch: true });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await aba(page, 'Linha do tempo').click();
+  await grafico(page).waitFor();
+  const caixa = page.locator('#linha [data-acao="grafico"]');
+  const rolagem = () => caixa.evaluate((c) => c.scrollLeft);
+  await caixa.evaluate((c) => { c.scrollLeft = 0; });
+  await caixa.scrollIntoViewIfNeeded();
+  const r = await caixa.boundingBox();
+  await page.touchscreen.tap(r.x + r.width - 20, r.y + r.height / 2);
+  await quadro(page).waitFor();
+  assert.match(await quadro(page).innerText(), /Ano 19\d\d/, 'toque marca um ano');
+  assert.equal(await rolagem(), 0, 'toque perto da borda não rola a caixa');
+  // A régua continua levando o ano marcado à vista.
+  await moverRegua(page, 2025);
+  assert.ok(await rolagem() > 0, 'a régua leva o ano marcado à vista');
+  await caixa.evaluate((c) => { c.scrollLeft = 0; });
+  await moverRegua(page, 1961);
+  assert.equal(await rolagem(), 0, 'ano inicial já está à vista');
+  await moverRegua(page, 2025);
+  assert.ok(await rolagem() > 0, 'a régua volta ao fim');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+await rodar('linha', 8770, [verificarDesktop, verificarCorrida, verificarSemMovimento, verificarSiglaSemEscudo, verificarCelular(390), verificarCelular(360), verificarToqueNaBorda]);

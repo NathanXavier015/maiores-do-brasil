@@ -221,13 +221,15 @@ function renderizar() {
       // Chamada uma vez por abertura do diálogo: os dois formatos usam o mesmo retrato do estado.
       obterDados: () => {
         const padrao = configPadrao(estado.base);
+        // Na linha do tempo os cartões mostram a história toda; a imagem acompanha.
+        const visao = estado.aba === 'linha' ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
         return {
-          linhas: calcularRanking(estado.base, estado.cfg, estado.visao),
-          linhasPadrao: calcularRanking(estado.base, padrao, estado.visao),
+          linhas: calcularRanking(estado.base, estado.cfg, visao),
+          linhasPadrao: calcularRanking(estado.base, padrao, visao),
           base: estado.base,
           cfg: estado.cfg,
           padrao,
-          visao: estado.visao,
+          visao,
           nomeCfg: estado.nomeCfg,
           link: montarLink(),
         };

@@ -122,6 +122,34 @@ async function verificarCompartilharArquivo(browser, url) {
   await contexto.close();
 }
 
+// Na aba Linha do tempo a imagem usa a história toda (como os cartões), mesmo com período escolhido no Ranking.
+async function verificarVisaoNaLinhaDoTempo(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.route('**/js/imagem/resumo.js', async (rota) => {
+    const resposta = await rota.fetch();
+    const corpo = (await resposta.text()).replace(
+      'export function contextoDaVisao(visao, base) {',
+      'export function contextoDaVisao(visao, base) { (window.__visoes ||= []).push(visao);');
+    await rota.fulfill({ response: resposta, body: corpo });
+  });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  const ultima = () => page.evaluate(() => window.__visoes.at(-1));
+  await page.locator('.pill[data-modo="blocos"]').click();
+  await page.locator('select[data-periodo]').selectOption('1');
+  await botaoCompartilhar(page).click();
+  await esperarPrevia(page, 1080, 1350);
+  assert.deepEqual(await ultima(), { competicao: 'todas', modo: 'blocos', periodo: 1 }, 'no Ranking a imagem usa o período escolhido');
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: 'Linha do tempo' }).click();
+  await botaoCompartilhar(page).click();
+  await dialogo(page).waitFor();
+  await page.waitForFunction(() => window.__visoes.at(-1).modo === 'tudo');
+  assert.deepEqual(await ultima(), { competicao: 'todas', modo: 'tudo', periodo: 0 }, 'na linha do tempo a imagem não mostra o período');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 // Desistir do compartilhamento (AbortError) não baixa nada nem mostra mensagem.
 async function verificarDesistir(browser, url) {
   const { contexto, page, erros } = await preparar(browser, url, { width: 1280, height: 900 }, () => {
@@ -295,4 +323,4 @@ async function verificar360(browser, url) {
   await contexto.close();
 }
 
-await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificar360]);
+await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificar360, verificarVisaoNaLinhaDoTempo]);
