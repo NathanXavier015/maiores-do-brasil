@@ -113,11 +113,15 @@ async function verificarTabela(browser, url) {
   await preset(page, '10');
   assert.deepEqual(await intervalo(page), [2016, 2025], 'últimos 10 anos');
   assert.equal(await colunas(page).count(), 10);
-  await preset(page, '2013');
-  assert.deepEqual(await intervalo(page), [2013, 2025], 'desde 2013');
-  await preset(page, '2003-2019');
-  assert.deepEqual(await intervalo(page), [2003, 2019], '2003–2019');
-  assert.equal(await colunas(page).count(), 17);
+  const rotulosPresets = await page.locator('#linha [data-preset]').allTextContents();
+  assert.deepEqual(rotulosPresets, ['Toda a história', 'Este século', 'Últimos 10 anos', 'Esta década'], 'atalhos de período');
+  await preset(page, 'seculo');
+  assert.deepEqual(await intervalo(page), [2001, 2025], 'este século (desde 2001)');
+  assert.equal(await colunas(page).count(), 25);
+  await preset(page, 'decada');
+  assert.deepEqual(await intervalo(page), [2021, 2025], 'esta década (2021 em diante)');
+  assert.equal(await colunas(page).count(), 5);
+  assert.equal(await page.locator('#linha [data-preset="decada"]').getAttribute('aria-pressed'), 'true');
   await preset(page, 'tudo');
   assert.deepEqual(await intervalo(page), [1961, 2025]);
 
@@ -127,7 +131,7 @@ async function verificarTabela(browser, url) {
   await page.selectOption('#linha [data-lt-periodo="ate"]', '2003');
   assert.deepEqual(await intervalo(page), [2003, 2019], 'de > até é trocado');
   assert.equal(await colunas(page).count(), 17, '17 colunas de 2003 a 2019');
-  assert.equal(await page.locator('#linha [data-preset="2003-2019"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#linha [data-preset][aria-pressed="true"]').count(), 0, 'nenhum atalho com 2003–2019');
   assert.equal(await tabela(page).locator('tbody tr').count(), 13);
   assert.deepEqual(await focado(page), { tag: 'SELECT', ltPeriodo: 'ate' }, 'foco fica no seletor');
 
@@ -382,21 +386,21 @@ async function verificarCorrida(browser, url) {
   // Mudar o período durante a corrida: para e a régua fica no período.
   await botaoCorrida(page).click();
   await esperar(500);
-  await preset(page, '2003-2019');
+  await preset(page, 'decada');
   assert.match(await botaoCorrida(page).innerText(), /Ver a corrida/, 'corrida parada ao mudar o período');
-  assert.equal(await regua(page).getAttribute('min'), '2003', 'régua começa no período');
-  assert.equal(await regua(page).getAttribute('max'), '2019', 'régua termina no período');
+  assert.equal(await regua(page).getAttribute('min'), '2021', 'régua começa no período');
+  assert.equal(await regua(page).getAttribute('max'), '2025', 'régua termina no período');
   const aposPeriodo = await anos(page);
-  assert.equal(aposPeriodo.regua, 2019, 'ano fora do período deixa de valer');
+  assert.equal(aposPeriodo.regua, 2025, 'ano fora do período deixa de valer');
   await esperar(1000);
   assert.deepEqual(await anos(page), aposPeriodo, 'sem timer órfão após mudar o período');
 
-  // Corrida dentro do período: recomeça em 2003 e não passa de 2019.
+  // Corrida dentro do período: recomeça em 2021 e não passa de 2025.
   await botaoCorrida(page).click();
   const recomeco = await anos(page);
-  assert.ok(recomeco.rotulo >= 2003 && recomeco.rotulo <= 2004, `recomeça no primeiro ano do período (${JSON.stringify(recomeco)})`);
-  await esperar(7600);
-  assert.equal((await anos(page)).rotulo, 2019, 'termina no último ano do período');
+  assert.ok(recomeco.rotulo >= 2021 && recomeco.rotulo <= 2022, `recomeça no primeiro ano do período (${JSON.stringify(recomeco)})`);
+  await esperar(2800);
+  assert.equal((await anos(page)).rotulo, 2025, 'termina no último ano do período');
   assert.match(await botaoCorrida(page).innerText(), /Ver a corrida/, 'corrida terminou');
   assert.equal(await page.locator('#linha .cr-linha').count(), 13);
 
@@ -446,8 +450,8 @@ function verificarCelular(largura) {
     const t = await medir('#linha .tp-caixa');
     assert.ok(t.pagina <= largura, `tabela: sem rolagem horizontal da página em ${largura}px (${JSON.stringify(t)})`);
     assert.ok(t.conteudo > t.caixa, `tabela rola dentro da caixa (${JSON.stringify(t)})`);
-    await preset(page, '2003-2019');
-    assert.ok((await medir('#linha .tp-caixa')).pagina <= largura, '2003–2019 sem rolar a página');
+    await preset(page, 'seculo');
+    assert.ok((await medir('#linha .tp-caixa')).pagina <= largura, 'este século sem rolar a página');
     // Toque numa célula mostra a dica.
     const celula = tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2010"]');
     await celula.scrollIntoViewIfNeeded();

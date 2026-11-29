@@ -39,7 +39,17 @@ test('intervalo: troca se invertido e prende na base', () => {
 
 test('atalhos de período', () => {
   const p = presetsDoPeriodo(1961, 2025);
-  assert.deepEqual(p.map((x) => x.rotulo), ['Toda a história', 'Últimos 10 anos', 'Desde 2013', '2003–2019']);
-  assert.deepEqual(p.map((x) => [x.de, x.ate]), [[1961, 2025], [2016, 2025], [2013, 2025], [2003, 2019]]);
-  assert.deepEqual(new Set(p.map((x) => x.id)).size, 4);
+  assert.deepEqual(p.map((x) => x.rotulo), ['Toda a história', 'Este século', 'Últimos 10 anos', 'Esta década']);
+  // O século XXI começa em 2001; a década segue a convenção do site (decadaDe: 2021–2030).
+  assert.deepEqual(p.map((x) => [x.de, x.ate]), [[1961, 2025], [2001, 2025], [2016, 2025], [2021, 2025]]);
+  assert.deepEqual(p.map((x) => x.id), ['tudo', 'seculo', '10', 'decada']);
+});
+
+test('atalhos acompanham o último ano da base', () => {
+  const p = Object.fromEntries(presetsDoPeriodo(1961, 2031).map((x) => [x.id, [x.de, x.ate]]));
+  assert.deepEqual(p.decada, [2031, 2031], 'primeiro ano de uma década nova');
+  assert.deepEqual(p.seculo, [2001, 2031]);
+  const antiga = Object.fromEntries(presetsDoPeriodo(1961, 1995).map((x) => [x.id, [x.de, x.ate]]));
+  assert.deepEqual(antiga.seculo, [1995, 1995], 'base antes de 2001: preso dentro da base');
+  assert.deepEqual(antiga.decada, [1991, 1995]);
 });

@@ -36,13 +36,14 @@ export function normalizarIntervalo(de, ate, primeiroAno, ultimoAno) {
   return a <= b ? { de: a, ate: b } : { de: b, ate: a };
 }
 
-// Atalhos do filtro de período da linha do tempo.
+// Atalhos do filtro de período da linha do tempo, do maior para o menor. "Este século" começa em 2001
+// (o século XXI) e "Esta década" na década real do último ano (decadaDe: 2021–2030).
 export function presetsDoPeriodo(primeiroAno, ultimoAno) {
   const p = (id, rotulo, de, ate) => ({ id, rotulo, ...normalizarIntervalo(de, ate, primeiroAno, ultimoAno) });
   return [
     p('tudo', 'Toda a história', primeiroAno, ultimoAno),
+    p('seculo', 'Este século', 2001, ultimoAno),
     p('10', 'Últimos 10 anos', ultimoAno - 9, ultimoAno),
-    p('2013', 'Desde 2013', 2013, ultimoAno),
-    p('2003-2019', '2003–2019', 2003, 2019),
+    p('decada', 'Esta década', decadaDe(ultimoAno), ultimoAno),
   ];
 }
