@@ -247,6 +247,14 @@ function ligarEscolhaDeTime() {
   });
 }
 
+// O período não vale na linha do tempo (história toda); o Meu time ignora também a competição.
+// `estado.visao` não muda: ao voltar ao Ranking o filtro do usuário continua.
+function visaoDaAba() {
+  if (estado.aba === 'meu-time') return { competicao: 'todas', modo: 'tudo', periodo: 0 };
+  if (estado.aba === 'linha') return { ...estado.visao, modo: 'tudo', periodo: 0 };
+  return estado.visao;
+}
+
 function renderizar() {
   const foco = lembrarFoco();
   // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram).
@@ -255,8 +263,7 @@ function renderizar() {
   if (estado.aba === 'meu-time' && !estado.meuTime) estado.aba = 'ranking';
   const naLinha = estado.aba === 'linha';
   const noMeuTime = estado.aba === 'meu-time';
-  // O período não se aplica à linha do tempo nem ao Meu time: lá os cartões mostram toda a história.
-  const visao = naLinha || noMeuTime ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
+  const visao = visaoDaAba();
   const linhas = calcularRanking(base, cfg, visao);
   const linhasPadrao = calcularRanking(base, configPadrao(base), visao);
 
@@ -303,8 +310,8 @@ function renderizar() {
       // Chamada uma vez por abertura do diálogo: os dois formatos usam o mesmo retrato do estado.
       obterDados: () => {
         const padrao = configPadrao(estado.base);
-        // Na linha do tempo e no Meu time os cartões mostram a história toda; a imagem acompanha.
-        const visao = estado.aba === 'linha' || estado.aba === 'meu-time' ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
+        // Os cartões da aba e a imagem usam a mesma visão.
+        const visao = visaoDaAba();
         return {
           linhas: calcularRanking(estado.base, estado.cfg, visao),
           linhasPadrao: calcularRanking(estado.base, padrao, visao),

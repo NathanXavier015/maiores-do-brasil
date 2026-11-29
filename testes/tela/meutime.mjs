@@ -220,16 +220,37 @@ async function verificarCompartilharNaAba(browser, url) {
   await abrirPagina(page, url);
   await page.locator('.pill[data-modo="blocos"]').click();
   await page.locator('select[data-periodo]').selectOption('1');
+  await page.locator('.pill[data-comp="lib"]').click();
   await escolher(page, 'Galo');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
   await page.getByRole('dialog', { name: 'Compartilhar ranking' }).waitFor();
   await page.waitForFunction(() => window.__visoes?.length > 0);
   assert.deepEqual(await page.evaluate(() => window.__visoes.at(-1)), { competicao: 'todas', modo: 'tudo', periodo: 0 },
-    'no Meu time a imagem não mostra o período');
+    'no Meu time a imagem ignora competição e período');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// A aba ignora o filtro de competição (história toda, todas as competições) sem desfazê-lo no Ranking.
+async function verificarFiltroIgnorado(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirPagina(page, url);
+  const primeiro = async () => (await page.locator('.card.p1 .who').innerText()).trim();
+  const geral = await primeiro();
+  assert.equal(geral, 'São Paulo');
+  await page.locator('.pill[data-comp="lib"]').click();
+  assert.notEqual(await primeiro(), 'São Paulo', 'Libertadores muda o líder no Ranking');
+  await escolher(page, 'Galo');
+  await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+  assert.equal(await primeiro(), 'São Paulo', 'no Meu time os cartões mostram o ranking geral');
+  assert.match(await page.locator('.card.p1 .big').innerText(), /812/);
+  await page.locator('#aba-ranking').click();
+  assert.equal(await page.locator('.pill[data-comp="lib"]').getAttribute('aria-pressed'), 'true', 'filtro lembrado no Ranking');
+  assert.notEqual(await primeiro(), 'São Paulo');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 }
 
 await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarSemArmazenamento,
-  verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba]);
+  verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba, verificarFiltroIgnorado]);
