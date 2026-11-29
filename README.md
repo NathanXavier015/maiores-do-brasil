@@ -1,6 +1,6 @@
 # Maiores do Brasil
 
-Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado por link ou como imagem (story ou post, gerada no próprio navegador). A aba **Linha do tempo** mostra a posição de cada clube ano a ano (gráfico de posições), com régua de anos e corrida de barras animada.
+Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado por link ou como imagem (story ou post, gerada no próprio navegador). A aba **Linha do tempo** mostra a posição de cada clube ano a ano num período à escolha (pontos acumulados desde 1961 ou só dentro do período, com ou sem estaduais e torcida): faixa de líderes por época, tabela de posições colorida, gráfico de linhas com até 5 clubes destacados, régua de anos e corrida de barras animada.
 
 Sem dependências, sem etapa de build: HTML, CSS e JavaScript puros, com dados em CSV.
 
