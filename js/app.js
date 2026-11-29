@@ -8,7 +8,8 @@ import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
 import { renderTabela } from './ui/tabela.js';
 import { renderFormula } from './ui/formula.js';
-import { renderAcoes } from './ui/acoes.js';
+import { renderAcoes, copiarLink } from './ui/acoes.js';
+import { abrirCompartilhar } from './ui/compartilhar.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
 
@@ -158,14 +159,29 @@ function renderizar() {
   });
   renderFormula($('formula-corpo'), estado, aoEditar);
   renderFaixa();
+  const montarLink = () => `${location.origin}${location.pathname}#f=${codificarConfig(estado.cfg, estado.base)}`;
   renderAcoes($('acoes-fx'), {
     nomes: Object.keys(salvas()),
     salvaAtual: estado.salvaAtual,
     nomeCfg: estado.nomeCfg,
     sugerirNome,
-    montarLink: () => `${location.origin}${location.pathname}#f=${codificarConfig(estado.cfg, estado.base)}`,
+    montarLink,
     aoSelecionar: selecionar,
     aoSalvar: salvarComo,
+    aoCompartilhar: () => abrirCompartilhar({
+      obterDados: () => ({
+        linhas: calcularRanking(estado.base, estado.cfg, estado.visao),
+        linhasPadrao: calcularRanking(estado.base, configPadrao(estado.base), estado.visao),
+        base: estado.base,
+        cfg: estado.cfg,
+        padrao: configPadrao(estado.base),
+        visao: estado.visao,
+        nomeCfg: estado.nomeCfg,
+        link: montarLink(),
+      }),
+      montarLink,
+      copiarLink,
+    }),
     aviso: mostrarAviso,
   });
   restaurarFoco(foco);

@@ -9,6 +9,14 @@ const totalSP = (page) => page.locator('#ranking tr.row[data-clube="São Paulo"]
 const aviso = (page) => page.locator('#aviso');
 const nomeCfg = (page) => page.locator('#nome-cfg').innerText();
 
+// "Compartilhar" abre o diálogo da imagem; "Copiar link" fecha o diálogo e copia como antes.
+async function copiarLinkPeloDialogo(page) {
+  await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Compartilhar ranking' });
+  await dialogo.getByRole('button', { name: 'Copiar link' }).click();
+  await dialogo.waitFor({ state: 'hidden' });
+}
+
 async function novoContexto(browser, viewport = { width: 1280, height: 900 }) {
   const contexto = await browser.newContext({ viewport, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await contexto.newPage();
@@ -30,7 +38,7 @@ async function verificarLink(browser, url) {
   assert.equal(await nomeCfg(page), 'Minha fórmula (não salva)', 'editar muda o nome');
   assert.equal(page.url(), url, 'a URL não muda ao editar');
 
-  await page.getByRole('button', { name: 'Compartilhar' }).click();
+  await copiarLinkPeloDialogo(page);
   await aviso(page).getByText('Link copiado').waitFor();
   assert.equal(await aviso(page).getAttribute('role'), 'status');
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -71,7 +79,7 @@ async function gerarLink(browser, url, valor) {
   await linhas(page).first().waitFor();
   await campoBR(page).fill(String(valor));
   const total = await totalSP(page);
-  await page.getByRole('button', { name: 'Compartilhar' }).click();
+  await copiarLinkPeloDialogo(page);
   await aviso(page).getByText('Link copiado').waitFor();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   await contexto.close();
@@ -147,10 +155,12 @@ async function verificarCopiaFalha(browser, url) {
   await page.goto(url);
   await linhas(page).first().waitFor();
   await campoBR(page).fill('50');
-  await page.getByRole('button', { name: 'Compartilhar' }).click();
+  await copiarLinkPeloDialogo(page);
   const campo = page.locator('input[data-acao="link-manual"]');
   await campo.waitFor();
   assert.match(await campo.inputValue(), /#f=[A-Za-z0-9_-]+$/, 'link num campo selecionável');
+  await page.waitForTimeout(100); // depois do evento "close" do diálogo
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.acao), 'link-manual', 'foco no campo do link, não no botão');
   const antigo = await campo.inputValue();
   await campoBR(page).fill('40');
   assert.equal(await campo.count(), 1, 'campo continua aberto');

@@ -178,3 +178,23 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
 .conf ul { margin: 0; padding-left: 20px; }
 .conf-erros { border-left: 4px solid var(--neg); background: var(--surface); padding: 10px 14px; color: var(--neg); font-weight: 600; border-radius: 6px; }
 .conf-ok { color: var(--pos); font-weight: 700; margin: 0; }
+
+/* Diálogo "Compartilhar": prévia da imagem, formato e ações */
+.dlg { width: min(480px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; margin: auto; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.dlg::backdrop { background: rgba(6, 20, 12, .6); }
+.dlg-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dlg h2 { font-family: var(--display); font-weight: 800; font-size: 24px; text-transform: uppercase; margin: 0; }
+.dlg-fechar { border: 0; background: transparent; font-size: 28px; line-height: 1; width: 40px; height: 40px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.dlg-fechar:hover { color: var(--fg); background: var(--sunk); }
+.dlg-fechar:focus-visible, .dlg-principal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dlg .seg { margin-top: 10px; }
+.dlg-previa { display: flex; align-items: center; justify-content: center; margin-top: 12px; min-height: 200px; background: var(--sunk); border-radius: 10px; padding: 10px; }
+.dlg-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: min(52vh, 520px); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.dlg-gerando { margin: 0; color: var(--muted); font-weight: 600; }
+.dlg-principal { display: block; width: 100%; margin-top: 12px; padding: 12px 16px; font-size: 16px; }
+.dlg-sec { display: flex; gap: 8px; margin-top: 8px; }
+.dlg-sec .btn { flex: 1 1 0; min-width: 0; }
+.dlg .btn:disabled { opacity: .5; cursor: progress; }
+.dlg-status:empty { display: none; }
+.dlg-status { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; font-weight: 600; font-size: 14px; }
+.dlg-link { margin-top: 10px; }

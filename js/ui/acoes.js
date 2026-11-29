@@ -1,16 +1,41 @@
-// Ações da fórmula no cabeçalho: seletor "Minhas fórmulas…", "Salvar fórmula" (campo de nome na página) e "Compartilhar".
+// Ações da fórmula no cabeçalho: seletor "Minhas fórmulas…", "Salvar fórmula" (campo de nome na página) e "Compartilhar"
+// (abre o diálogo da imagem; o "Copiar link" de lá volta para copiarLink(), daqui).
 import { escaparHtml } from '../escudos.js';
 
 const PADRAO = 'Padrão do autor';
-const local = { formAberto: false, nome: '', link: null };
+const local = { formAberto: false, nome: '', link: null, el: null, ctx: null };
 
 function selecionarTudo(el) {
   const campo = el.querySelector('input[data-acao="link-manual"]');
   if (campo) { campo.focus(); campo.select(); }
 }
 
-// ctx: { nomes, salvaAtual, nomeCfg, sugerirNome(), montarLink(), aoSelecionar(valor), aoSalvar(nome), aviso(texto) }
+// Copia o link da fórmula atual: "Link copiado" ou, se o navegador não deixar, o campo com o link para copiar à mão.
+// Precisa ser chamada dentro do clique, antes de qualquer espera, para o navegador aceitar a cópia.
+export function copiarLink() {
+  const { el, ctx } = local;
+  if (!el || !ctx) return;
+  const link = ctx.montarLink();
+  const refazer = () => renderAcoes(el, ctx);
+  let copia;
+  try { copia = navigator.clipboard.writeText(link); } catch { copia = Promise.reject(new Error('sem área de transferência')); }
+  copia.then(() => {
+    local.link = null;
+    refazer();
+    el.querySelector('button[data-acao="compartilhar"]')?.focus();
+    ctx.aviso('Link copiado');
+  }, () => {
+    local.link = link;
+    refazer();
+    selecionarTudo(el);
+    ctx.aviso('Não foi possível copiar sozinho. Copie o link do campo.');
+  });
+}
+
+// ctx: { nomes, salvaAtual, nomeCfg, sugerirNome(), montarLink(), aoSelecionar(valor), aoSalvar(nome), aoCompartilhar(), aviso(texto) }
 export function renderAcoes(el, ctx) {
+  local.el = el;
+  local.ctx = ctx;
   // Com o campo do link aberto, ele acompanha sempre a fórmula que está na tela.
   if (local.link) local.link = ctx.montarLink();
   const selecionado = ctx.nomeCfg === PADRAO ? '__padrao' : (ctx.salvaAtual ? `n:${ctx.salvaAtual}` : '');
@@ -20,7 +45,7 @@ export function renderAcoes(el, ctx) {
     + `<option value=""${selecionado === '' ? ' selected' : ''} disabled>Minhas fórmulas…</option>`
     + opcao('__padrao', PADRAO) + ctx.nomes.map((n) => opcao(`n:${n}`, n)).join('') + '</select>'
     + '<button type="button" class="btn" data-acao="abrir-salvar">Salvar fórmula</button>'
-    + '<button type="button" class="btn primary" data-acao="compartilhar">Compartilhar</button>'
+    + '<button type="button" class="btn primary" data-acao="compartilhar" aria-haspopup="dialog">Compartilhar</button>'
     + (local.formAberto
       ? '<div class="fx-form"><label for="nome-formula">Nome da fórmula</label>'
         + `<input type="text" id="nome-formula" data-acao="nome" maxlength="40" value="${escaparHtml(local.nome)}">`
@@ -62,20 +87,7 @@ export function renderAcoes(el, ctx) {
       local.formAberto = false;
       ctx.aoSalvar(nome);
     } else if (b.dataset.acao === 'compartilhar') {
-      const link = ctx.montarLink();
-      // A cópia começa dentro do clique, antes de qualquer espera, para o navegador aceitá-la.
-      let copia;
-      try { copia = navigator.clipboard.writeText(link); } catch { copia = Promise.reject(new Error('sem área de transferência')); }
-      copia.then(() => {
-        local.link = null;
-        refazer();
-        ctx.aviso('Link copiado');
-      }, () => {
-        local.link = link;
-        refazer();
-        selecionarTudo(el);
-        ctx.aviso('Não foi possível copiar sozinho. Copie o link do campo.');
-      });
+      ctx.aoCompartilhar();
     }
   };
 }
