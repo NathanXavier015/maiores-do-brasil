@@ -27,3 +27,22 @@ export function listarDecadas(primeiroAno, ultimoAno) {
   for (let d = decadaDe(ultimoAno); d >= decadaDe(primeiroAno); d -= TAM) lista.push(d);
   return lista;
 }
+
+// Intervalo de anos da linha do tempo: troca de/até se vierem invertidos e prende dentro da base.
+export function normalizarIntervalo(de, ate, primeiroAno, ultimoAno) {
+  const prender = (x, padrao) => (Number.isFinite(x) ? Math.min(ultimoAno, Math.max(primeiroAno, Math.trunc(x))) : padrao);
+  const a = prender(de, primeiroAno);
+  const b = prender(ate, ultimoAno);
+  return a <= b ? { de: a, ate: b } : { de: b, ate: a };
+}
+
+// Atalhos do filtro de período da linha do tempo.
+export function presetsDoPeriodo(primeiroAno, ultimoAno) {
+  const p = (id, rotulo, de, ate) => ({ id, rotulo, ...normalizarIntervalo(de, ate, primeiroAno, ultimoAno) });
+  return [
+    p('tudo', 'Toda a história', primeiroAno, ultimoAno),
+    p('10', 'Últimos 10 anos', ultimoAno - 9, ultimoAno),
+    p('2013', 'Desde 2013', 2013, ultimoAno),
+    p('2003-2019', '2003–2019', 2003, 2019),
+  ];
+}

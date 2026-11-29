@@ -100,9 +100,11 @@ function noPeriodo(ano, visao, ultimoAno) {
   return true;
 }
 
+// `visao.desde` (opcional, usado pela linha do tempo): só conta eventos a partir desse ano.
 export function calcularRanking(base, cfg, visao) {
+  const desde = visao.desde ?? -Infinity;
   const eventos = gerarEventos(base, cfg).filter(
-    (e) => (visao.competicao === 'todas' || visao.competicao === e.comp) && noPeriodo(e.ano, visao, base.ultimoAno),
+    (e) => (visao.competicao === 'todas' || visao.competicao === e.comp) && noPeriodo(e.ano, visao, base.ultimoAno) && e.ano >= desde,
   );
   const porClube = new Map();
   for (const e of eventos) {

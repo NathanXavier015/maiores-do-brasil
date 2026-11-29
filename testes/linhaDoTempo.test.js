@@ -75,3 +75,76 @@ test('serieDoClube', () => {
     assert.deepEqual(s, { ano: lt.anos[i], posicao: l.posicao, total: l.total });
   });
 });
+
+// Opções da linha do tempo v2: período (de/até), contagem só dentro do período (desde) e extras sem ano.
+const soma = (l) => l.eventos.reduce((a, e) => a + e.pontos, 0) + l.porComp.est + l.porComp.tor;
+
+test('opções vazias = assinatura antiga', () => {
+  const cfg = configPadrao(base);
+  assert.deepEqual(resumo(calcularLinhaDoTempo(base, cfg, 'todas', {}).porAno.at(-1)), resumo(calcularLinhaDoTempo(base, cfg).porAno.at(-1)));
+});
+
+test('último ano com período completo e extras = ranking atual', () => {
+  const cfg = configPadrao(base);
+  const lt = calcularLinhaDoTempo(base, cfg, 'todas', {
+    de: base.primeiroAno, ate: base.ultimoAno, desde: base.primeiroAno, incluirEstaduais: true, incluirTorcida: true,
+  });
+  assert.deepEqual(resumo(lt.porAno.at(-1)), resumo(calcularRanking(base, cfg, { competicao: 'todas', modo: 'tudo', periodo: 0 })));
+});
+
+test('período de/até corta os anos sem mudar a contagem acumulada', () => {
+  const cfg = configPadrao(base);
+  const tudo = calcularLinhaDoTempo(base, cfg);
+  const lt = calcularLinhaDoTempo(base, cfg, 'todas', { de: 2003, ate: 2019 });
+  assert.deepEqual(lt.anos, Array.from({ length: 17 }, (_, i) => 2003 + i));
+  assert.equal(lt.porAno.length, 17);
+  lt.anos.forEach((ano, i) => assert.deepEqual(resumo(lt.porAno[i]), resumo(tudo.porAno[tudo.anos.indexOf(ano)]), `ano ${ano}`));
+});
+
+test('de > até é trocado e o intervalo fica dentro da base', () => {
+  const cfg = configPadrao(base);
+  assert.deepEqual(calcularLinhaDoTempo(base, cfg, 'todas', { de: 2019, ate: 2003 }).anos.length, 17);
+  const fora = calcularLinhaDoTempo(base, cfg, 'todas', { de: 1900, ate: 2100 });
+  assert.equal(fora.anos[0], base.primeiroAno);
+  assert.equal(fora.anos.at(-1), base.ultimoAno);
+});
+
+test('só dentro do período exclui eventos anteriores', () => {
+  const cfg = configPadrao(base);
+  const lt = calcularLinhaDoTempo(base, cfg, 'todas', { de: 2003, ate: 2019, desde: 2003 });
+  for (const r of lt.porAno) {
+    for (const l of r) {
+      assert.ok(l.eventos.every((e) => e.ano >= 2003), `${l.clube} sem eventos antes de 2003`);
+      assert.equal(l.total, soma(l));
+    }
+  }
+  const santos = (x) => x.porAno[0].find((l) => l.clube === 'Santos');
+  const acumulado = calcularLinhaDoTempo(base, cfg, 'todas', { de: 2003, ate: 2019 });
+  assert.ok(santos(lt).total < santos(acumulado).total, 'Santos perde os títulos dos anos 60');
+  // Peso ainda contado a partir de cada ano N (opção B): o título de 2003 vale peso 3 em 2003 e 2 em 2025.
+  const ate2025 = calcularLinhaDoTempo(base, cfg, 'todas', { de: 2003, desde: 2003 });
+  const peso = (i) => ate2025.porAno.at(i).find((l) => l.clube === 'Cruzeiro').eventos.find((e) => e.ano === 2003 && e.comp === 'br').peso;
+  assert.equal(peso(0), 3);
+  assert.equal(peso(-1), 2);
+});
+
+test('só dentro do período a partir do primeiro ano = acumulado', () => {
+  const cfg = configPadrao(base);
+  const a = calcularLinhaDoTempo(base, cfg, 'todas', { desde: base.primeiroAno });
+  const b = calcularLinhaDoTempo(base, cfg);
+  a.porAno.forEach((r, i) => assert.deepEqual(resumo(r), resumo(b.porAno[i])));
+});
+
+test('estaduais e torcida ligados ou desligados só na linha do tempo', () => {
+  const cfg = configPadrao(base);
+  const sem = calcularLinhaDoTempo(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false });
+  for (const r of sem.porAno) for (const l of r) assert.equal(l.porComp.est + l.porComp.tor, 0);
+  assert.equal(cfg.estaduais.ligado, true, 'a fórmula não é alterada');
+  const desligada = configPadrao(base);
+  desligada.estaduais.ligado = false;
+  const com = calcularLinhaDoTempo(base, desligada, 'todas', { incluirEstaduais: true });
+  const galo = com.porAno[0].find((l) => l.clube === 'Galo');
+  assert.equal(galo.porComp.est, 50, 'estaduais entram mesmo com a fórmula desligada');
+  // Valor fixo em todos os anos.
+  assert.ok(com.porAno.every((r) => r.find((l) => l.clube === 'Galo').porComp.est === 50));
+});
