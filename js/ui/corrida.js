@@ -2,7 +2,7 @@
 // As barras são fixas por clube; a reordenação é só CSS (--ordem → transform), então a troca de ano desliza.
 import { htmlEscudo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
-import { estiloCores } from './graficoPosicoes.js';
+import { estiloCores } from './cores.js';
 
 const PASSO_MS = 400;
 

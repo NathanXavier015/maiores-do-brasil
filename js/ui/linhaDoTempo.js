@@ -1,32 +1,83 @@
-// Aba "Linha do tempo": gráfico de posições ano a ano, quadro do ano marcado, legenda que liga/desliga destaques
-// e corrida de barras com régua de anos.
-// Ano mostrado no gráfico: o que está sob o mouse (estado.anoSobMouse) ou, fora dele, o ano marcado
-// (estado.anoMarcado: régua, corrida, teclado, toque ou clique), que também é o ano da corrida.
+// Aba "Linha do tempo": filtro de período e de contagem, estaduais/torcida próprios, faixa "Líderes por época",
+// duas visões (tabela de posições, padrão, e linhas), destaques compartilhados entre elas e corrida com régua de anos.
+// Ano mostrado nas linhas: o que está sob o mouse (estado.anoSobMouse) ou, fora dele, o ano marcado
+// (estado.anoMarcado: régua, corrida, teclado, toque, clique numa célula), que também é o ano da corrida.
 import { htmlEscudo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
-import { svgGraficoPosicoes, estiloCores, xDoIndice, indiceNoX } from './graficoPosicoes.js';
+import { estiloCores } from './cores.js';
+import { svgGraficoLinhas, larguraDoGrafico, geometria } from './graficoLinhas.js';
+import { htmlTabelaPosicoes } from './tabelaPosicoes.js';
+import { htmlLideres } from './lideres.js';
 import { criarCorrida } from './corrida.js';
+import { normalizarIntervalo, presetsDoPeriodo } from '../periodos.js';
 
-const LARGURA_MIN = 640;
-const legendaDesenhada = new WeakMap();
+const LIMITE_DESTAQUES = 5;
+const LARGURA_SEM_MEDIDA = 860;
+const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua fórmula. '
+  + 'Escolha o período, veja quem liderou cada época e compare clubes na tabela ou nas linhas. '
+  + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
+const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
+const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse ou toque numa célula para ver os pontos daquele ano.';
+const VISOES = [['tabela', 'Tabela de posições'], ['linhas', 'Linhas']];
+
+const desenhado = new WeakMap(); // elemento -> último HTML posto nele (só troca quando muda, para não perder foco e rolagem)
 const corridas = new WeakMap(); // elemento da aba -> { corrida, linha, aoMudar }
 const marcadoDesenhado = new WeakMap(); // elemento da aba -> último anoMarcado desenhado
-const LARGURA_SEM_MEDIDA = 860;
-const INTRO = 'Posição de cada clube no ranking ao fim de cada temporada, com a sua fórmula. '
-  + 'Passe o mouse ou toque no gráfico para ver um ano; com o gráfico focado, as setas ← → andam um ano. '
-  + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
+const linhaDaTabela = new WeakMap(); // caixa da tabela -> linha do tempo desenhada (período novo: rola até o último ano)
+
+function trocar(alvo, html) {
+  if (desenhado.get(alvo) === html) return false;
+  alvo.innerHTML = html;
+  desenhado.set(alvo, html);
+  return true;
+}
 
 function montarEsqueleto(el) {
   el.innerHTML = `<p class="lt-intro">${INTRO}</p>
-    <div class="lt-area">
-      <div class="lt-caixa" tabindex="0" data-acao="grafico" role="group" aria-label="Gráfico de posições por ano">
-        <div class="lt-tela"><div class="lt-svg"></div></div>
-      </div>
-      <div class="lt-quadro"></div>
+    <div class="lt-controles"></div>
+    <section class="lt-lideres" aria-label="Líderes por época"></section>
+    <div class="lt-visoes"></div>
+    <div class="lt-vista" data-vista="tabela">
+      <div class="tp-caixa"></div>
+      <p class="lt-ajuda">${AJUDA_TABELA}</p>
     </div>
+    <div class="lt-vista" data-vista="linhas">
+      <div class="lt-area">
+        <div class="lt-caixa" tabindex="0" data-acao="grafico" role="group" aria-label="Gráfico de linhas das posições por ano">
+          <div class="lt-tela"><div class="lt-svg"></div></div>
+        </div>
+        <div class="lt-quadro"></div>
+      </div>
+      <div class="lt-legenda" role="group" aria-label="Destacar clubes no gráfico"></div>
+    </div>
+    <p class="lt-limite"></p>
     <p class="vh lt-anuncio" role="status" aria-live="polite"></p>
-    <div class="lt-legenda" role="group" aria-label="Destacar clubes no gráfico"></div>
+    <div class="lt-dica" role="tooltip" hidden></div>
     <section class="lt-corrida" aria-label="Corrida ano a ano"></section>`;
+}
+
+const pilula = (atributos, ativo, conteudo) =>
+  `<button type="button" class="pill" ${atributos} aria-pressed="${ativo}">${conteudo}</button>`;
+const segmento = (rotulo, campo, atual, opcoes) => `<div class="seg lt-seg" role="group" aria-label="${rotulo}">`
+  + opcoes.map(([v, nome]) => `<button type="button" data-${campo}="${v}" aria-pressed="${v === atual}">${nome}</button>`).join('')
+  + '</div>';
+
+function htmlControles(op, base) {
+  const anos = Array.from({ length: base.ultimoAno - base.primeiroAno + 1 }, (_, i) => base.primeiroAno + i);
+  const seletor = (campo, rotulo, valor) => `<select data-lt-periodo="${campo}" aria-label="${rotulo}">`
+    + anos.map((a) => `<option value="${a}"${a === valor ? ' selected' : ''}>${a}</option>`).join('') + '</select>';
+  const presets = presetsDoPeriodo(base.primeiroAno, base.ultimoAno)
+    .map((p) => pilula(`data-preset="${p.id}"`, p.de === op.de && p.ate === op.ate, p.rotulo)).join('');
+  const chave = (campo, rotulo, ligado) => `<label class="lt-chave"><input type="checkbox" class="sw" role="switch" `
+    + `data-lt-extra="${campo}"${ligado ? ' checked' : ''}><span>${rotulo}</span></label>`;
+  return `<div class="frow"><span class="flbl">Período</span>
+      <span class="lt-intervalo">De ${seletor('de', 'Primeiro ano', op.de)} até ${seletor('ate', 'Último ano', op.ate)}</span>
+      <div class="pills" role="group" aria-label="Atalhos de período">${presets}</div></div>
+    <div class="frow"><span class="flbl">Contagem</span>${segmento('Contagem dos pontos', 'contagem', op.contagem,
+    [['acumulada', `Pontos acumulados desde ${base.primeiroAno}`], ['periodo', 'Só dentro do período']])}</div>
+    <div class="frow"><span class="flbl">Extras</span><div class="lt-chaves">${chave('est', 'Incluir títulos estaduais', op.incluirEstaduais)}`
+    + `${chave('tor', 'Incluir torcida', op.incluirTorcida)}</div></div>
+    <p class="lt-nota">${NOTA_EXTRAS}</p>`;
 }
 
 // "Ano 1990" e, para cada destacado, "Clube — 3º (123 pts)", na ordem das posições daquele ano.
@@ -35,7 +86,7 @@ function htmlQuadro(linha, i, destaques, base) {
   const itens = ranking.map((l) => `<li>${htmlEscudo(base.clubes.get(l.clube), 16)}`
     + `<span><b>${escaparHtml(l.clube)}</b> — ${l.posicao}º (${formatarPontos(l.total)} pts)</span></li>`).join('');
   return `<div class="lt-quadro-ano">Ano ${linha.anos[i]}</div>`
-    + (itens ? `<ul>${itens}</ul>` : '<p>Escolha clubes na legenda para ver as posições.</p>');
+    + (itens ? `<ul>${itens}</ul>` : '<p>Escolha clubes abaixo para ver as posições.</p>');
 }
 
 // Texto lido pelo leitor de tela quando o ano muda pelo teclado (o quadro em si não é região viva).
@@ -55,6 +106,11 @@ function htmlLegenda(linha, destaques, base) {
   }).join('');
 }
 
+function textoLimite(n) {
+  if (n > LIMITE_DESTAQUES) return `Escolha até ${LIMITE_DESTAQUES} clubes para comparar: com ${n} destacados as linhas ficam difíceis de seguir.`;
+  return `Escolha até ${LIMITE_DESTAQUES} clubes para comparar.`;
+}
+
 // Quadro sobre o gráfico, ao lado da linha vertical, do lado em que cabe (x em px a partir da borda da caixa).
 function posicionarQuadro(quadro, caixa, x) {
   const folga = 14;
@@ -68,6 +124,33 @@ function posicionarQuadro(quadro, caixa, x) {
 function manterVisivel(caixa, x) {
   if (x < caixa.scrollLeft + 40 || x > caixa.scrollLeft + caixa.clientWidth - 40) caixa.scrollLeft = x - caixa.clientWidth / 2;
 }
+
+// Na tabela, a coluna do ano marcado à vista (descontando a coluna fixa dos nomes).
+function manterColunaVisivel(caixa, ano) {
+  const th = caixa.querySelector(`th[data-ano="${ano}"]`);
+  const lado = caixa.querySelector('.tp-canto');
+  if (!th || !lado) return;
+  const esq = th.offsetLeft - lado.offsetWidth;
+  const dir = th.offsetLeft + th.offsetWidth;
+  if (esq < caixa.scrollLeft || dir > caixa.scrollLeft + caixa.clientWidth) {
+    caixa.scrollLeft = th.offsetLeft - lado.offsetWidth - (caixa.clientWidth - lado.offsetWidth) / 2;
+  }
+}
+
+// Dica flutuante (células da tabela e trechos da faixa de líderes), acima do alvo, dentro da aba.
+function mostrarDica(el, alvo) {
+  const dica = el.querySelector('.lt-dica');
+  dica.textContent = alvo.dataset.dica;
+  dica.hidden = false;
+  const r = alvo.getBoundingClientRect();
+  const b = el.getBoundingClientRect();
+  const largura = dica.offsetWidth;
+  const esquerda = Math.min(Math.max(4, r.left - b.left + r.width / 2 - largura / 2), el.clientWidth - largura - 4);
+  const acima = r.top - b.top - dica.offsetHeight - 6;
+  dica.style.left = `${Math.round(esquerda)}px`;
+  dica.style.top = `${Math.round(acima >= 0 ? acima : r.bottom - b.top + 6)}px`;
+}
+const esconderDica = (el) => { el.querySelector('.lt-dica').hidden = true; };
 
 // Corrida da aba: recriada (parada) quando os dados mudam; senão só acompanha o ano marcado.
 function atualizarCorrida(el, linha, base, anoMarcado, aoMudar) {
@@ -91,50 +174,80 @@ export function pararCorrida(el) {
   corridas.get(el)?.corrida.pausar();
 }
 
-export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
-  if (!el.querySelector('.lt-caixa')) montarEsqueleto(el);
+function alternar(destaques, clube) {
+  return destaques.includes(clube) ? destaques.filter((c) => c !== clube) : [...destaques, clube];
+}
+
+function renderTabela(el, linha, estado, base, aoMudar) {
+  const caixa = el.querySelector('.tp-caixa');
+  const { destaques, anoMarcado } = estado;
+  const rolagem = caixa.scrollLeft;
+  if (trocar(caixa, htmlTabelaPosicoes({ linha, destaques, base, anoMarcado }))) {
+    // Dados novos: começa no último ano (a ordem das linhas é a dele); senão, mantém a rolagem do leitor.
+    caixa.scrollLeft = linhaDaTabela.get(caixa) === linha ? rolagem : caixa.scrollWidth;
+    linhaDaTabela.set(caixa, linha);
+  }
+  if (anoMarcado !== null && anoMarcado !== marcadoDesenhado.get(el)) manterColunaVisivel(caixa, anoMarcado);
+  marcadoDesenhado.set(el, anoMarcado);
+
+  caixa.onclick = (e) => {
+    const b = e.target.closest('button.tp-clube');
+    if (b) {
+      aoMudar({ destaques: alternar(destaques, b.dataset.tpClube) });
+      return;
+    }
+    const td = e.target.closest('td[data-ano]');
+    if (!td) return;
+    const ano = Number(td.dataset.ano);
+    marcadoDesenhado.set(el, ano); // já está à vista: não rola a tabela por causa do próprio toque
+    aoMudar({ anoMarcado: ano });
+    const nova = caixa.querySelector(`tr[data-clube="${CSS.escape(td.parentElement.dataset.clube)}"] td[data-ano="${ano}"]`);
+    if (nova) mostrarDica(el, nova);
+  };
+  caixa.onpointerover = (e) => {
+    const td = e.target.closest('td[data-dica]');
+    if (td && e.pointerType === 'mouse') mostrarDica(el, td);
+  };
+  caixa.onpointerleave = () => esconderDica(el);
+  // Rolar a tabela esconde a dica (mas não o redesenho, que devolve a mesma rolagem).
+  let rolagemVista = caixa.scrollLeft;
+  caixa.onscroll = () => {
+    if (Math.abs(caixa.scrollLeft - rolagemVista) > 1) esconderDica(el);
+    rolagemVista = caixa.scrollLeft;
+  };
+}
+
+function renderLinhas(el, linha, estado, base, aoMudar) {
   const caixa = el.querySelector('.lt-caixa');
   const tela = el.querySelector('.lt-tela');
   const quadro = el.querySelector('.lt-quadro');
   const { destaques, anoMarcado, anoSobMouse } = estado;
   const anoMostrado = anoSobMouse ?? anoMarcado;
   const { anos } = linha;
-  const largura = Math.max(LARGURA_MIN, Math.floor(caixa.clientWidth || LARGURA_SEM_MEDIDA));
+  const { largura, compacto } = larguraDoGrafico(caixa.clientWidth || LARGURA_SEM_MEDIDA, anos.length);
+  const g = geometria(largura, anos.length, compacto, linha.porAno[0].length);
 
   const rolagem = caixa.scrollLeft;
   tela.style.width = `${largura}px`;
-  el.querySelector('.lt-svg').innerHTML = svgGraficoPosicoes({ linha, destaques, base, anoMarcado: anoMostrado, largura });
+  el.querySelector('.lt-svg').innerHTML = svgGraficoLinhas({ linha, destaques, base, anoMarcado: anoMostrado, largura, compacto });
   caixa.scrollLeft = rolagem;
   // Quando o gráfico rola dentro da caixa (celular), o quadro fica abaixo dele em vez de cobrir a parte visível.
   const estreito = largura > caixa.clientWidth;
   el.querySelector('.lt-area').classList.toggle('lt-estreito', estreito);
 
-  // Ano marcado mudou (teclado, régua, corrida): mantém à vista.
-  if (anoMarcado !== null && anoMarcado !== marcadoDesenhado.get(el)) {
-    manterVisivel(caixa, xDoIndice(anos.indexOf(anoMarcado), largura, anos.length));
-  }
+  if (anoMarcado !== null && anoMarcado !== marcadoDesenhado.get(el)) manterVisivel(caixa, g.x(anos.indexOf(anoMarcado)));
   marcadoDesenhado.set(el, anoMarcado);
-  const iMarcado = anos.indexOf(anoMostrado);
-  if (iMarcado < 0) {
+  const iMostrado = anos.indexOf(anoMostrado);
+  if (iMostrado < 0) {
     quadro.replaceChildren();
   } else {
-    quadro.innerHTML = htmlQuadro(linha, iMarcado, destaques, base);
+    quadro.innerHTML = htmlQuadro(linha, iMostrado, destaques, base);
     if (estreito) quadro.style.left = '';
-    else posicionarQuadro(quadro, caixa, xDoIndice(iMarcado, largura, anos.length));
+    else posicionarQuadro(quadro, caixa, g.x(iMostrado));
   }
-  // Só troca a legenda quando ela muda (ao passar o mouse no gráfico, não muda), para não perder o foco.
-  const legenda = el.querySelector('.lt-legenda');
-  const novaLegenda = htmlLegenda(linha, destaques, base);
-  if (legendaDesenhada.get(legenda) !== novaLegenda) {
-    legenda.innerHTML = novaLegenda;
-    legendaDesenhada.set(legenda, novaLegenda);
-  }
-  atualizarCorrida(el, linha, base, anoMarcado, aoMudar);
+  trocar(el.querySelector('.lt-legenda'), htmlLegenda(linha, destaques, base));
 
-  const anoNoPonteiro = (e) => {
-    const svg = el.querySelector('svg.lt-grafico');
-    return anos[indiceNoX(e.clientX - svg.getBoundingClientRect().left, largura, anos.length)];
-  };
+  const anoNoPonteiro = (e) => anos[g.indice(e.clientX - el.querySelector('svg.gl-grafico').getBoundingClientRect().left)];
   // Mouse passando só mostra o ano; clique, toque e arrasto com o dedo marcam (e levam a régua junto).
   caixa.onpointerdown = (e) => {
     const ano = anoNoPonteiro(e);
@@ -154,7 +267,7 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
     if (e.pointerType === 'mouse' && anoSobMouse !== null) aoMudar({ anoSobMouse: null });
   };
   caixa.onkeydown = (e) => {
-    const atual = iMarcado;
+    const atual = iMostrado;
     const ultimo = anos.length - 1;
     const destino = {
       ArrowLeft: atual < 0 ? ultimo : atual - 1,
@@ -170,8 +283,57 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   };
   el.querySelector('.lt-legenda').onclick = (e) => {
     const b = e.target.closest('button[data-clube]');
-    if (!b) return;
-    const clube = b.dataset.clube;
-    aoMudar({ destaques: destaques.includes(clube) ? destaques.filter((c) => c !== clube) : [...destaques, clube] });
+    if (b) aoMudar({ destaques: alternar(destaques, b.dataset.clube) });
   };
+}
+
+// estado: { destaques, anoMarcado, anoSobMouse, opcoes: { de, ate, contagem, incluirEstaduais, incluirTorcida, visao } }.
+// aoMudar recebe { destaques?, anoMarcado?, anoSobMouse?, lt? } (lt: mudanças nas opções da aba).
+export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
+  if (!el.querySelector('.lt-controles')) montarEsqueleto(el);
+  const op = estado.opcoes;
+  const controles = el.querySelector('.lt-controles');
+  trocar(controles, htmlControles(op, base));
+  const lideres = el.querySelector('.lt-lideres');
+  trocar(lideres, htmlLideres({ linha, base, largura: lideres.clientWidth || LARGURA_SEM_MEDIDA }));
+  trocar(el.querySelector('.lt-visoes'), segmento('Ver como', 'visao', op.visao, VISOES));
+
+  for (const v of el.querySelectorAll('.lt-vista')) v.hidden = v.dataset.vista !== op.visao;
+  if (op.visao === 'linhas') renderLinhas(el, linha, estado, base, aoMudar);
+  else renderTabela(el, linha, estado, base, aoMudar);
+  const limite = el.querySelector('.lt-limite');
+  limite.textContent = textoLimite(estado.destaques.length);
+  limite.classList.toggle('lt-alerta', estado.destaques.length > LIMITE_DESTAQUES);
+  atualizarCorrida(el, linha, base, estado.anoMarcado, aoMudar);
+
+  controles.onclick = (e) => {
+    const preset = e.target.closest('[data-preset]');
+    if (preset) {
+      const p = presetsDoPeriodo(base.primeiroAno, base.ultimoAno).find((x) => x.id === preset.dataset.preset);
+      aoMudar({ lt: { de: p.de, ate: p.ate } });
+      return;
+    }
+    const contagem = e.target.closest('[data-contagem]');
+    if (contagem) aoMudar({ lt: { contagem: contagem.dataset.contagem } });
+  };
+  controles.onchange = (e) => {
+    const t = e.target;
+    if (t.matches('select[data-lt-periodo]')) {
+      const de = Number(controles.querySelector('[data-lt-periodo="de"]').value);
+      const ate = Number(controles.querySelector('[data-lt-periodo="ate"]').value);
+      aoMudar({ lt: normalizarIntervalo(de, ate, base.primeiroAno, base.ultimoAno) });
+    } else if (t.matches('input[data-lt-extra]')) {
+      aoMudar({ lt: { [t.dataset.ltExtra === 'est' ? 'estaduais' : 'torcida']: t.checked } });
+    }
+  };
+  el.querySelector('.lt-visoes').onclick = (e) => {
+    const b = e.target.closest('[data-visao]');
+    if (b && b.dataset.visao !== op.visao) aoMudar({ lt: { visao: b.dataset.visao } });
+  };
+  lideres.onpointerover = (e) => {
+    const seg = e.target.closest('[data-dica]');
+    if (seg) mostrarDica(el, seg);
+  };
+  lideres.onclick = lideres.onpointerover;
+  lideres.onpointerleave = () => esconderDica(el);
 }

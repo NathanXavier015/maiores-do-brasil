@@ -5,6 +5,7 @@ import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS } from './armazenamento.js';
 import { calcularRanking } from './calculo.js';
 import { calcularLinhaDoTempo } from './linhaDoTempo.js';
 import { escaparHtml } from './escudos.js';
+import { normalizarIntervalo } from './periodos.js';
 import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
 import { renderAbas } from './ui/abas.js';
@@ -33,9 +34,11 @@ const estado = {
   visao: { competicao: 'todas', modo: 'tudo', periodo: 0 },
   abertoClube: null,
   aba: 'ranking', // 'ranking' | 'linha'
-  destaques: null, // clubes destacados na linha do tempo; null até abrir a aba (aí, os 3 primeiros do último ano)
-  anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado ou toque); null até usar
-  anoSobMouse: null, // ano sob o mouse no gráfico de posições (mostrado no lugar do marcado)
+  destaques: null, // clubes destacados na linha do tempo; null até o leitor escolher (aí, os 3 primeiros do último ano do período)
+  anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado, toque ou célula); null até usar
+  anoSobMouse: null, // ano sob o mouse no gráfico de linhas (mostrado no lugar do marcado)
+  // Opções só da linha do tempo: período (null = a base inteira), contagem, estaduais/torcida (null = o que a fórmula diz) e visão.
+  lt: { de: null, ate: null, contagem: 'acumulada', estaduais: null, torcida: null, visao: 'tabela' },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -145,29 +148,52 @@ function renderFaixa() {
   };
 }
 
-// Linha do tempo da fórmula e competição atuais; só recalcula quando uma das duas muda.
+// Opções de cálculo da linha do tempo a partir de estado.lt (período normalizado, contagem e extras).
+function opcoesLinha() {
+  const { base, cfg, lt } = estado;
+  const { de, ate } = normalizarIntervalo(lt.de, lt.ate, base.primeiroAno, base.ultimoAno);
+  return {
+    de,
+    ate,
+    desde: lt.contagem === 'periodo' ? de : undefined,
+    incluirEstaduais: lt.estaduais ?? cfg.estaduais.ligado,
+    incluirTorcida: lt.torcida ?? cfg.torcida.ligado,
+  };
+}
+
+// Linha do tempo da fórmula, competição e opções atuais; só recalcula quando uma delas muda.
 let memoLinha = { chave: null, linha: null };
-function linhaDoTempoAtual() {
-  const chave = JSON.stringify(estado.cfg) + estado.visao.competicao;
+function linhaDoTempoAtual(opcoes) {
+  const chave = JSON.stringify([estado.cfg, estado.visao.competicao, opcoes]);
   if (memoLinha.chave !== chave) {
-    memoLinha = { chave, linha: calcularLinhaDoTempo(estado.base, estado.cfg, estado.visao.competicao) };
+    memoLinha = { chave, linha: calcularLinhaDoTempo(estado.base, estado.cfg, estado.visao.competicao, opcoes) };
     performance.mark('linha-do-tempo-calculada');
   }
   return memoLinha.linha;
 }
 
 function renderLinha() {
-  const linha = linhaDoTempoAtual();
-  estado.destaques ??= linha.porAno.at(-1).slice(0, 3).map((l) => l.clube);
-  renderLinhaDoTempo($('linha'), linha, estado, estado.base, aoMudarLinha);
+  const opcoes = opcoesLinha();
+  const linha = linhaDoTempoAtual(opcoes);
+  // Ano fora do período escolhido deixa de valer.
+  if (!linha.anos.includes(estado.anoMarcado)) estado.anoMarcado = null;
+  if (!linha.anos.includes(estado.anoSobMouse)) estado.anoSobMouse = null;
+  const destaques = estado.destaques ?? linha.porAno.at(-1).slice(0, 3).map((l) => l.clube);
+  renderLinhaDoTempo($('linha'), linha, {
+    destaques,
+    anoMarcado: estado.anoMarcado,
+    anoSobMouse: estado.anoSobMouse,
+    opcoes: { ...opcoes, contagem: estado.lt.contagem, visao: estado.lt.visao },
+  }, estado.base, aoMudarLinha);
 }
 
-// Destaques e anos só redesenham a linha do tempo (passar o mouse e a corrida não recalculam o resto da página).
+// Destaques, anos e opções da aba só redesenham a linha do tempo (o resto da página não depende deles).
 function aoMudarLinha(mudanca) {
   const foco = lembrarFoco();
   for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse']) {
     if (mudanca[chave] !== undefined) estado[chave] = mudanca[chave];
   }
+  if (mudanca.lt) estado.lt = { ...estado.lt, ...mudanca.lt };
   renderLinha();
   restaurarFoco(foco);
 }
@@ -281,7 +307,7 @@ function ligarAtalhoFormula() {
   });
 }
 
-// O gráfico de posições ocupa a largura da caixa: redesenha quando a janela muda de tamanho.
+// O gráfico de linhas e a faixa de líderes ocupam a largura da caixa: redesenha quando a janela muda de tamanho.
 function ligarRedimensionar() {
   let pedido = 0;
   addEventListener('resize', () => {
