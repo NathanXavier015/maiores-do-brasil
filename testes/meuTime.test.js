@@ -176,3 +176,59 @@ test('nenhum NaN nem undefined para os 13 clubes', () => {
   };
   for (const clube of CLUBES) varrer(analise(clube), clube);
 });
+
+const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
+const posicaoEm = (c, clube) => calcularRanking(base, c, TUDO).find((l) => l.clube === clube).posicao;
+
+test('pontos por ano sempre na fórmula atual (como na aba Ranking)', () => {
+  const ranking = calcularRanking(base, cfg, TUDO);
+  for (const clube of CLUBES) {
+    const eventos = ranking.find((l) => l.clube === clube).eventos;
+    const doAno = (ano) => eventos.filter((e) => e.ano === ano).reduce((s, e) => s + e.pontos, 0);
+    const a = analise(clube);
+    for (const m of a.momentos) assert.equal(m.pontosConquistados, doAno(m.ano), `${clube} ${m.ano}`);
+    for (const d of a.dificeis) assert.equal(d.pontos, doAno(d.ano), `${clube} ${d.ano}`);
+  }
+  // Athletico 1994 (2ª temporada fora): −12 × peso 2 (bloco 1986–1995) × 2 = −48, não −72 da linha do tempo.
+  const d1994 = analise('Athletico').dificeis.find((d) => d.ano === 1994);
+  assert.equal(d1994.pontos, -48);
+});
+
+test('linha do tempo desatualizada é recalculada', () => {
+  const outra = configPadrao(base);
+  outra.pontos.br.campeao = 50;
+  const velha = calcularLinhaDoTempo(base, outra);
+  for (const clube of ['Galo', 'São Paulo']) {
+    assert.deepEqual(analisarTime(base, cfg, clube, { linha: velha }), analisarTime(base, cfg, clube));
+  }
+});
+
+test('equivalentes sem erro de arredondamento', () => {
+  // Libertadores 0,6 × peso 3: a conta dá 4,000000000000002 para o Athletico, que precisa ser 4.
+  const c = configPadrao(base);
+  c.pontos.lib.campeao = 0.6;
+  c.pesoHistorico.pesos[0] = 3;
+  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 4);
+});
+
+test('valores fixos: São Paulo 1992 e variações de fórmula', () => {
+  const m1992 = analise('São Paulo').momentos.find((m) => m.ano === 1992);
+  assert.equal(m1992.de, 6);
+  assert.equal(m1992.para, 3);
+  assert.deepEqual(m1992.conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+
+  const soTitulos = configPadrao(base);
+  Object.assign(soTitulos.pontos.br, { vice: 0, terceiro: 0, quarto: 0 });
+  for (const k of ['lib', 'cb', 'sul']) Object.assign(soTitulos.pontos[k], { vice: 0, semifinal: 0 });
+  const nacionais = configPadrao(base);
+  Object.assign(nacionais.competicoes, { lib: false, sul: false, mun: false });
+  const internacionais = configPadrao(base);
+  Object.assign(internacionais.competicoes, { br: false, cb: false });
+  internacionais.estaduais.ligado = false;
+  for (const clube of CLUBES) {
+    const por = Object.fromEntries(analise(clube).formulas.map((f) => [f.nome, f.posicao]));
+    assert.equal(por['Só títulos'], posicaoEm(soTitulos, clube), clube);
+    assert.equal(por['Só nacionais'], posicaoEm(nacionais, clube), clube);
+    assert.equal(por['Só internacionais'], posicaoEm(internacionais, clube), clube);
+  }
+});
