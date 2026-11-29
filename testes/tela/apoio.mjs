@@ -29,8 +29,9 @@ async function esperarServidor(url) {
   throw new Error('servidor não subiu');
 }
 
-export async function abrir(browser, viewport) {
-  const contexto = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+// `opcoes` vai para o contexto do navegador (ex.: { reducedMotion: 'reduce' }).
+export async function abrir(browser, viewport, opcoes = {}) {
+  const contexto = await browser.newContext({ viewport, deviceScaleFactor: 1, ...opcoes });
   const page = await contexto.newPage();
   const erros = [];
   page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });

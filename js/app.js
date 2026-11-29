@@ -8,7 +8,7 @@ import { escaparHtml } from './escudos.js';
 import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
 import { renderAbas } from './ui/abas.js';
-import { renderLinhaDoTempo } from './ui/linhaDoTempo.js';
+import { renderLinhaDoTempo, pararCorrida } from './ui/linhaDoTempo.js';
 import { renderTabela } from './ui/tabela.js';
 import { renderFormula } from './ui/formula.js';
 import { renderAcoes, copiarLink } from './ui/acoes.js';
@@ -34,7 +34,8 @@ const estado = {
   abertoClube: null,
   aba: 'ranking', // 'ranking' | 'linha'
   destaques: null, // clubes destacados na linha do tempo; null até abrir a aba (aí, os 3 primeiros do último ano)
-  anoMarcado: null, // ano marcado no gráfico de posições
+  anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado ou toque); null até usar
+  anoSobMouse: null, // ano sob o mouse no gráfico de posições (mostrado no lugar do marcado)
 };
 
 const $ = (id) => document.getElementById(id);
@@ -161,17 +162,20 @@ function renderLinha() {
   renderLinhaDoTempo($('linha'), linha, estado, estado.base, aoMudarLinha);
 }
 
-// Destaques e ano marcado só redesenham a linha do tempo (passar o mouse não recalcula o resto da página).
-function aoMudarLinha({ destaques, anoMarcado }) {
+// Destaques e anos só redesenham a linha do tempo (passar o mouse e a corrida não recalculam o resto da página).
+function aoMudarLinha(mudanca) {
   const foco = lembrarFoco();
-  if (destaques !== undefined) estado.destaques = destaques;
-  if (anoMarcado !== undefined) estado.anoMarcado = anoMarcado;
+  for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse']) {
+    if (mudanca[chave] !== undefined) estado[chave] = mudanca[chave];
+  }
   renderLinha();
   restaurarFoco(foco);
 }
 
 function renderizar() {
   const foco = lembrarFoco();
+  // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram).
+  pararCorrida($('linha'));
   const { base, cfg } = estado;
   const naLinha = estado.aba === 'linha';
   // O período não se aplica à linha do tempo: lá os cartões mostram toda a história.
