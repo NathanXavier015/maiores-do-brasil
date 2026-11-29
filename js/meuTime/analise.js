@@ -67,21 +67,23 @@ function recordesDe(serie) {
   };
 }
 
-// Um passo da linha do tempo: o clube antes (ano anterior) e depois (ano N). Posições e totais são "na época"
-// (linha do tempo, peso contado a partir de N); `eventos` são os do ano N com a fórmula atual (aba Ranking).
-function passos(linha, clube, antesDoPrimeiro, eventosAtuais) {
+// Um passo da linha do tempo: o clube antes (ano anterior) e depois (ano N). Tudo "na época" (linha do tempo,
+// peso contado a partir de N): posições, totais e `eventos` do ano N (decisão do autor: o Brasileirão de 1971
+// do Galo vale 12 × peso 3 = 36, como era naquele ano, e não os 12 da fórmula de hoje).
+function passos(linha, clube, antesDoPrimeiro) {
   return linha.anos.map((ano, i) => {
     const antes = i > 0 ? linha.porAno[i - 1] : antesDoPrimeiro;
     const depois = linha.porAno[i];
     const eu = (r) => r.find((l) => l.clube === clube);
-    return { ano, antes, depois, de: eu(antes), para: eu(depois), eventos: eventosAtuais.filter((e) => e.ano === ano) };
+    const para = eu(depois);
+    return { ano, antes, depois, de: eu(antes), para, eventos: para.eventos.filter((e) => e.ano === ano) };
   });
 }
 
 const somaPontos = (eventos) => eventos.reduce((s, e) => s + e.pontos, 0);
 
 // distanciaAntes/distanciaDepois: pontos "na época" (linha do tempo) entre o clube e o alvo, em N−1 e em N;
-// negativa = o clube estava à frente do alvo. pontosConquistados: o que o ano N vale na fórmula atual.
+// negativa = o clube estava à frente do alvo. pontosNaEpoca: o que os resultados do ano N valiam naquele ano.
 function momentosDe(lista, clube) {
   const momentos = [];
   for (const p of lista) {
@@ -98,7 +100,7 @@ function momentosDe(lista, clube) {
       ano: p.ano,
       conquistas: ganhos.map((e) => rotuloEvento(e)),
       comps: unicos(ganhos.map((e) => e.comp)),
-      pontosConquistados: somaPontos(p.eventos),
+      pontosNaEpoca: somaPontos(p.eventos),
       de: p.de.posicao,
       para: p.para.posicao,
       distanciaAntes,
@@ -112,7 +114,7 @@ function momentosDe(lista, clube) {
 }
 
 // Quedas e temporadas fora vêm antes (mais pontos perdidos primeiro); depois as maiores perdas de posição.
-// `pontos`: o que o ano vale na fórmula atual; posições e "ultrapassado por" são da linha do tempo.
+// `pontosNaEpoca`, posições e "ultrapassado por": tudo da linha do tempo (peso contado a partir do ano).
 // No primeiro ano, perder posição para quem conquistou algo não conta (todos partiam só dos extras).
 function dificeisDe(lista, clube) {
   const dificeis = [];
@@ -127,9 +129,9 @@ function dificeisDe(lista, clube) {
         && p.antes.find((x) => x.clube === l.clube).total <= p.de.total);
       if (passaram.length) motivos.push(`Ultrapassado por ${listar(passaram.map((l) => l.clube))}`);
     }
-    dificeis.push({ ano: p.ano, motivos, de: p.de.posicao, para: p.para.posicao, pontos, perda });
+    dificeis.push({ ano: p.ano, motivos, de: p.de.posicao, para: p.para.posicao, pontosNaEpoca: pontos, perda });
   });
-  dificeis.sort((a, b) => Math.min(a.pontos, 0) - Math.min(b.pontos, 0) || b.perda - a.perda || b.ano - a.ano);
+  dificeis.sort((a, b) => Math.min(a.pontosNaEpoca, 0) - Math.min(b.pontosNaEpoca, 0) || b.perda - a.perda || b.ano - a.ano);
   return dificeis.slice(0, 3).map(({ perda, ...d }) => d);
 }
 
@@ -256,7 +258,8 @@ function linhaConfere(linha, base, ranking) {
 }
 
 // opcoes.linha: a linha do tempo da história toda (competição 'todas', pontos acumulados), se já calculada.
-// Todos os pontos expostos são da fórmula atual (aba Ranking); a linha do tempo dá só posições e distâncias na época.
+// Momentos decisivos e difíceis são "na época" (linha do tempo: posições, distâncias e pontos do ano com o peso
+// daquele ano); atual, galeria, composição, por década e era de ouro descrevem o ranking de hoje (fórmula atual).
 export function analisarTime(base, cfg, clube, { linha } = {}) {
   const ranking = calcularRanking(base, cfg, TUDO);
   const meu = ranking.find((l) => l.clube === clube);
@@ -265,7 +268,7 @@ export function analisarTime(base, cfg, clube, { linha } = {}) {
 
   // Antes do primeiro ano: ninguém tem evento (só os extras da fórmula, se ligados).
   const vazia = { ...base, ...Object.fromEntries(COMPETICOES.map((k) => [k, []])) };
-  const lista = passos(lt, clube, calcularRanking(vazia, cfg, TUDO), meu.eventos);
+  const lista = passos(lt, clube, calcularRanking(vazia, cfg, TUDO));
 
   const formulas = variacoes(base, cfg).map(([nome, c], i) => {
     const r = i === 0 ? ranking : calcularRanking(base, c, TUDO);

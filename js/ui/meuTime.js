@@ -1,5 +1,6 @@
 // Aba "Meu time": a análise do time do coração (spec, seção 10c) em cartões, mini-gráficos e frases de torcedor.
-// Pontos sempre na fórmula atual (como na aba Ranking); posições e distâncias "na época" vêm da linha do tempo.
+// Cabeçalho, galeria, composição e era de ouro: pontos de hoje (fórmula atual, como na aba Ranking). Recordes e
+// momentos: "na época" (linha do tempo: posições, distâncias e os pontos de cada ano com o peso daquele ano).
 import { htmlEscudo, htmlSelo, escaparHtml, SELOS } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 import { rotuloDecada } from '../periodos.js';
@@ -161,6 +162,9 @@ export function fraseMomento(m) {
   return `${inicio}.`;
 }
 
+const NOTA_EPOCA = '<p class="mt-nota">Pontos na época: o que cada resultado valia no próprio ano, com o peso da época '
+  + '(blocos de 10 anos contados a partir dele, como na Linha do tempo).</p>';
+
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
   const lista = a.momentos;
@@ -168,9 +172,9 @@ function momentos(a, nome) {
   const itens = lista.map((m) => `<li class="mt-momento">`
     + `<div class="mt-mom-ano"><span>${m.ano}</span><span class="mt-selos">${m.comps.map((c) => htmlSelo(c)).join('')}</span></div>`
     + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
-    + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosConquistados)} pts</small></div></li>`).join('');
+    + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosNaEpoca)} pts na época</small></div></li>`).join('');
   return secao('momentos', 'Momentos decisivos', `Os anos em que ${o(nome)} mais ganhou no ranking com o que conquistou.`,
-    `<ol class="mt-momentos">${itens}</ol>`);
+    `<ol class="mt-momentos">${itens}</ol>${NOTA_EPOCA}`);
 }
 
 // 4. Momentos difíceis (até 3).
@@ -180,14 +184,15 @@ function dificeis(a, nome) {
   const itens = lista.map((d) => {
     const caiu = d.para > d.de;
     const inicio = caiu ? `Caiu de ${d.de}º para ${d.para}º` : `Seguiu em ${d.para}º`;
-    const resto = d.pontos < 0 ? ` e perdeu ${pts(-d.pontos)} pts.` : d.pontos > 0 ? `, mesmo somando ${pts(d.pontos)} pts.` : '.';
+    const p = d.pontosNaEpoca;
+    const resto = p < 0 ? ` e perdeu ${pts(-p)} pts na época.` : p > 0 ? `, mesmo somando ${pts(p)} pts na época.` : '.';
     const motivo = d.motivos.length ? d.motivos.map(esc).join(' · ') : 'Ano sem conquistas';
     return `<li class="mt-momento mt-dificil">`
       + `<div class="mt-mom-ano"><span>${d.ano}</span></div>`
       + `<div class="mt-mom-texto"><b>${motivo}</b><span>${inicio}${resto}</span></div>`
-      + `<div class="mt-mom-num">${posicaoBadge(d.de, d.para)}${d.pontos ? `<small>${comSinal(d.pontos)} pts</small>` : ''}</div></li>`;
+      + `<div class="mt-mom-num">${posicaoBadge(d.de, d.para)}${p ? `<small>${comSinal(p)} pts na época</small>` : ''}</div></li>`;
   }).join('');
-  return secao('dificeis', 'Momentos difíceis', 'Quedas no ranking e rebaixamentos que custaram caro.', `<ol class="mt-momentos">${itens}</ol>`);
+  return secao('dificeis', 'Momentos difíceis', 'Quedas no ranking e rebaixamentos que custaram caro.', `<ol class="mt-momentos">${itens}</ol>${NOTA_EPOCA}`);
 }
 
 // 5. Galeria de títulos: por competição, com bi/tri seguidos; estaduais e torcida.
@@ -244,7 +249,8 @@ function composicao(a, nome) {
   }
   const maior = positivas.reduce((m, p) => (!m || p.fracao > m.fracao ? p : m), null);
   const frase = maior ? `${Math.round(maior.fracao * 100)}% dos pontos que ${o(nome)} soma vêm ${daComp(maior.comp)}.` : '';
-  return secao('composicao', 'De onde vêm os pontos', frase, corpo + decadas(a));
+  return secao('composicao', 'De onde vêm os pontos', frase, corpo + decadas(a)
+    + '<p class="mt-nota">Pontos de hoje, como na aba Ranking: cada resultado com o peso histórico atual.</p>');
 }
 
 function decadas(a) {
@@ -272,7 +278,7 @@ function eraDeOuro(a, nome) {
     ? `Os 10 anos mais vitoriosos d${o(nome)}: ${plural(e.titulos.length, 'título', 'títulos')} e ${pts(e.pontos)} pts.`
     : `Os 10 anos com mais pontos d${o(nome)}.`;
   return secao('era', 'Era de ouro', frase, `<div class="mt-era"><div class="mt-era-anos"><span class="mt-num">${e.de}–${e.ate}</span>`
-    + `<small>${comSinal(e.pontos)} pts na sua fórmula</small></div>${titulos}</div>`);
+    + `<small>${comSinal(e.pontos)} pts hoje, na sua fórmula</small></div>${titulos}</div>`);
 }
 
 // 8. Rivais: o rival direto (mais trocas de posição na época) e o mini-ranking do estado.
@@ -333,7 +339,8 @@ export function renderMeuTime(el, analise, base, estado) {
   const clube = base.clubes.get(analise.clube);
   const nome = analise.clube;
   el.innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
-    + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: pontos de hoje e posições de cada época.</p>`
+    + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: recordes e momentos com as posições e os pontos de cada época; `
+    + 'galeria, origem dos pontos e era de ouro com os pontos de hoje.</p>'
     + cabecalho(analise, base, clube)
     + '<div class="mt-secoes">'
     + recordes(analise, nome, base.clubes.size)

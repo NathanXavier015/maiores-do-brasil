@@ -109,7 +109,7 @@ test('momentos difíceis', () => {
   const cru = analise('Cruzeiro');
   assert.ok(cru.dificeis.length > 0 && cru.dificeis.length <= 3);
   for (const clube of CLUBES) {
-    for (const d of analise(clube).dificeis) assert.ok(d.para > d.de || d.pontos < 0, `${clube} ${d.ano}`);
+    for (const d of analise(clube).dificeis) assert.ok(d.para > d.de || d.pontosNaEpoca < 0, `${clube} ${d.ano}`);
   }
   assert.ok(cru.dificeis.some((d) => d.motivos.some((m) => m.includes('Série B'))));
 });
@@ -190,18 +190,40 @@ test('nenhum NaN nem undefined para os 13 clubes', () => {
 const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
 const posicaoEm = (c, clube) => calcularRanking(base, c, TUDO).find((l) => l.clube === clube).posicao;
 
-test('pontos por ano sempre na fórmula atual (como na aba Ranking)', () => {
-  const ranking = calcularRanking(base, cfg, TUDO);
+// Decisão do autor (sobrepõe a regra anterior): momentos decisivos e difíceis mostram os pontos "na época",
+// com o peso da linha do tempo (blocos contados a partir do próprio ano), não os da fórmula de hoje.
+test('momentos decisivos e difíceis em pontos na época (como na linha do tempo)', () => {
   for (const clube of CLUBES) {
-    const eventos = ranking.find((l) => l.clube === clube).eventos;
-    const doAno = (ano) => eventos.filter((e) => e.ano === ano).reduce((s, e) => s + e.pontos, 0);
+    const doAno = (ano) => linha.porAno[linha.anos.indexOf(ano)].find((l) => l.clube === clube)
+      .eventos.filter((e) => e.ano === ano).reduce((s, e) => s + e.pontos, 0);
     const a = analise(clube);
-    for (const m of a.momentos) assert.equal(m.pontosConquistados, doAno(m.ano), `${clube} ${m.ano}`);
-    for (const d of a.dificeis) assert.equal(d.pontos, doAno(d.ano), `${clube} ${d.ano}`);
+    for (const m of a.momentos) {
+      assert.equal(m.pontosNaEpoca, doAno(m.ano), `${clube} ${m.ano}`);
+      assert.equal('pontosConquistados' in m, false, 'campo antigo saiu');
+    }
+    for (const d of a.dificeis) {
+      assert.equal(d.pontosNaEpoca, doAno(d.ano), `${clube} ${d.ano}`);
+      assert.equal('pontos' in d, false, 'campo antigo saiu');
+    }
   }
-  // Athletico 1994 (2ª temporada fora): −12 × peso 2 (bloco 1986–1995) × 2 = −48, não −72 da linha do tempo.
+  // Galo 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época (hoje, com peso 1, seriam 12).
+  const galo1971 = analise('Galo').momentos.find((m) => m.ano === 1971);
+  assert.ok(galo1971, 'Brasileirão de 1971 é momento decisivo do Galo');
+  assert.equal(galo1971.pontosNaEpoca, 36);
+  // Athletico 1994 (2ª temporada fora): −12 × peso 3 × 2 = −72 na época (−48 na fórmula de hoje).
   const d1994 = analise('Athletico').dificeis.find((d) => d.ano === 1994);
-  assert.equal(d1994.pontos, -48);
+  assert.equal(d1994.pontosNaEpoca, -72);
+});
+
+test('a página rotula os momentos como "pts na época" e o resto como pontos de hoje', () => {
+  const html = paginaCom(cfg, 'Galo');
+  assert.match(html, /\+36 pts na época/, 'Galo 1971: +36 pts na época');
+  const momentos = html.slice(html.indexOf('data-secao="momentos"'), html.indexOf('data-secao="galeria"'));
+  assert.doesNotMatch(momentos.replace(/pts na época/g, ''), /\d pts</, 'todo número de pontos dos momentos diz "na época"');
+  assert.match(momentos, /peso da época/i, 'a seção explica o peso da época');
+  const era = html.slice(html.indexOf('data-secao="era"'), html.indexOf('data-secao="rivais"'));
+  assert.match(era, /pts hoje/, 'era de ouro em pontos de hoje');
+  assert.doesNotMatch(html.slice(html.indexOf('data-secao="galeria"')), /na época/, 'galeria, composição e era não falam em época');
 });
 
 test('linha do tempo desatualizada é recalculada', () => {

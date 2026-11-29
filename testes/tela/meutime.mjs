@@ -157,6 +157,12 @@ async function verificarAnalise(browser, url) {
   assert.ok(Math.abs(fatias - 100) < 0.5, `barra de composição soma 100% (${fatias})`);
   assert.ok(await painelMt(page).locator('.mt-momento').count() >= 1, 'momentos listados');
   assert.match(await painelMt(page).locator('.mt-momento').first().innerText(), /\dº → \dº|\dº/);
+  // Momentos em pontos na época (peso daquele ano): o Brasileirão de 1971 do Galo vale 12 × peso 3 = 36.
+  const m1971 = painelMt(page).locator('[data-secao="momentos"] .mt-momento', { hasText: '1971' });
+  assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Galo 1971: +36 pts na época');
+  const numeros = await painelMt(page).locator('[data-secao="momentos"] .mt-mom-num small, [data-secao="dificeis"] .mt-mom-num small').allInnerTexts();
+  for (const n of numeros) assert.match(n, /pts na época$/, `todo número dos momentos diz "na época" (${n})`);
+  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /pts hoje, na sua fórmula/, 'era de ouro em pontos de hoje');
   await semLixo(page);
 
   // Campeão do Brasileirão = 50: a análise acompanha a tabela.

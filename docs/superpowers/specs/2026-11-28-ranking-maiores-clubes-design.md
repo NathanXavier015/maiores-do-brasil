@@ -301,6 +301,8 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 2. **Recordes no ranking** (linha do tempo acumulada, regra da §10b): melhor posição (e em quais anos), pior posição, anos como 1º, anos no top 3, maior sequência seguida no top 3, primeira vez no top 3.
 3. **Momentos decisivos** (até 5): anos em que o clube mais ganhou com o que conquistou — posições ganhas naquele ano e quanto encurtou a distância para o clube logo acima (ou ampliou a vantagem sobre o de baixo), com frase pronta: "Libertadores 1992: subiu de 6º para 3º e a distância para o 2º caiu de 120 para 30 pts".
 4. **Momentos difíceis** (até 3): maiores quedas de posição e os rebaixamentos, com a perda de pontos.
+
+   *Decisão do autor (2026-11-29, sobrepõe a regra anterior de mostrar aqui os pontos da fórmula atual):* os pontos dos momentos decisivos e difíceis são **"na época"**, com o mesmo peso da linha do tempo (blocos contados a partir daquele ano), e aparecem rotulados como "pts na época" — ex.: Galo, Brasileirão 1971: "+36 pts na época" (12 × peso 3), não +12. Posições e distâncias já eram na época. Cabeçalho, galeria, composição, pontos por década e era de ouro continuam com os pontos de hoje (descrevem o ranking atual), e o texto dessas seções diz "pontos de hoje"/"pts hoje" para não sugerir o peso da época.
 5. **Galeria de títulos:** por competição, títulos/vices/semifinais com os anos, destacando bi/tri seguidos; estaduais e torcida.
 6. **De onde vêm os pontos:** composição dos pontos por competição e extras (barra 100%) e pontos conquistados por década.
 7. **Era de ouro:** a janela de 10 anos com mais pontos conquistados, com os títulos dela.
