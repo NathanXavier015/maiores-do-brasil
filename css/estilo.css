@@ -390,3 +390,175 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .coracao { color: var(--accent); font-size: 14px; line-height: 1; margin-left: 4px; }
 .mt-titulo { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; font-family: var(--display); font-weight: 800; font-size: 32px; text-transform: uppercase; }
 @media (max-width: 400px) { .aba { padding: 8px 8px 6px; font-size: 17px; } }
+
+/* Aba "Meu time": cabeçalho com a posição de hoje, seções em cartões, mini-gráficos e listas */
+.mt-intro { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+.mt-rotulo { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.mt-num { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.mt-ctx, .mt-nota { color: var(--muted); font-size: 13px; }
+.mt-nota { margin: 10px 0 0; font-size: 12px; }
+.mt-frase { margin: 2px 0 12px; color: var(--muted); }
+.mt-vazio { margin: 8px 0 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; background: var(--sunk); }
+.mt-vazio .selo-logo, .mt-vazio .chip { margin: 0 2px; }
+
+.mt-cab { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 28px; align-items: center; margin-top: 14px; padding: 22px 20px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.mt-cab::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--c1) 0 50%, var(--c2) 50% 100%); box-shadow: inset 0 -1px 0 var(--line); }
+.mt-cab-pos { display: flex; align-items: center; gap: 16px; }
+.mt-grande { font-family: var(--display); font-weight: 800; font-size: 84px; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.mt-medalha-1 { color: var(--gold); }
+.mt-medalha-2 { color: var(--silver); }
+.mt-medalha-3 { color: var(--bronze); }
+.mt-pontos { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--muted); }
+.mt-pontos span { color: var(--fg); }
+.mt-gaps { display: grid; gap: 10px; }
+.mt-gap { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sunk); font-size: 15px; }
+.mt-gap > div { min-width: 0; }
+.mt-gap b { font-family: var(--display); font-size: 20px; font-weight: 800; }
+.mt-gap small { display: block; color: var(--muted); font-size: 13px; }
+.mt-gap-acima { background: var(--accent-soft); }
+.mt-gap-lider { background: color-mix(in srgb, var(--gold) 18%, var(--surface)); }
+.mt-coroa { color: var(--gold); font-size: 26px; line-height: 1; }
+
+.mt-secoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.mt-sec { min-width: 0; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.mt-sec[data-secao="recordes"], .mt-sec[data-secao="momentos"], .mt-sec[data-secao="dificeis"], .mt-sec[data-secao="galeria"], .mt-sec[data-secao="rivais"], .mt-sec[data-secao="formulas"] { grid-column: 1 / -1; }
+.mt-rivais { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; }
+.mt-rivais-col { min-width: 0; }
+.mt-rivais-col h4 { margin-top: 10px; }
+.mt-sec h3 { font-family: var(--display); font-weight: 800; font-size: 26px; text-transform: uppercase; margin: 0; letter-spacing: .01em; }
+.mt-sec h4 { font-family: var(--display); font-weight: 800; font-size: 18px; text-transform: uppercase; margin: 18px 0 4px; color: var(--muted); letter-spacing: .03em; }
+.mt-sec h4:first-of-type { margin-top: 10px; }
+
+/* Mini-gráfico da posição ano a ano */
+.mt-faixa { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 120px auto auto; gap: 4px 8px; margin: 4px 0 16px; }
+.mt-faixa-eixo { display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mt-faixa-area { position: relative; margin: 6px 8px 6px 4px; }
+.mt-faixa-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mt-faixa-linha { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mt-faixa-guia { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mt-faixa-top3 { stroke: var(--gold); stroke-dasharray: 4 4; opacity: .7; }
+.mt-faixa-anos { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 8px 0 4px; }
+.mt-marca { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--surface); background: var(--accent); }
+.mt-marca-melhor { background: var(--gold); }
+.mt-marca-pior { background: var(--neg); }
+.mt-marca-hoje { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--fg); }
+.mt-faixa-leg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
+.mt-faixa-leg b { color: var(--fg); }
+.mt-faixa-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.mt-faixa-leg i.mt-marca-melhor { background: var(--gold); }
+.mt-faixa-leg i.mt-marca-pior { background: var(--neg); }
+.mt-faixa-leg i.mt-marca-hoje { background: var(--fg); }
+.mt-faixa-leg i.mt-linha-top3 { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--gold); vertical-align: 3px; }
+.mt-blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.mt-bloco { border-top: 4px solid var(--line); padding: 10px 2px 2px; min-width: 0; }
+.mt-bloco .mt-num { font-size: 40px; margin-top: 4px; }
+.mt-bloco.mt-bom { border-color: var(--gold); }
+.mt-bloco.mt-ruim { border-color: var(--neg); }
+
+/* Momentos (decisivos e difíceis) */
+.mt-momentos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mt-momento { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--sunk); border-left: 4px solid var(--accent); }
+.mt-dificil { border-left-color: var(--neg); }
+.mt-mom-ano { display: flex; flex-direction: column; gap: 4px; }
+.mt-mom-ano > span:first-child { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mt-selos { display: flex; flex-wrap: wrap; gap: 3px; }
+.mt-mom-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mt-mom-texto span { color: var(--muted); font-size: 14px; }
+.mt-mom-num { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.mt-mom-num small { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.mt-pos { display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mt-pos > span:first-child:not(:only-child) { color: var(--muted); }
+.mt-seta { font-size: 18px; color: var(--pos); }
+.mt-dificil .mt-seta { color: var(--neg); }
+
+/* Galeria de títulos */
+.mt-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.mt-gal { padding: 12px; border-radius: 10px; background: var(--sunk); border-top: 4px solid var(--cor); min-width: 0; }
+.mt-gal-topo { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.mt-gal-num { margin: 6px 0 4px; font-weight: 700; color: var(--muted); }
+.mt-gal-num .mt-num { font-size: 40px; color: var(--fg); margin-right: 2px; }
+.mt-gal-linha { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px; font-size: 13px; padding: 3px 0; border-top: 1px dotted var(--line); font-variant-numeric: tabular-nums; }
+.mt-gal-linha > span:first-child { color: var(--muted); font-weight: 700; }
+.mt-seqs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.mt-seq { font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #1E1600; }
+.mt-sem { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+/* De onde vêm os pontos */
+.mt-barra { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--sunk); }
+.mt-barra span { display: block; height: 100%; min-width: 0; box-shadow: inset -1px 0 0 var(--surface); }
+.mt-legenda { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; font-size: 14px; }
+.mt-legenda li { display: flex; align-items: baseline; gap: 6px; }
+.mt-legenda small { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.mt-amostra { flex: none; width: 10px; height: 10px; border-radius: 3px; align-self: center; }
+.mt-negativos { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.mt-negativos b { color: var(--neg); white-space: nowrap; }
+.mt-decadas { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.mt-dec { display: grid; grid-template-columns: 82px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mt-dec-rot { color: var(--muted); font-weight: 600; }
+.mt-dec b { text-align: right; }
+.mt-dec-trilho { height: 14px; border-radius: 4px; background: var(--sunk); overflow: hidden; }
+.mt-dec-trilho span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.mt-dec-top .mt-dec-trilho span { background: var(--gold); }
+.mt-dec-neg .mt-dec-trilho span { background: var(--neg); }
+.mt-dec-neg b { color: var(--neg); }
+
+/* Era de ouro */
+.mt-era { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; padding: 14px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
+.mt-era-anos .mt-num { display: block; font-size: 44px; color: var(--gold); }
+.mt-era-anos small { color: var(--muted); font-weight: 700; }
+.mt-era-titulos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-era-titulos li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+/* Rivais */
+.mt-rival-times { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mt-rival-times > span:not(.mt-x) { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.mt-x { font-family: var(--display); font-weight: 800; font-size: 28px; color: var(--muted); }
+.mt-rival .mt-frase { margin: 10px 0 8px; text-align: center; }
+.mt-placar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--sunk); }
+.mt-placar-eu { background: var(--accent); }
+.mt-placar-emp { background: var(--line); }
+.mt-placar-ele { background: var(--muted); }
+.mt-placar-leg { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.mt-placar-leg b { font-family: var(--display); font-size: 18px; color: var(--fg); }
+.mt-estado { list-style: none; margin: 0; padding: 0; }
+.mt-estado li { display: grid; grid-template-columns: 30px auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.mt-estado li.mt-eu { background: var(--accent-soft); border-radius: 8px; box-shadow: inset 4px 0 0 var(--accent); }
+.mt-estado-pos { font-family: var(--display); font-weight: 800; font-size: 20px; }
+.mt-estado-nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-estado small { color: var(--muted); white-space: nowrap; }
+.mt-estado b { font-family: var(--display); font-size: 18px; white-space: nowrap; }
+
+/* Em outras fórmulas */
+.mt-formulas-frase { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; font-size: 17px; font-weight: 600; }
+.mt-formulas-frase .mt-num { font-size: 56px; color: var(--accent); flex: none; }
+.mt-formulas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.mt-formulas li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--sunk); }
+.mt-formulas li.mt-sua { box-shadow: inset 0 0 0 2px var(--accent); }
+.mt-f-pos { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mt-f-nome { display: flex; flex-direction: column; min-width: 0; }
+.mt-f-nome small { color: var(--muted); font-size: 12px; }
+.mt-f-pts { font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mt-top3 { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #1E1600; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .mt-secoes { grid-template-columns: minmax(0, 1fr); }
+  .mt-cab { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 14px; }
+  .mt-grande { font-size: 68px; }
+  .mt-sec { padding: 14px 12px 14px; }
+}
+@media (max-width: 560px) {
+  .mt-momento { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .mt-mom-ano { flex-direction: row; align-items: center; gap: 8px; }
+  .mt-mom-texto { grid-column: 1 / -1; grid-row: 2; }
+  .mt-mom-num { grid-column: 2; grid-row: 1; }
+  .mt-formulas { grid-template-columns: minmax(0, 1fr); }
+  .mt-formulas li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .mt-f-pts { grid-column: 2; grid-row: 2; }
+  .mt-top3 { grid-column: 3; grid-row: 1 / 3; }
+  .mt-estado li { grid-template-columns: 26px auto minmax(0, 1fr) auto; }
+  .mt-estado small { grid-column: 3; grid-row: 2; }
+  .mt-estado b { grid-column: 4; grid-row: 1 / 3; }
+  .mt-formulas-frase { font-size: 15px; }
+  .mt-formulas-frase .mt-num { font-size: 44px; }
+  .mt-gal-linha { grid-template-columns: 64px minmax(0, 1fr); }
+}

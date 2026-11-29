@@ -64,6 +64,15 @@ test('recordes no ranking', () => {
   assert.ok(cap.recordes.pior.posicao >= cap.recordes.melhor.posicao);
 });
 
+test('série de posições ano a ano (mini-gráfico)', () => {
+  const galo = analise('Galo');
+  assert.equal(galo.serie.length, base.ultimoAno - base.primeiroAno + 1);
+  assert.deepEqual(galo.serie[0], { ano: base.primeiroAno, posicao: linha.porAno[0].find((l) => l.clube === 'Galo').posicao });
+  assert.equal(galo.serie.at(-1).posicao, galo.atual.posicao, 'último ano = posição atual');
+  assert.equal(Math.min(...galo.serie.map((s) => s.posicao)), galo.recordes.melhor.posicao);
+  assert.equal(Math.max(...galo.serie.map((s) => s.posicao)), galo.recordes.pior.posicao);
+});
+
 test('momentos decisivos', () => {
   const sp = analise('São Paulo');
   assert.ok(sp.momentos.length > 0 && sp.momentos.length <= 5);

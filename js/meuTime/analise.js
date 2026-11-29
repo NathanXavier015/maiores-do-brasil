@@ -283,10 +283,12 @@ export function analisarTime(base, cfg, clube, { linha } = {}) {
     return { nome, posicao: l.posicao, total: l.total };
   });
 
+  const serie = lt.anos.map((ano, i) => ({ ano, posicao: lt.porAno[i].find((l) => l.clube === clube).posicao }));
   return {
     clube,
     atual: atualDe(ranking, clube, base, cfg),
-    recordes: recordesDe(lt.anos.map((ano, i) => ({ ano, posicao: lt.porAno[i].find((l) => l.clube === clube).posicao }))),
+    serie, // posição na época, ano a ano (mini-gráfico)
+    recordes: recordesDe(serie),
     momentos: momentosDe(lista, clube),
     dificeis: dificeisDe(lista, clube),
     galeria: galeriaDe(base, clube, meu, cfg),

@@ -14,7 +14,9 @@ import { renderFormula } from './ui/formula.js';
 import { renderAcoes, copiarLink } from './ui/acoes.js';
 import { abrirCompartilhar } from './ui/compartilhar.js';
 import { abrirEscolhaDeTime } from './ui/meuTimeEscolha.js';
-import { escaparHtml, htmlEscudo } from './escudos.js';
+import { renderMeuTime } from './ui/meuTime.js';
+import { analisarTime } from './meuTime/analise.js';
+import { escaparHtml } from './escudos.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
 
@@ -209,10 +211,21 @@ function renderControleTime() {
   $('meu-time-controle').setAttribute('aria-label', estado.meuTime ? `Meu time do coração: ${estado.meuTime}. Trocar` : 'Meu time do coração');
 }
 
-// Conteúdo da aba "Meu time": por ora só o título (a análise é montada em cima deste contêiner).
-function renderMeuTime() {
-  const clube = estado.base.clubes.get(estado.meuTime);
-  $('meu-time').innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${escaparHtml(clube.nome)}</span></h2>`;
+// A linha do tempo já calculada, se for a da história toda (competição 'todas', opções padrão da aba); senão, nada.
+function linhaDaHistoriaSeCalculada() {
+  const { base, cfg } = estado;
+  const opcoes = { de: base.primeiroAno, ate: base.ultimoAno, desde: undefined, incluirEstaduais: cfg.estaduais.ligado, incluirTorcida: cfg.torcida.ligado };
+  return memoLinha.chave === JSON.stringify([cfg, 'todas', opcoes]) ? memoLinha.linha : undefined;
+}
+
+// Análise do time do coração: só recalcula quando a fórmula ou o time mudam (a competição e o período não entram).
+let memoAnalise = { chave: null, analise: null };
+function renderMeuTimeAtual() {
+  const chave = JSON.stringify(estado.cfg) + estado.meuTime;
+  if (memoAnalise.chave !== chave) {
+    memoAnalise = { chave, analise: analisarTime(estado.base, estado.cfg, estado.meuTime, { linha: linhaDaHistoriaSeCalculada() }) };
+  }
+  renderMeuTime($('meu-time'), memoAnalise.analise, estado.base, estado);
 }
 
 // Escolher (ou remover, com null) o time do coração. Na primeira escolha, a página vai para a aba "Meu time".
@@ -268,7 +281,7 @@ function renderizar() {
   if (naLinha) {
     renderLinha();
   } else if (noMeuTime) {
-    renderMeuTime();
+    renderMeuTimeAtual();
   } else {
     renderTabela($('ranking'), linhas, linhasPadrao, estado, (clube) => {
       estado.abertoClube = estado.abertoClube === clube ? null : clube;
@@ -290,8 +303,8 @@ function renderizar() {
       // Chamada uma vez por abertura do diálogo: os dois formatos usam o mesmo retrato do estado.
       obterDados: () => {
         const padrao = configPadrao(estado.base);
-        // Na linha do tempo os cartões mostram a história toda; a imagem acompanha.
-        const visao = estado.aba === 'linha' ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
+        // Na linha do tempo e no Meu time os cartões mostram a história toda; a imagem acompanha.
+        const visao = estado.aba === 'linha' || estado.aba === 'meu-time' ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
         return {
           linhas: calcularRanking(estado.base, estado.cfg, visao),
           linhasPadrao: calcularRanking(estado.base, padrao, visao),

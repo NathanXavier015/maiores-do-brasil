@@ -120,5 +120,116 @@ function verificarCelular(largura) {
   };
 }
 
+const SECOES = ['Recordes', 'Momentos decisivos', 'Momentos difíceis', 'Galeria de títulos', 'De onde vêm os pontos', 'Era de ouro', 'Rivais', 'Em outras fórmulas'];
+const painelMt = (page) => page.locator('#meu-time');
+const titulosSecoes = async (page) => (await painelMt(page).locator('h3').allTextContents()).map((t) => t.trim());
+const naTabela = async (page, clube) => {
+  await page.locator('#aba-ranking').click();
+  const linha = page.locator(`#ranking tr.row[data-clube="${clube}"]`);
+  const r = { posicao: (await linha.locator('td.pos').innerText()).trim(), total: (await linha.locator('td.tot').innerText()).trim() };
+  await page.locator('#aba-meu-time').click();
+  await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+  return r;
+};
+const noMeuTime = async (page) => ({
+  posicao: (await painelMt(page).locator('[data-mt="posicao"]').innerText()).replace('º', '').trim(),
+  total: (await painelMt(page).locator('[data-mt="total"]').innerText()).trim(),
+});
+const semLixo = async (page) => {
+  const texto = await page.locator('body').innerText();
+  assert.doesNotMatch(texto, /NaN|undefined|null|Infinity|\[object/, 'nenhum NaN/undefined no texto da página');
+};
+const larguraPagina = (page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+// A análise do Galo: posição igual à da tabela, seções na ordem, 7 fórmulas e recálculo ao vivo.
+async function verificarAnalise(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirPagina(page, url);
+  await escolher(page, 'Galo');
+  await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+  assert.deepEqual(await noMeuTime(page), await naTabela(page, 'Galo'), 'posição e pontos iguais aos da tabela');
+  assert.deepEqual(await titulosSecoes(page), SECOES, 'seções na ordem');
+  assert.equal(await painelMt(page).locator('.mt-formulas li').count(), 7, '7 fórmulas');
+  assert.match(await painelMt(page).locator('.mt-formulas-frase').innerText(), /7 fórmulas o Galo fica no top 3/);
+  assert.equal(await painelMt(page).locator('.mt-faixa [data-marca="melhor"]').count(), 1, 'mini-gráfico marca a melhor posição');
+  assert.equal(await painelMt(page).locator('.mt-faixa [data-marca="pior"]').count(), 1, 'e a pior');
+  const fatias = await painelMt(page).locator('.mt-barra [data-comp]').evaluateAll((els) => els.reduce((s, e) => s + parseFloat(e.style.width), 0));
+  assert.ok(Math.abs(fatias - 100) < 0.5, `barra de composição soma 100% (${fatias})`);
+  assert.ok(await painelMt(page).locator('.mt-momento').count() >= 1, 'momentos listados');
+  assert.match(await painelMt(page).locator('.mt-momento').first().innerText(), /\dº → \dº|\dº/);
+  await semLixo(page);
+
+  // Campeão do Brasileirão = 50: a análise acompanha a tabela.
+  const antes = await noMeuTime(page);
+  const campo = page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]');
+  await campo.fill('50');
+  await campo.blur();
+  await page.waitForFunction((t) => document.querySelector('#meu-time [data-mt="total"]')?.textContent.trim() !== t, antes.total);
+  const depois = await noMeuTime(page);
+  assert.notEqual(depois.total, antes.total, 'pontos atualizam');
+  assert.deepEqual(depois, await naTabela(page, 'Galo'), 'e continuam iguais aos da tabela');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// Athletico: sem top 3, sem rivais do estado, sem Mundial — tudo com estado vazio legível.
+async function verificarVazios(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirPagina(page, url);
+  await escolher(page, 'Athletico');
+  await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+  assert.deepEqual(await titulosSecoes(page), SECOES, 'mesmas seções');
+  const texto = await painelMt(page).innerText();
+  assert.match(texto, /nunca entrou no top 3/i, 'recordes sem top 3');
+  assert.match(texto, /único clube do PR/i, 'sem rivais do estado');
+  assert.match(texto, /Em nenhuma das 7 fórmulas/i, 'nenhuma fórmula no top 3');
+  assert.ok(await painelMt(page).locator('.mt-vazio').count() >= 2, 'estados vazios marcados');
+  await semLixo(page);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// Tema escuro e celular estreito para três perfis de clube, sem rolagem lateral.
+async function verificarTemasELarguras(browser, url) {
+  for (const [largura, colorScheme] of [[360, 'dark'], [390, 'light'], [1280, 'dark']]) {
+    const { contexto, page, erros } = await abrir(browser, { width: largura, height: 800 }, { colorScheme });
+    await abrirPagina(page, url);
+    for (const clube of ['Galo', 'São Paulo', 'Athletico']) {
+      await escolher(page, clube);
+      if (await page.locator('#aba-meu-time').getAttribute('aria-selected') !== 'true') await page.locator('#aba-meu-time').click();
+      await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+      assert.match(await painelMt(page).locator('h2').textContent(), new RegExp(clube));
+      assert.ok(await larguraPagina(page) <= largura, `${clube} sem rolagem lateral em ${largura}px (${colorScheme})`);
+      await semLixo(page);
+    }
+    assert.deepEqual(erros, [], 'sem erros de console');
+    await contexto.close();
+  }
+}
+
+// Compartilhar na aba Meu time: a imagem usa a história toda, como os cartões.
+async function verificarCompartilharNaAba(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.route('**/js/imagem/resumo.js', async (rota) => {
+    const resposta = await rota.fetch();
+    const corpo = (await resposta.text()).replace(
+      'export function contextoDaVisao(visao, base) {',
+      'export function contextoDaVisao(visao, base) { (window.__visoes ||= []).push(visao);');
+    await rota.fulfill({ response: resposta, body: corpo });
+  });
+  await abrirPagina(page, url);
+  await page.locator('.pill[data-modo="blocos"]').click();
+  await page.locator('select[data-periodo]').selectOption('1');
+  await escolher(page, 'Galo');
+  await painelMt(page).locator('[data-mt="posicao"]').waitFor();
+  await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Compartilhar ranking' }).waitFor();
+  await page.waitForFunction(() => window.__visoes?.length > 0);
+  assert.deepEqual(await page.evaluate(() => window.__visoes.at(-1)), { competicao: 'todas', modo: 'tudo', periodo: 0 },
+    'no Meu time a imagem não mostra o período');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarSemArmazenamento,
-  verificarCelular(360)]);
+  verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba]);

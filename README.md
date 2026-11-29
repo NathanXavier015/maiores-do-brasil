@@ -1,6 +1,6 @@
 # Maiores do Brasil
 
-Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado por link ou como imagem (story ou post, gerada no próprio navegador). A aba **Linha do tempo** mostra a posição de cada clube ano a ano num período à escolha (pontos acumulados desde 1961 ou só dentro do período, com ou sem estaduais e torcida): faixa de líderes por época, tabela de posições colorida, gráfico de linhas com até 5 clubes destacados, régua de anos e corrida de barras animada.
+Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado por link ou como imagem (story ou post, gerada no próprio navegador). A aba **Linha do tempo** mostra a posição de cada clube ano a ano num período à escolha (pontos acumulados desde 1961 ou só dentro do período, com ou sem estaduais e torcida): faixa de líderes por época, tabela de posições colorida, gráfico de linhas com até 5 clubes destacados, régua de anos e corrida de barras animada. Quem escolhe o **time do coração** (fica salvo no navegador) ganha a aba **Meu time**: posição de hoje e quanto falta para subir, recordes com mini-gráfico da posição ao longo dos anos, momentos decisivos e difíceis, galeria de títulos, de onde vêm os pontos, era de ouro, rivais (direto e do mesmo estado) e a posição do clube em 7 variações da fórmula.
 
 Sem dependências, sem etapa de build: HTML, CSS e JavaScript puros, com dados em CSV.
 
@@ -31,12 +31,13 @@ node testes/tela/compartilhar.mjs
 node testes/tela/conferencia.mjs
 node testes/tela/imagem.mjs
 node testes/tela/linha.mjs
+node testes/tela/meutime.mjs
 ```
 
 ## Estrutura
 
 - `index.html`, `conferencia.html`: as duas páginas.
-- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`), `js/ui/` (componentes de tela) e `js/imagem/` (imagem de compartilhar, desenhada em canvas).
+- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`), `js/meuTime/` (análise do time do coração), `js/ui/` (componentes de tela) e `js/imagem/` (imagem de compartilhar, desenhada em canvas).
 - `css/`: estilos.
 - `dados/`: os CSVs editados pelo autor a cada ano.
 - `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`).
