@@ -2,20 +2,20 @@
    ranking em tabela à esquerda e painel "Sua fórmula" à direita (no celular, empilhado). */
 :root {
   --bg: #F7F9F6; --surface: #FFFFFF; --sunk: #EEF2ED; --line: #DDE3DC; --fg: #111612; --muted: #5A645C;
-  --logo-bg: transparent; --accent: #0A6B3C; --accent-soft: #E2F0E7; --gold: #B58A12; --silver: #7D898E; --bronze: #9C5B33; --neg: #B3261E; --pos: #0A7A41;
+  --logo-bg: transparent; --accent: #0A6B3C; --accent-soft: #E2F0E7; --gold: #B58A12; --gold-tx: #7A5A00; --on-gold: #1E1600; --silver: #7D898E; --bronze: #9C5B33; --neg: #B3261E; --pos: #0A7A41;
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0E1310; --surface: #151B17; --sunk: #1B231E; --line: #29332C; --fg: #E9EFEA; --muted: #9BA89F;
-    --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
+    --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --gold-tx: #E3BD4C; --on-gold: #1E1600; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0E1310; --surface: #151B17; --sunk: #1B231E; --line: #29332C; --fg: #E9EFEA; --muted: #9BA89F;
-  --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
+  --logo-bg: #EEF2ED; --accent: #43C27F; --accent-soft: #18301F; --gold: #E3BD4C; --gold-tx: #E3BD4C; --on-gold: #1E1600; --silver: #AAB5BA; --bronze: #D18C5E; --neg: #FF8A80; --pos: #5BD08F;
   color-scheme: dark;
 }
 
@@ -405,7 +405,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-cab::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--c1) 0 50%, var(--c2) 50% 100%); box-shadow: inset 0 -1px 0 var(--line); }
 .mt-cab-pos { display: flex; align-items: center; gap: 16px; }
 .mt-grande { font-family: var(--display); font-weight: 800; font-size: 84px; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.mt-medalha-1 { color: var(--gold); }
+.mt-medalha-1 { color: var(--gold-tx); }
 .mt-medalha-2 { color: var(--silver); }
 .mt-medalha-3 { color: var(--bronze); }
 .mt-pontos { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--muted); }
@@ -417,7 +417,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-gap small { display: block; color: var(--muted); font-size: 13px; }
 .mt-gap-acima { background: var(--accent-soft); }
 .mt-gap-lider { background: color-mix(in srgb, var(--gold) 18%, var(--surface)); }
-.mt-coroa { color: var(--gold); font-size: 26px; line-height: 1; }
+.mt-coroa { color: var(--gold-tx); font-size: 26px; line-height: 1; }
 
 .mt-secoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .mt-sec { min-width: 0; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -468,6 +468,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-mom-num small { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .mt-pos { display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mt-pos > span:first-child:not(:only-child) { color: var(--muted); }
+.mt-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
 .mt-seta { font-size: 18px; color: var(--pos); }
 .mt-dificil .mt-seta { color: var(--neg); }
 
@@ -480,7 +481,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-gal-linha { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px; font-size: 13px; padding: 3px 0; border-top: 1px dotted var(--line); font-variant-numeric: tabular-nums; }
 .mt-gal-linha > span:first-child { color: var(--muted); font-weight: 700; }
 .mt-seqs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-.mt-seq { font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #1E1600; }
+.mt-seq { font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--on-gold); }
 .mt-sem { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
 /* De onde vêm os pontos */
@@ -504,7 +505,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 /* Era de ouro */
 .mt-era { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; padding: 14px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); }
-.mt-era-anos .mt-num { display: block; font-size: 44px; color: var(--gold); }
+.mt-era-anos .mt-num { display: block; font-size: 44px; color: var(--gold-tx); }
 .mt-era-anos small { color: var(--muted); font-weight: 700; }
 .mt-era-titulos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-era-titulos li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -538,7 +539,7 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-f-nome { display: flex; flex-direction: column; min-width: 0; }
 .mt-f-nome small { color: var(--muted); font-size: 12px; }
 .mt-f-pts { font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mt-top3 { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #1E1600; white-space: nowrap; }
+.mt-top3 { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--on-gold); white-space: nowrap; }
 
 @media (max-width: 760px) {
   .mt-secoes { grid-template-columns: minmax(0, 1fr); }
