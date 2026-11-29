@@ -17,7 +17,8 @@ const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua 
   + 'Escolha o período, veja quem liderou cada época e compare clubes na tabela ou nas linhas. '
   + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
 const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
-const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse ou toque numa célula para ver os pontos daquele ano.';
+const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse ou toque numa célula para ver os pontos daquele ano; '
+  + 'com a tabela focada, as setas ← → andam um ano.';
 const VISOES = [['tabela', 'Tabela de posições'], ['linhas', 'Linhas']];
 
 const desenhado = new WeakMap(); // elemento -> último HTML posto nele (só troca quando muda, para não perder foco e rolagem)
@@ -38,7 +39,8 @@ function montarEsqueleto(el) {
     <section class="lt-lideres" aria-label="Líderes por época"></section>
     <div class="lt-visoes"></div>
     <div class="lt-vista" data-vista="tabela">
-      <div class="tp-caixa"></div>
+      <div class="tp-caixa" tabindex="0" role="region" data-acao="tabela"
+        aria-label="Tabela de posições por ano. Com a tabela focada, as setas ← → escolhem o ano."></div>
       <p class="lt-ajuda">${AJUDA_TABELA}</p>
     </div>
     <div class="lt-vista" data-vista="linhas">
@@ -174,6 +176,17 @@ export function pararCorrida(el) {
   corridas.get(el)?.corrida.pausar();
 }
 
+// Índice do ano de destino para ← → Home End (sem ano marcado, ← vai ao último e → ao primeiro); undefined para outras teclas.
+function indiceDaTecla(tecla, atual, ultimo) {
+  const destino = {
+    ArrowLeft: atual < 0 ? ultimo : atual - 1,
+    ArrowRight: atual < 0 ? 0 : atual + 1,
+    Home: 0,
+    End: ultimo,
+  }[tecla];
+  return destino === undefined ? undefined : Math.min(ultimo, Math.max(0, destino));
+}
+
 function alternar(destaques, clube) {
   return destaques.includes(clube) ? destaques.filter((c) => c !== clube) : [...destaques, clube];
 }
@@ -207,6 +220,19 @@ function renderTabela(el, linha, estado, base, aoMudar) {
   caixa.onpointerover = (e) => {
     const td = e.target.closest('td[data-dica]');
     if (td && e.pointerType === 'mouse') mostrarDica(el, td);
+  };
+  // Teclado (tabela focada): ← → Home End marcam o ano, a coluna vem à vista, a dica mostra o primeiro destacado
+  // (ou o 1º da tabela) e o leitor de tela ouve as posições dos destacados.
+  caixa.onkeydown = (e) => {
+    const i = indiceDaTecla(e.key, linha.anos.indexOf(anoMarcado), linha.anos.length - 1);
+    if (i === undefined) return;
+    e.preventDefault();
+    const ano = linha.anos[i];
+    aoMudar({ anoMarcado: ano });
+    const clube = linha.porAno.at(-1).find((l) => destaques.includes(l.clube))?.clube ?? linha.porAno.at(-1)[0].clube;
+    const td = caixa.querySelector(`tr[data-clube="${CSS.escape(clube)}"] td[data-ano="${ano}"]`);
+    if (td) mostrarDica(el, td);
+    el.querySelector('.lt-anuncio').textContent = textoAnuncio(linha, i, destaques);
   };
   caixa.onpointerleave = () => esconderDica(el);
   // Rolar a tabela esconde a dica (mas não o redesenho, que devolve a mesma rolagem).
@@ -267,17 +293,9 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
     if (e.pointerType === 'mouse' && anoSobMouse !== null) aoMudar({ anoSobMouse: null });
   };
   caixa.onkeydown = (e) => {
-    const atual = iMostrado;
-    const ultimo = anos.length - 1;
-    const destino = {
-      ArrowLeft: atual < 0 ? ultimo : atual - 1,
-      ArrowRight: atual < 0 ? 0 : atual + 1,
-      Home: 0,
-      End: ultimo,
-    }[e.key];
-    if (destino === undefined) return;
+    const i = indiceDaTecla(e.key, iMostrado, anos.length - 1);
+    if (i === undefined) return;
     e.preventDefault();
-    const i = Math.min(ultimo, Math.max(0, destino));
     aoMudar({ anoMarcado: anos[i], anoSobMouse: null });
     el.querySelector('.lt-anuncio').textContent = textoAnuncio(linha, i, destaques);
   };
@@ -304,6 +322,7 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   const limite = el.querySelector('.lt-limite');
   limite.textContent = textoLimite(estado.destaques.length);
   limite.classList.toggle('lt-alerta', estado.destaques.length > LIMITE_DESTAQUES);
+  limite.hidden = op.visao !== 'linhas'; // o limite só importa nas linhas
   atualizarCorrida(el, linha, base, estado.anoMarcado, aoMudar);
 
   controles.onclick = (e) => {

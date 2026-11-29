@@ -32,7 +32,7 @@ test('célula com a posição, a cor da faixa e a dica', () => {
   const i = tudo.anos.indexOf(1965);
   const l = tudo.porAno[i].find((x) => x.clube === 'Santos');
   assert.equal(l.posicao, 1);
-  assert.match(h, /<td class="tp-c tp-ouro" data-ano="1965" data-dica="Santos — 1º em 1965 \([\d.,]+ pts\)">1<\/td>/);
+  assert.match(h, /<td class="tp-c tp-ouro" data-ano="1965" data-dica="Santos — 1º em 1965 \([\d.,]+ pts\)">1<span class="vh">º, [\d.,]+ pts<\/span><\/td>/, 'pontos em texto para leitor de tela');
 });
 
 test('muitos anos: tabela compacta, rótulo a cada 5 anos', () => {

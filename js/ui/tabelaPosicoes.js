@@ -40,7 +40,8 @@ export function htmlTabelaPosicoes({ linha, destaques, base, anoMarcado }) {
     const celulas = anos.map((ano, i) => {
       const l = posicoes[i].get(final.clube);
       return `<td class="tp-c tp-${faixaDaPosicao(l.posicao)}${marca(ano)}" data-ano="${ano}" `
-        + `data-dica="${escaparHtml(textoDica(final.clube, l, ano))}">${l.posicao}</td>`;
+        + `data-dica="${escaparHtml(textoDica(final.clube, l, ano))}">${l.posicao}`
+        + `<span class="vh">º, ${formatarPontos(l.total)} pts</span></td>`;
     }).join('');
     return `<tr data-clube="${nome}"${destaque ? ' class="tp-destaque"' : ''} style="${escaparHtml(estiloCores(clube))}">`
       + `<th scope="row" class="tp-lado"><button type="button" class="tp-clube" data-tp-clube="${nome}" aria-pressed="${destaque}">`

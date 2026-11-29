@@ -148,3 +148,24 @@ test('estaduais e torcida ligados ou desligados só na linha do tempo', () => {
   // Valor fixo em todos os anos.
   assert.ok(com.porAno.every((r) => r.find((l) => l.clube === 'Galo').porComp.est === 50));
 });
+
+test('só dentro do período: sequência de títulos recomeça no início do período', () => {
+  const cfg = configPadrao(base);
+  const titulo2014 = (desde) => {
+    const lt = calcularLinhaDoTempo(base, cfg, 'todas', { de: desde, desde });
+    return lt.porAno[lt.anos.indexOf(2014)].find((l) => l.clube === 'Cruzeiro')
+      .eventos.find((e) => e.comp === 'br' && e.ano === 2014 && e.tipo === 'campeao');
+  };
+  assert.deepEqual({ passo: titulo2014(2014).passo, mult: titulo2014(2014).mult }, { passo: 1, mult: 1 }, 'desde 2014: 1º título');
+  assert.deepEqual({ passo: titulo2014(2013).passo, mult: titulo2014(2013).mult }, { passo: 2, mult: cfg.sequencia.titulos[0] }, 'desde 2013: bi');
+  // Acumulado (sem desde): continua bi.
+  const lt = calcularLinhaDoTempo(base, cfg, 'todas', { de: 2014 });
+  assert.equal(lt.porAno[0].find((l) => l.clube === 'Cruzeiro').eventos.find((e) => e.comp === 'br' && e.ano === 2014 && e.tipo === 'campeao').passo, 2);
+});
+
+test('só dentro do período: sequência de quedas mantém a história real', () => {
+  const cfg = configPadrao(base);
+  const fora = (opcoes) => calcularLinhaDoTempo(base, cfg, 'todas', opcoes).porAno.at(-1)
+    .find((l) => l.clube === 'Cruzeiro').eventos.filter((e) => e.ano === 2020 && (e.tipo === 'fora' || e.tipo === 'queda_c'));
+  assert.deepEqual(fora({ de: 2020, desde: 2020 }), fora({ de: 2020 }), 'quedas iguais com ou sem desde');
+});

@@ -156,12 +156,30 @@ async function verificarTabela(browser, url) {
   assert.equal(await santos.getAttribute('aria-pressed'), 'true');
   assert.equal(await tabela(page).locator('tr.tp-destaque').count(), 4);
   assert.deepEqual(await focado(page), { tag: 'BUTTON', tpClube: 'Santos' }, 'foco fica no nome');
-  assert.match(await page.locator('#linha .lt-limite').innerText(), /Escolha até 5 clubes/);
+  assert.equal(await page.locator('#linha .lt-limite').isVisible(), false, 'limite de 5 só nas linhas');
 
   // Clique numa célula marca o ano (régua e coluna).
   await tabela(page).locator('tr[data-clube="Vasco"] td[data-ano="2010"]').click();
   assert.deepEqual(await anos(page), { regua: 2010, rotulo: 2010, grafico: '2010' }, 'célula marca o ano');
   assert.match(await dica(page).innerText(), /^Vasco — \d+º em 2010/);
+
+  // Teclado: com a tabela focada, ← → Home End marcam o ano, mostram a dica e anunciam.
+  const caixaTabela = page.locator('#linha .tp-caixa');
+  assert.equal(await caixaTabela.getAttribute('role'), 'region');
+  await page.mouse.move(5, 5); // mouse longe: a dica é a do teclado
+  await caixaTabela.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await anos(page), { regua: 2011, rotulo: 2011, grafico: '2011' }, 'seta anda um ano na tabela');
+  assert.equal(await dica(page).isVisible(), true, 'dica no ano marcado pelo teclado');
+  assert.match(await dica(page).innerText(), /^São Paulo — \d+º em 2011 \([\d.,]+ pts\)$/, 'dica do primeiro destacado');
+  assert.match(await anuncioGrafico(page).textContent(), /^Ano 2011: .*Santos \d+º/, 'anuncia as posições dos destacados');
+  await page.keyboard.press('Home');
+  assert.equal((await anos(page)).grafico, '2003', 'Home vai ao primeiro ano');
+  await page.keyboard.press('End');
+  assert.equal((await anos(page)).grafico, '2019', 'End vai ao último ano');
+  assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco fica na tabela');
+  const pontosSr = await tabela(page).locator('tr[data-clube="Vasco"] td[data-ano="2010"] .vh').textContent();
+  assert.match(pontosSr, /^º, -?[\d.,]+ pts$/, 'pontos em texto para leitor de tela');
 
   // O Ranking não muda com as opções da linha do tempo.
   await chaveEst.click();
@@ -180,8 +198,18 @@ async function verificarTabela(browser, url) {
   assert.notDeepEqual(await celulas(page), antes, 'alguma célula muda com a fórmula');
   assert.equal(await calculos(page), n + 1, 'recalcula uma vez quando a fórmula muda');
 
-  // Competição sem eventos nos primeiros anos.
+  // Toda a história (colunas estreitas): Home rola até 1961.
   await preset(page, 'tudo');
+  await caixaTabela.focus();
+  await page.keyboard.press('Home');
+  const visivel = await page.evaluate(() => {
+    const c = document.querySelector('#linha .tp-caixa').getBoundingClientRect();
+    const th = document.querySelector('#linha th[data-ano="1961"]').getBoundingClientRect();
+    return th.left >= c.left && th.right <= c.right;
+  });
+  assert.equal(visivel, true, 'Home traz 1961 à vista');
+
+  // Competição sem eventos nos primeiros anos.
   await page.locator('.pill[data-comp="cb"]').click();
   assert.ok(!(await celulas(page)).some((c) => c.includes('NaN')), 'sem NaN na Copa do Brasil');
   await page.locator('.pill[data-comp="todas"]').click();
@@ -219,6 +247,7 @@ async function verificarLinhas(browser, url) {
   assert.deepEqual(await destacadosTabela(page), ['Flamengo', 'Palmeiras', 'Santos', 'São Paulo'], 'destaques compartilhados');
   await visao(page, 'linhas');
 
+  assert.match(await page.locator('#linha .lt-limite').innerText(), /Escolha até 5 clubes para comparar/, 'limite visível nas linhas');
   // Mais de 5: aviso, sem bloquear.
   for (const c of ['Grêmio', 'Galo']) await page.locator(`#linha .lt-legenda button[data-clube="${c}"]`).click();
   assert.equal((await destacados(page)).length, 6, 'pode passar de 5');
