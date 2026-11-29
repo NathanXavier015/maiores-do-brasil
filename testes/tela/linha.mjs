@@ -146,13 +146,30 @@ async function verificarTabela(browser, url) {
   await chaveEst.click();
   assert.deepEqual(await celulas(page), comEstaduais, 'religar volta ao que era');
 
-  // Só dentro do período: o Flamengo lidera 2003–2004 e as posições mudam.
+  // Só dentro do período: estaduais e torcida (sem ano) desligam sozinhos; o Cruzeiro lidera 2003–2004.
+  const chaveTor = page.locator('#linha input[data-lt-extra="tor"]');
   await page.locator('#linha [data-contagem="periodo"]').click();
   assert.equal(await page.locator('#linha [data-contagem="periodo"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await chaveEst.isChecked(), false, 'só dentro do período desliga os estaduais');
+  assert.equal(await chaveTor.isChecked(), false, 'só dentro do período desliga a torcida');
   assert.notDeepEqual(await celulas(page), comEstaduais, 'contagem só no período muda as posições');
+  assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
+  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2004.
+  await chaveEst.click();
+  await chaveTor.click();
+  assert.equal(await chaveEst.isChecked(), true);
   assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
+  await chaveTor.click();
+  // Voltar aos pontos acumulados devolve o que a fórmula diz (ligados).
   await page.locator('#linha [data-contagem="acumulada"]').click();
+  assert.equal(await chaveEst.isChecked(), true, 'acumulada volta aos estaduais da fórmula');
+  assert.equal(await chaveTor.isChecked(), true, 'acumulada volta à torcida da fórmula');
   assert.deepEqual(await celulas(page), comEstaduais);
+  // Clicar de novo na contagem já escolhida não mexe nas chaves.
+  await chaveEst.click();
+  await page.locator('#linha [data-contagem="acumulada"]').click();
+  assert.equal(await chaveEst.isChecked(), false, 'contagem igual não muda as chaves');
+  await chaveEst.click();
 
   // Nome do clube liga/desliga o destaque; o foco fica no botão.
   const santos = tabela(page).locator('button.tp-clube[data-tp-clube="Santos"]');

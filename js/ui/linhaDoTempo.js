@@ -332,8 +332,13 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
       aoMudar({ lt: { de: p.de, ate: p.ate } });
       return;
     }
-    const contagem = e.target.closest('[data-contagem]');
-    if (contagem) aoMudar({ lt: { contagem: contagem.dataset.contagem } });
+    // "Só dentro do período" desliga estaduais e torcida (não têm ano: pesariam igual em todos os anos);
+    // voltar aos pontos acumulados devolve os dois ao que a fórmula diz. O leitor pode religar à mão.
+    const contagem = e.target.closest('[data-contagem]')?.dataset.contagem;
+    if (contagem && contagem !== op.contagem) {
+      const extras = contagem === 'periodo' ? false : null;
+      aoMudar({ lt: { contagem, estaduais: extras, torcida: extras } });
+    }
   };
   controles.onchange = (e) => {
     const t = e.target;
