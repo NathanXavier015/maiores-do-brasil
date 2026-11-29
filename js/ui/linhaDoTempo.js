@@ -492,7 +492,8 @@ function renderDetalhe(el, detalhe, base, aoMudar) {
   if (detalheMostrado.get(el) !== chave) {
     detalheMostrado.set(el, chave);
     painel.focus({ preventScroll: true });
-    painel.scrollIntoView({ block: 'nearest' });
+    // Só o topo do painel vem à vista (pulo mínimo, para seguir clicando na tabela ou no gráfico).
+    painel.querySelector('.ltd-topo').scrollIntoView({ block: 'nearest' });
   }
   const fechar = () => {
     aoMudar({ detalhe: null });
