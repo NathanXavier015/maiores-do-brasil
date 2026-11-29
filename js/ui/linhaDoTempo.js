@@ -9,9 +9,10 @@ import { htmlEscudo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 import { estiloCores } from './cores.js';
 import { svgGraficoLinhas, larguraDoGrafico, geometria } from './graficoLinhas.js';
-import { htmlTabelaPosicoes } from './tabelaPosicoes.js';
+import { htmlTabelaPosicoes, textoDica } from './tabelaPosicoes.js';
 import { htmlLideres } from './lideres.js';
 import { criarCorrida } from './corrida.js';
+import { htmlDetalhe } from './linhaDetalhe.js';
 import { normalizarIntervalo, presetsDoPeriodo } from '../periodos.js';
 
 const LIMITE_DESTAQUES = 5;
@@ -20,8 +21,10 @@ const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua 
   + 'Escolha o período, veja quem liderou cada época e compare clubes na tabela ou nas linhas. '
   + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
 const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
-const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse ou toque numa célula para ver os pontos daquele ano; '
-  + 'com a tabela focada, as setas ← → andam um ano.';
+const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse numa célula para ver os pontos daquele ano '
+  + 'e clique (ou toque) para ver o que mudou; com a tabela focada, as setas ← → andam um ano, ↑ ↓ trocam o clube e Enter abre o detalhe.';
+const CONVITE = { ponteiro: 'Clique para ver o que mudou', teclado: 'Enter mostra o que mudou' };
+const PERTO_DO_PONTO = 14; // px na vertical: clique nas linhas a essa distância de um clube abre o detalhe dele
 const VISOES = [['tabela', 'Tabela de posições'], ['linhas', 'Linhas']];
 
 const desenhado = new WeakMap(); // elemento -> último HTML posto nele (só troca quando muda, para não perder foco e rolagem)
@@ -30,6 +33,11 @@ const marcadoDesenhado = new WeakMap(); // elemento da aba -> último anoMarcado
 const linhaDaTabela = new WeakMap(); // caixa da tabela -> linha do tempo desenhada (período novo: rola até o último ano)
 const dicaAberta = new WeakMap(); // elemento da aba -> { dono, teclado, alvo }: de onde veio a dica flutuante aberta
 const ligacoes = new WeakMap(); // elemento da aba -> { aoMudar, quadroFixo } do último desenho (para os ouvintes do documento)
+const clubeDoTeclado = new WeakMap(); // elemento da aba -> clube escolhido com ↑ ↓ (tabela: qualquer; linhas: um destacado)
+const detalheMostrado = new WeakMap(); // elemento da aba -> "clube|ano" do painel aberto (novo: o foco vai para ele)
+const ultimoPonteiro = new WeakMap(); // caixa -> tipo do último ponteiro (o clique do toque não abre a dica)
+const pressionado = new WeakMap(); // elemento da aba -> { ano, clube } sob o ponteiro no pointerdown das linhas
+const quadroDoTeclado = new WeakMap(); // elemento da aba -> true se o quadro fixo veio das setas (realça o clube escolhido)
 
 function trocar(alvo, html) {
   if (desenhado.get(alvo) === html) return false;
@@ -45,12 +53,13 @@ function montarEsqueleto(el) {
     <div class="lt-visoes"></div>
     <div class="lt-vista" data-vista="tabela">
       <div class="tp-caixa" tabindex="0" role="region" data-acao="tabela"
-        aria-label="Tabela de posições por ano. Com a tabela focada, as setas ← → escolhem o ano."></div>
+        aria-label="Tabela de posições por ano. Com a tabela focada, as setas ← → escolhem o ano, ↑ ↓ o clube e Enter mostra o que mudou."></div>
       <p class="lt-ajuda">${AJUDA_TABELA}</p>
     </div>
     <div class="lt-vista" data-vista="linhas">
       <div class="lt-area">
-        <div class="lt-caixa" tabindex="0" data-acao="grafico" role="group" aria-label="Gráfico de linhas das posições por ano">
+        <div class="lt-caixa" tabindex="0" data-acao="grafico" role="group"
+          aria-label="Gráfico de linhas das posições por ano. Com o gráfico focado, as setas ← → escolhem o ano, ↑ ↓ o clube destacado e Enter mostra o que mudou.">
           <div class="lt-tela"><div class="lt-svg"></div></div>
         </div>
         <div class="lt-quadro"></div>
@@ -58,6 +67,7 @@ function montarEsqueleto(el) {
       <div class="lt-legenda" role="group" aria-label="Destacar clubes no gráfico"></div>
     </div>
     <p class="lt-limite"></p>
+    <section class="lt-detalhe" role="region" aria-labelledby="lt-detalhe-titulo" tabindex="-1" hidden></section>
     <p class="vh lt-anuncio" role="status" aria-live="polite"></p>
     <div class="lt-dica" role="tooltip" hidden></div>
     <section class="lt-corrida" aria-label="Corrida ano a ano"></section>`;
@@ -119,12 +129,14 @@ function htmlControles(op, base) {
 }
 
 // "Ano 1990" e, para cada destacado, "Clube — 3º (123 pts)", na ordem das posições daquele ano.
-function htmlQuadro(linha, i, destaques, base) {
+// foco: clube escolhido pelo teclado (realçado); convite: como abrir o detalhe ('ponteiro' ou 'teclado').
+function htmlQuadro(linha, i, destaques, base, foco, convite) {
   const ranking = linha.porAno[i].filter((l) => destaques.includes(l.clube));
-  const itens = ranking.map((l) => `<li>${htmlEscudo(base.clubes.get(l.clube), 16)}`
+  const itens = ranking.map((l) => `<li${l.clube === foco ? ' class="lt-quadro-foco"' : ''}>${htmlEscudo(base.clubes.get(l.clube), 16)}`
     + `<span><b>${escaparHtml(l.clube)}</b> — ${l.posicao}º (${formatarPontos(l.total)} pts)</span></li>`).join('');
+  const dica = convite === 'teclado' ? '↑ ↓ escolhem o clube; Enter mostra o que mudou' : 'Clique num ponto para ver o que mudou';
   return `<div class="lt-quadro-ano">Ano ${linha.anos[i]}</div>`
-    + (itens ? `<ul>${itens}</ul>` : '<p>Escolha clubes abaixo para ver as posições.</p>');
+    + (itens ? `<ul>${itens}</ul><p class="lt-quadro-dica">${dica}</p>` : '<p>Escolha clubes abaixo para ver as posições.</p>');
 }
 
 // Texto lido pelo leitor de tela quando o ano muda pelo teclado (o quadro em si não é região viva).
@@ -181,6 +193,12 @@ function mostrarDica(el, alvo, dono, teclado = false) {
   dicaAberta.set(el, { dono, teclado, alvo });
   const dica = el.querySelector('.lt-dica');
   dica.textContent = alvo.dataset.dica;
+  if (alvo.matches('td')) {
+    const convite = document.createElement('small');
+    convite.className = 'lt-dica-convite';
+    convite.textContent = teclado ? CONVITE.teclado : CONVITE.ponteiro;
+    dica.append(convite);
+  }
   dica.hidden = false;
   const r = alvo.getBoundingClientRect();
   const b = el.getBoundingClientRect();
@@ -258,12 +276,17 @@ function renderTabela(el, linha, estado, base, aoMudar) {
     }
     const td = e.target.closest('td[data-ano]');
     if (!td) return;
+    // Clique ou toque numa célula marca o ano e abre o "Detalhe do ano" daquele clube; o mouse continua com a dica
+    // (some quando ele sai), o toque não abre dica por cima do painel.
     const ano = Number(td.dataset.ano);
+    const clube = td.parentElement.dataset.clube;
     marcadoDesenhado.set(el, ano); // já está à vista: não rola a tabela por causa do próprio toque
-    aoMudar({ anoMarcado: ano });
-    const nova = caixa.querySelector(`tr[data-clube="${CSS.escape(td.parentElement.dataset.clube)}"] td[data-ano="${ano}"]`);
-    if (nova) mostrarDica(el, nova, caixa);
+    clubeDoTeclado.set(el, clube);
+    aoMudar({ anoMarcado: ano, detalhe: { clube, ano, origem: 'tabela' } });
+    const nova = caixa.querySelector(`tr[data-clube="${CSS.escape(clube)}"] td[data-ano="${ano}"]`);
+    if (nova && ultimoPonteiro.get(caixa) === 'mouse') mostrarDica(el, nova, caixa);
   };
+  caixa.onpointerdown = (e) => ultimoPonteiro.set(caixa, e.pointerType);
   // Só movimento real do mouse abre a dica (redesenhar a tabela sob o cursor, ou um toque, não abre).
   caixa.onpointermove = (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -274,17 +297,43 @@ function renderTabela(el, linha, estado, base, aoMudar) {
       esconderDica(el);
     }
   };
-  // Teclado (tabela focada): ← → Home End marcam o ano, a coluna vem à vista, a dica mostra o primeiro destacado
-  // (ou o 1º da tabela) e o leitor de tela ouve as posições dos destacados.
+  // Teclado (tabela focada): ← → Home End marcam o ano, a coluna vem à vista, a dica mostra o clube escolhido
+  // (de início o primeiro destacado, ou o 1º da tabela) e o leitor de tela ouve as posições dos destacados.
+  // ↑ ↓ trocam o clube (anunciado) e Enter abre o "Detalhe do ano" dele.
   caixa.onkeydown = (e) => {
-    const i = indiceDaTecla(e.key, linha.anos.indexOf(anoMarcado), linha.anos.length - 1);
+    if (e.target !== caixa) return; // teclas nos nomes dos clubes são dos botões
+    const ordem = linha.porAno.at(-1).map((l) => l.clube);
+    const padrao = ordem.find((c) => destaques.includes(c)) ?? ordem[0];
+    const atual = ordem.includes(clubeDoTeclado.get(el)) ? clubeDoTeclado.get(el) : padrao;
+    const iAno = linha.anos.indexOf(anoMarcado);
+    const mostrar = (clube, ano) => {
+      const td = caixa.querySelector(`tr[data-clube="${CSS.escape(clube)}"] td[data-ano="${ano}"]`);
+      if (td) mostrarDica(el, td, caixa, true);
+    };
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const ano = anoMarcado ?? linha.anos.at(-1);
+      aoMudar({ anoMarcado: ano, detalhe: { clube: atual, ano, origem: 'tabela' } });
+      return;
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const k = Math.min(ordem.length - 1, Math.max(0, ordem.indexOf(atual) + (e.key === 'ArrowDown' ? 1 : -1)));
+      const clube = ordem[k];
+      const ano = anoMarcado ?? linha.anos.at(-1);
+      clubeDoTeclado.set(el, clube);
+      if (anoMarcado === null) aoMudar({ anoMarcado: ano });
+      mostrar(clube, ano);
+      const l = linha.porAno[linha.anos.indexOf(ano)].find((x) => x.clube === clube);
+      el.querySelector('.lt-anuncio').textContent = `${textoDica(clube, l, ano)}. Enter mostra o que mudou.`;
+      return;
+    }
+    const i = indiceDaTecla(e.key, iAno, linha.anos.length - 1);
     if (i === undefined) return;
     e.preventDefault();
     const ano = linha.anos[i];
     aoMudar({ anoMarcado: ano });
-    const clube = linha.porAno.at(-1).find((l) => destaques.includes(l.clube))?.clube ?? linha.porAno.at(-1)[0].clube;
-    const td = caixa.querySelector(`tr[data-clube="${CSS.escape(clube)}"] td[data-ano="${ano}"]`);
-    if (td) mostrarDica(el, td, caixa, true);
+    mostrar(atual, ano);
     el.querySelector('.lt-anuncio').textContent = textoAnuncio(linha, i, destaques);
   };
   // O mouse saiu (o toque também dispara isto, antes do clique que abre a dica dele).
@@ -323,24 +372,64 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
   marcadoDesenhado.set(el, anoMarcado);
   const iMostrado = anos.indexOf(anoMostrado);
   const iQuadro = anos.indexOf(anoDoQuadro);
+  // Clube escolhido com ↑ ↓: um destacado (de início o mais bem colocado no ano marcado).
+  const destacadosNoAno = (i) => linha.porAno[i].filter((l) => destaques.includes(l.clube)).map((l) => l.clube);
+  const clubeEscolhido = (i) => {
+    const lista = destacadosNoAno(i);
+    return lista.includes(clubeDoTeclado.get(el)) ? clubeDoTeclado.get(el) : lista[0] ?? null;
+  };
+  const doTeclado = anoSobMouse === null && quadroDoTeclado.get(el) === true;
   if (iQuadro < 0) {
     quadro.replaceChildren();
   } else {
-    quadro.innerHTML = htmlQuadro(linha, iQuadro, destaques, base);
+    quadro.innerHTML = htmlQuadro(linha, iQuadro, destaques, base, doTeclado ? clubeEscolhido(iQuadro) : null, doTeclado ? 'teclado' : 'ponteiro');
     if (estreito) quadro.style.left = '';
     else posicionarQuadro(quadro, caixa, g.x(iQuadro));
   }
   trocar(el.querySelector('.lt-legenda'), htmlLegenda(linha, destaques, base));
 
-  const anoNoPonteiro = (e) => anos[g.indice(e.clientX - el.querySelector('svg.gl-grafico').getBoundingClientRect().left)];
+  const svgRet = () => el.querySelector('svg.gl-grafico').getBoundingClientRect();
+  const anoNoPonteiro = (e) => anos[g.indice(e.clientX - svgRet().left)];
+  // Destacado cujo ponto (no ano sob o ponteiro) está a até PERTO_DO_PONTO px na vertical; o mais perto ganha.
+  const clubeNoPonteiro = (e, ano) => {
+    const i = anos.indexOf(ano);
+    const y = e.clientY - svgRet().top;
+    let melhor = null;
+    for (const l of linha.porAno[i]) {
+      if (!destaques.includes(l.clube)) continue;
+      const d = Math.abs(g.y(l.posicao) - y);
+      if (d <= PERTO_DO_PONTO && (!melhor || d < melhor.d)) melhor = { clube: l.clube, d };
+    }
+    return melhor?.clube ?? null;
+  };
   // Mouse passando só mostra o ano; clique, toque e arrasto com o dedo marcam (e levam a régua junto).
   // O quadro do mouse some quando ele sai; o do toque fica até um toque fora, Esc ou a régua/corrida mudar o ano.
   caixa.onpointerdown = (e) => {
     const ano = anoNoPonteiro(e);
     const mouse = e.pointerType === 'mouse';
+    // No toque, sem os eventos de mouse de compatibilidade (o mousedown deles tiraria o foco do painel aberto
+    // no pointerup); o foco vem para o gráfico aqui mesmo, como no clique do mouse.
+    if (!mouse) {
+      e.preventDefault();
+      caixa.focus({ preventScroll: true });
+    }
+    pressionado.set(el, { ano, clube: clubeNoPonteiro(e, ano) });
+    quadroDoTeclado.set(el, false);
     marcadoDesenhado.set(el, ano); // já está à vista: não rola a caixa por causa do próprio toque
     aoMudar({ anoMarcado: ano, anoSobMouse: mouse ? ano : null, quadroFixo: !mouse });
   };
+  // Clique ou toque (sem arrastar) num ponto de um destacado abre o "Detalhe do ano". É no pointerup porque o
+  // pointerdown redesenha o gráfico, e o navegador não dispara o clique quando o alvo do mousedown sumiu.
+  caixa.onpointerup = (e) => {
+    const inicio = pressionado.get(el);
+    pressionado.delete(el);
+    const ano = anoNoPonteiro(e);
+    const clube = clubeNoPonteiro(e, ano);
+    if (!inicio || !clube || inicio.ano !== ano || inicio.clube !== clube) return;
+    clubeDoTeclado.set(el, clube);
+    aoMudar({ anoMarcado: ano, quadroFixo: false, detalhe: { clube, ano, origem: 'linhas' } });
+  };
+  caixa.onpointercancel = () => pressionado.delete(el);
   caixa.onpointermove = (e) => {
     const ano = anoNoPonteiro(e);
     if (e.pointerType === 'mouse') {
@@ -353,10 +442,30 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
   caixa.onpointerleave = (e) => {
     if (e.pointerType === 'mouse' && anoSobMouse !== null) aoMudar({ anoSobMouse: null });
   };
+  // Teclado: ← → Home End marcam o ano (quadro e anúncio), ↑ ↓ escolhem um destacado e Enter abre o detalhe dele.
   caixa.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const i = iMostrado >= 0 ? iMostrado : anos.length - 1;
+      const atual = clubeEscolhido(i);
+      if (!atual) return;
+      quadroDoTeclado.set(el, true);
+      if (e.key === 'Enter') {
+        aoMudar({ anoMarcado: anos[i], anoSobMouse: null, quadroFixo: false, detalhe: { clube: atual, ano: anos[i], origem: 'linhas' } });
+        return;
+      }
+      const lista = destacadosNoAno(i);
+      const clube = lista[Math.min(lista.length - 1, Math.max(0, lista.indexOf(atual) + (e.key === 'ArrowDown' ? 1 : -1)))];
+      clubeDoTeclado.set(el, clube);
+      aoMudar({ anoMarcado: anos[i], anoSobMouse: null, quadroFixo: true });
+      const l = linha.porAno[i].find((x) => x.clube === clube);
+      el.querySelector('.lt-anuncio').textContent = `${textoDica(clube, l, anos[i])}. Enter mostra o que mudou.`;
+      return;
+    }
     const i = indiceDaTecla(e.key, iMostrado, anos.length - 1);
     if (i === undefined) return;
     e.preventDefault();
+    quadroDoTeclado.set(el, true);
     aoMudar({ anoMarcado: anos[i], anoSobMouse: null, quadroFixo: true });
     el.querySelector('.lt-anuncio').textContent = textoAnuncio(linha, i, destaques);
   };
@@ -367,8 +476,42 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
   };
 }
 
-// estado: { destaques, anoMarcado, anoSobMouse, quadroFixo, opcoes: { de, ate, contagem, incluirEstaduais, incluirTorcida, visao } }.
-// aoMudar recebe { destaques?, anoMarcado?, anoSobMouse?, quadroFixo?, lt? } (lt: mudanças nas opções da aba).
+// Painel "Detalhe do ano" (detalhe: { clube, ano, origem, dados } ou null). Aberto para um clube/ano novo,
+// recebe o foco; fechar (botão ou Esc) devolve o foco à caixa de onde ele veio (tabela ou gráfico).
+function renderDetalhe(el, detalhe, base, aoMudar) {
+  const painel = el.querySelector('.lt-detalhe');
+  if (!detalhe?.dados) {
+    painel.hidden = true;
+    trocar(painel, '');
+    detalheMostrado.delete(el);
+    return;
+  }
+  trocar(painel, htmlDetalhe(detalhe.dados, base));
+  painel.hidden = false;
+  const chave = `${detalhe.clube}|${detalhe.ano}`;
+  if (detalheMostrado.get(el) !== chave) {
+    detalheMostrado.set(el, chave);
+    painel.focus({ preventScroll: true });
+    painel.scrollIntoView({ block: 'nearest' });
+  }
+  const fechar = () => {
+    aoMudar({ detalhe: null });
+    el.querySelector(detalhe.origem === 'linhas' ? '.lt-caixa' : '.tp-caixa')?.focus();
+  };
+  painel.onclick = (e) => {
+    if (e.target.closest('[data-acao="fechar-detalhe"]')) fechar();
+  };
+  painel.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      fechar();
+    }
+  };
+}
+
+// estado: { destaques, anoMarcado, anoSobMouse, quadroFixo, detalhe, opcoes: { de, ate, contagem, incluirEstaduais, incluirTorcida, visao } }.
+// aoMudar recebe { destaques?, anoMarcado?, anoSobMouse?, quadroFixo?, detalhe?, lt? } (lt: mudanças nas opções da aba;
+// detalhe: { clube, ano, origem } para abrir o painel, null para fechar).
 export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   if (!el.querySelector('.lt-controles')) montarEsqueleto(el);
   ligacoes.set(el, { aoMudar, quadroFixo: Boolean(estado.quadroFixo) && estado.opcoes.visao === 'linhas' });
@@ -387,6 +530,7 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   limite.classList.toggle('lt-alerta', estado.destaques.length > LIMITE_DESTAQUES);
   limite.hidden = op.visao !== 'linhas'; // o limite só importa nas linhas
   atualizarCorrida(el, linha, base, estado.anoMarcado, aoMudar);
+  renderDetalhe(el, estado.detalhe, base, aoMudar);
 
   controles.onclick = (e) => {
     const preset = e.target.closest('[data-preset]');

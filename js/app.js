@@ -4,6 +4,7 @@ import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from 
 import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS, CHAVE_TIME } from './armazenamento.js';
 import { calcularRanking } from './calculo.js';
 import { calcularLinhaDoTempo } from './linhaDoTempo.js';
+import { detalharAno } from './linhaDetalhe.js';
 import { normalizarIntervalo } from './periodos.js';
 import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
@@ -41,6 +42,7 @@ const estado = {
   destaques: null, // clubes destacados na linha do tempo; null até o leitor escolher (aí, os 3 primeiros do último ano do período)
   anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado, toque ou célula); null até usar
   anoSobMouse: null, // ano sob o mouse no gráfico de linhas (mostrado no lugar do marcado)
+  detalhe: null, // "Detalhe do ano" aberto na linha do tempo: { clube, ano, origem: 'tabela' | 'linhas' } ou null
   quadroFixo: false, // quadro das linhas aberto no ano marcado por toque ou teclado (fecha com toque fora, Esc, foco, régua)
   // Opções só da linha do tempo: período (null = a base inteira), contagem, estaduais/torcida (null = o que a fórmula diz) e visão.
   lt: { de: null, ate: null, contagem: 'acumulada', estaduais: null, torcida: null, visao: 'tabela' },
@@ -177,12 +179,24 @@ function linhaDoTempoAtual(opcoes) {
   return memoLinha.linha;
 }
 
+// "Detalhe do ano" do clube/ano aberto, com as mesmas opções da linha; só recalcula quando algo muda.
+let memoDetalhe = { chave: null, dados: null };
+function detalheAtual(opcoes) {
+  const { clube, ano } = estado.detalhe;
+  const chave = JSON.stringify([estado.cfg, estado.visao.competicao, opcoes, clube, ano]);
+  if (memoDetalhe.chave !== chave) {
+    memoDetalhe = { chave, dados: detalharAno(estado.base, estado.cfg, estado.visao.competicao, opcoes, clube, ano) };
+  }
+  return memoDetalhe.dados;
+}
+
 function renderLinha() {
   const opcoes = opcoesLinha();
   const linha = linhaDoTempoAtual(opcoes);
   // Ano fora do período escolhido deixa de valer.
   if (!linha.anos.includes(estado.anoMarcado)) estado.anoMarcado = null;
   if (!linha.anos.includes(estado.anoSobMouse)) estado.anoSobMouse = null;
+  if (estado.detalhe && !linha.anos.includes(estado.detalhe.ano)) estado.detalhe = null;
   // Até o leitor escolher: os 3 primeiros do último ano, mais o time do coração.
   const destaques = estado.destaques ?? [...new Set([...linha.porAno.at(-1).slice(0, 3).map((l) => l.clube), ...(estado.meuTime ? [estado.meuTime] : [])])];
   renderLinhaDoTempo($('linha'), linha, {
@@ -190,6 +204,7 @@ function renderLinha() {
     anoMarcado: estado.anoMarcado,
     anoSobMouse: estado.anoSobMouse,
     quadroFixo: estado.quadroFixo,
+    detalhe: estado.detalhe && { ...estado.detalhe, dados: detalheAtual(opcoes) },
     opcoes: { ...opcoes, contagem: estado.lt.contagem, visao: estado.lt.visao },
   }, estado.base, aoMudarLinha);
 }
@@ -197,7 +212,7 @@ function renderLinha() {
 // Destaques, anos e opções da aba só redesenham a linha do tempo (o resto da página não depende deles).
 function aoMudarLinha(mudanca) {
   const foco = lembrarFoco();
-  for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse', 'quadroFixo']) {
+  for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse', 'quadroFixo', 'detalhe']) {
     if (mudanca[chave] !== undefined) estado[chave] = mudanca[chave];
   }
   if (mudanca.lt) estado.lt = { ...estado.lt, ...mudanca.lt };

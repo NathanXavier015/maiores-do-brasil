@@ -133,7 +133,7 @@ export function svgGraficoLinhas({ linha, destaques, base, anoMarcado, largura, 
       + `<path class="gl-linha destaque" d="${d}" data-clube="${escaparHtml(l.clube)}"/>`;
     if (comPontos) {
       pts.forEach(([px, py], i) => {
-        s += `<circle class="gl-ponto" cx="${px}" cy="${py}" r="${comNumeros ? 9.5 : 4.5}"/>`;
+        s += `<circle class="gl-ponto" cx="${px}" cy="${py}" r="${comNumeros ? 9.5 : 4.5}" data-clube="${escaparHtml(l.clube)}" data-ano="${anos[i]}"/>`;
         if (comNumeros) s += `<text class="gl-num" x="${px}" y="${py + 3.5}" text-anchor="middle">${posicoes[i].get(l.clube).posicao}</text>`;
       });
     }

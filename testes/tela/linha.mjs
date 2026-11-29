@@ -107,7 +107,7 @@ async function verificarTabela(browser, url) {
 
   // Dica da célula.
   await tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2025"]').hover();
-  assert.match(await dica(page).innerText(), /^Santos — \d+º em 2025 \([\d.,]+ pts\)$/, 'dica da célula');
+  assert.match(await dica(page).innerText(), /^Santos — \d+º em 2025 \([\d.,]+ pts\)\nClique para ver o que mudou$/, 'dica da célula');
 
   // Atalhos de período põem os anos nos seletores.
   await preset(page, '10');
@@ -192,7 +192,7 @@ async function verificarTabela(browser, url) {
   await page.keyboard.press('ArrowRight');
   assert.deepEqual(await anos(page), { regua: 2011, rotulo: 2011, grafico: '2011' }, 'seta anda um ano na tabela');
   assert.equal(await dica(page).isVisible(), true, 'dica no ano marcado pelo teclado');
-  assert.match(await dica(page).innerText(), /^São Paulo — \d+º em 2011 \([\d.,]+ pts\)$/, 'dica do primeiro destacado');
+  assert.match(await dica(page).innerText(), /^Vasco — \d+º em 2011 \([\d.,]+ pts\)\nEnter mostra o que mudou$/, 'dica do clube clicado antes');
   assert.match(await anuncioGrafico(page).textContent(), /^Ano 2011: .*Santos \d+º/, 'anuncia as posições dos destacados');
   await page.keyboard.press('Home');
   assert.equal((await anos(page)).grafico, '2003', 'Home vai ao primeiro ano');
@@ -469,10 +469,10 @@ function verificarCelular(largura) {
     assert.ok(t.conteudo > t.caixa, `tabela rola dentro da caixa (${JSON.stringify(t)})`);
     await preset(page, 'seculo');
     assert.ok((await medir('#linha .tp-caixa')).pagina <= largura, 'este século sem rolar a página');
-    // Toque numa célula mostra a dica.
+    // Dica de uma célula perto da borda fica dentro da tela.
     const celula = tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2010"]');
     await celula.scrollIntoViewIfNeeded();
-    await celula.click();
+    await celula.hover();
     assert.match(await dica(page).innerText(), /^Santos — \d+º em 2010/);
     const d = await dica(page).boundingBox();
     assert.ok(d.x >= 0 && d.x + d.width <= largura, `dica dentro da tela (${JSON.stringify(d)})`);
@@ -612,7 +612,7 @@ async function verificarDicasSoltas(browser, url) {
   await contexto.close();
 }
 
-// Toque: tocar marca o ano e mostra a dica/quadro, que somem com toque fora, Esc ou régua.
+// Toque: tocar marca o ano e mostra a dica da faixa ou o quadro, que somem com toque fora, Esc ou régua.
 async function verificarDicasNoToque(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 390, height: 800 }, { hasTouch: true });
   await abrirAba(page, url);
@@ -623,17 +623,12 @@ async function verificarDicasNoToque(browser, url) {
   };
   const tocarFora = () => tocar(page.locator('#linha .lt-intro'));
   await preset(page, 'seculo');
-  const celula = tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2010"]');
-  await tocar(celula);
-  assert.equal(await dica(page).isVisible(), true, 'toque na célula mostra a dica');
-  await tocarFora();
-  assert.equal(await dica(page).isVisible(), false, 'toque fora esconde a dica');
-  await tocar(celula);
-  await page.keyboard.press('Escape');
-  assert.equal(await dica(page).isVisible(), false, 'Esc esconde a dica do toque');
-  await tocar(celula);
-  await moverRegua(page, 2015);
-  assert.equal(await dica(page).isVisible(), false, 'régua esconde a dica do toque');
+  // Na tabela, o toque abre o "Detalhe do ano" (sem dica flutuante por cima) e só marca o ano.
+  await tocar(tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2010"]'));
+  assert.equal(await dica(page).isVisible(), false, 'toque na célula não deixa dica aberta');
+  assert.equal(await page.locator('#linha .lt-detalhe').isVisible(), true, 'toque na célula abre o detalhe');
+  await tocar(page.locator('#linha [data-acao="fechar-detalhe"]'));
+  assert.equal(await page.locator('#linha .lt-detalhe').isVisible(), false);
   // Faixa de líderes.
   await tocar(page.locator('#linha .ld-seg').first());
   assert.equal(await dica(page).isVisible(), true, 'toque no trecho mostra a dica');
@@ -642,19 +637,148 @@ async function verificarDicasNoToque(browser, url) {
 
   await visao(page, 'linhas');
   await grafico(page).waitFor();
-  await tocar(page.locator('#linha [data-acao="grafico"]'));
+  // Toque entre duas posições (longe dos pontos): marca o ano e mostra o quadro, sem abrir o detalhe.
+  const tocarEntreLinhas = async () => {
+    await grafico(page).scrollIntoViewIfNeeded();
+    const r = await grafico(page).boundingBox();
+    const c = await page.locator('#linha [data-acao="grafico"]').boundingBox();
+    await page.touchscreen.tap(c.x + c.width / 2, r.y + 34 + 42 * 6 + 21);
+  };
+  await tocarEntreLinhas();
   assert.equal(await quadro(page).isVisible(), true, 'toque no gráfico mostra o quadro');
+  assert.equal(await page.locator('#linha .lt-detalhe').isVisible(), false, 'longe dos pontos não abre o detalhe');
   const marcado = (await anos(page)).grafico;
   await tocarFora();
   assert.equal(await quadro(page).isVisible(), false, 'toque fora esconde o quadro');
   assert.equal((await anos(page)).grafico, marcado, 'o ano tocado continua marcado');
-  await tocar(page.locator('#linha [data-acao="grafico"]'));
+  await tocarEntreLinhas();
   await moverRegua(page, 2003);
   assert.equal(await quadro(page).isVisible(), false, 'régua esconde o quadro do toque');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 }
 
+// "Detalhe do ano": clique/toque/Enter numa célula ou num ponto abre o painel abaixo do gráfico, com a conta do ano.
+const painel = (page) => page.locator('#linha section.lt-detalhe');
+const focoNoPainel = (page) => page.evaluate(() => Boolean(document.activeElement?.closest('#linha .lt-detalhe')));
+async function verificarDetalhe(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirAba(page, url);
+  assert.equal(await painel(page).isVisible(), false, 'painel fechado no início');
+
+  // Dica do mouse com o convite.
+  const galo71 = tabela(page).locator('tr[data-clube="Galo"] td[data-ano="1971"]');
+  await galo71.scrollIntoViewIfNeeded();
+  await galo71.hover();
+  assert.match(await dica(page).innerText(), /Clique para ver o que mudou/, 'dica convida a clicar');
+
+  // Clique numa célula: painel com título, foco nele e a conta do ano.
+  await galo71.click();
+  await painel(page).waitFor();
+  assert.equal(await painel(page).getAttribute('role'), 'region');
+  const titulo = await page.locator(`#${await painel(page).getAttribute('aria-labelledby')}`).textContent();
+  assert.match(titulo, /^Detalhe do ano: Galo em 1971$/, 'título acessível do painel');
+  assert.match(titulo, /Galo em 1971/);
+  assert.equal(await focoNoPainel(page), true, 'foco vai para o painel');
+  const texto = await painel(page).innerText();
+  assert.match(texto, /Campeão do Brasileirão/);
+  assert.match(texto, /12 × peso 3 = 36/, 'conta do título na época');
+  assert.match(texto, /Conquistas de 1971/i);
+  assert.match(texto, /Reajuste do peso histórico/i);
+  assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
+  assert.match(texto, /Subiu \d+ posiç(ão|ões): passou o /, 'quem passou');
+  assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
+
+  // Fechar devolve o foco à tabela.
+  await painel(page).locator('[data-acao="fechar-detalhe"]').click();
+  assert.equal(await painel(page).isVisible(), false, 'fechar esconde o painel');
+  assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco volta à tabela');
+
+  // Teclado: ← → escolhem o ano, ↑ ↓ o clube, Enter abre; Esc fecha e devolve o foco.
+  await page.mouse.move(5, 5);
+  await page.locator('#linha .tp-caixa').focus();
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight'); // 1971 → 1991
+  assert.equal((await anos(page)).grafico, '1991');
+  assert.match(await dica(page).innerText(), /^Galo — \d+º em 1991/, 'o teclado continua no clube clicado');
+  const ordem = await tabela(page).locator('tbody tr').evaluateAll((trs) => trs.map((tr) => tr.dataset.clube));
+  await page.keyboard.press('ArrowDown');
+  assert.match(await dica(page).innerText(), new RegExp(`^${ordem[ordem.indexOf('Galo') + 1]} — `), '↓ escolhe o clube de baixo');
+  await page.keyboard.press('ArrowUp');
+  assert.match(await dica(page).innerText(), /^Galo — \d+º em 1991/, '↑ volta ao Galo');
+  assert.match(await dica(page).innerText(), /Enter/, 'dica do teclado fala do Enter');
+  assert.match(await anuncioGrafico(page).textContent(), /Galo/, 'anuncia o clube escolhido');
+  await page.keyboard.press('Enter');
+  await painel(page).waitFor();
+  assert.equal(await focoNoPainel(page), true);
+  const t91 = await painel(page).innerText();
+  assert.match(t91, /Galo em 1991/);
+  assert.match(t91, /Resultados de 1971 passaram para o bloco de peso 2/, 'virada de bloco explicada');
+  assert.match(t91, /Campeão do Brasileirão 1971\s*36 → 24 pts\s*−12/);
+  assert.match(t91, /3º lugar no Brasileirão/);
+  assert.match(t91, /Variação\s*−8 pts/);
+  await page.keyboard.press('Escape');
+  assert.equal(await painel(page).isVisible(), false, 'Esc fecha o painel');
+  assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco volta à tabela depois do Esc');
+
+  // Primeiro ano mostrado com extras ligados: a nota dos extras aparece.
+  await tabela(page).locator('tr[data-clube="Galo"] td[data-ano="1961"]').click();
+  await painel(page).waitFor();
+  assert.match(await painel(page).innerText(), /Estaduais \(50 pts\) e torcida \([\d.,]+ pts\) não têm ano/);
+  // Período que não tem o ano fecha o painel.
+  await preset(page, 'seculo');
+  assert.equal(await painel(page).isVisible(), false, 'ano fora do período fecha o painel');
+
+  // Linhas: clique num ponto de um destacado abre o painel desse clube e ano.
+  await visao(page, 'linhas');
+  await grafico(page).waitFor();
+  const ponto = grafico(page).locator('circle.gl-ponto[data-clube="São Paulo"][data-ano="2005"]');
+  await ponto.scrollIntoViewIfNeeded();
+  await ponto.click();
+  await painel(page).waitFor();
+  assert.match(await painel(page).innerText(), /São Paulo em 2005/, 'ponto das linhas abre o detalhe');
+  assert.equal(await focoNoPainel(page), true);
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'grafico' }, 'foco volta ao gráfico');
+  // Teclado nas linhas: Enter abre o detalhe do clube em foco no quadro.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  const foco = await page.locator('#linha .lt-quadro li.lt-quadro-foco').innerText();
+  await page.keyboard.press('Enter');
+  await painel(page).waitFor();
+  assert.match(await painel(page).innerText(), new RegExp(`${foco.split(' — ')[0].trim()} em 2006`));
+  await page.keyboard.press('Escape');
+
+  // Só dentro do período: o primeiro ano começa do zero (extras desligados sozinhos).
+  await page.locator('#linha [data-contagem="periodo"]').click();
+  await visao(page, 'tabela');
+  await tabela(page).locator('tr[data-clube="Corinthians"] td[data-ano="2001"]').click();
+  await painel(page).waitFor();
+  const t01 = await painel(page).innerText();
+  assert.match(t01, /Só dentro do período: o total de 2000 não conta nenhum resultado/);
+  assert.match(t01, /Pontos\s*0\s*→/i);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// Celular: tocar numa célula abre o painel (sem dica flutuante por cima) e nada rola a página para o lado.
+async function verificarDetalheCelular(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 390, height: 800 }, { hasTouch: true });
+  await abrirAba(page, url);
+  await preset(page, 'seculo');
+  const celula = tabela(page).locator('tr[data-clube="Flamengo"] td[data-ano="2019"]');
+  await celula.scrollIntoViewIfNeeded();
+  const r = await celula.boundingBox();
+  await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  await painel(page).waitFor();
+  assert.match(await painel(page).innerText(), /Flamengo em 2019/);
+  assert.equal(await dica(page).isVisible(), false, 'toque abre o painel, não a dica');
+  const largura = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, painel: document.querySelector('#linha .lt-detalhe').getBoundingClientRect().right }));
+  assert.ok(largura.pagina <= 390 && largura.painel <= 390, `painel cabe em 390px (${JSON.stringify(largura)})`);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 await rodar('linha', 8770, [verificarTabela, verificarLinhas, verificarCorrida, verificarDicasSoltas, verificarDicasNoToque,
+  verificarDetalhe, verificarDetalheCelular,
   verificarSemMovimento, verificarSiglaSemEscudo,
   verificarCelular(390), verificarCelular(360), verificarToqueNaBorda]);
