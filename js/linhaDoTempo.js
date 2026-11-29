@@ -5,14 +5,14 @@ import { normalizarIntervalo } from './periodos.js';
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 
 // Base como era no fim do ano `ano`: só linhas até ele, e `ultimoAno` = `ano` (o peso histórico usa blocoDe(ano, ano)).
-function baseAte(base, ano) {
+export function baseAte(base, ano) {
   const corte = { ...base, ultimoAno: ano };
   for (const comp of COMPETICOES) corte[comp] = base[comp].filter((l) => l.ano <= ano);
   return corte;
 }
 
 // Estaduais e torcida ligados/desligados só para a linha do tempo (a fórmula original não muda).
-function comExtras(cfg, { incluirEstaduais, incluirTorcida }) {
+export function comExtras(cfg, { incluirEstaduais, incluirTorcida }) {
   const c = { ...cfg };
   if (typeof incluirEstaduais === 'boolean') c.estaduais = { ...cfg.estaduais, ligado: incluirEstaduais };
   if (typeof incluirTorcida === 'boolean') c.torcida = { ...cfg.torcida, ligado: incluirTorcida };

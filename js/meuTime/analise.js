@@ -3,21 +3,11 @@ import { calcularRanking } from '../calculo.js';
 import { calcularLinhaDoTempo } from '../linhaDoTempo.js';
 import { configPadrao, mesclarConfig } from '../config.js';
 import { decadaDe, listarDecadas } from '../periodos.js';
+import { rotuloEvento } from '../rotulos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const PARTES = [...COMPETICOES, 'est', 'tor'];
 const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
-const NOME = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
-const ROTULO = {
-  campeao: (c) => `Campeão ${NOME[c]}`,
-  vice: (c) => `Vice ${NOME[c]}`,
-  terceiro: (c) => `3º lugar ${NOME[c].replace(/^d/, 'n')}`,
-  quarto: (c) => `4º lugar ${NOME[c].replace(/^d/, 'n')}`,
-  semifinal: (c) => `Semifinal ${NOME[c]}`,
-  queda_b: () => 'Rebaixado para a Série B',
-  queda_c: () => 'Rebaixado para a Série C',
-  fora: () => 'Temporada fora da Série A',
-};
 const finito = (x, padrao) => (typeof x === 'number' && Number.isFinite(x) ? x : padrao);
 const unicos = (lista) => [...new Set(lista)];
 const listar = (nomes) => (nomes.length < 2 ? nomes.join('') : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`);
@@ -106,7 +96,7 @@ function momentosDe(lista, clube) {
     if (ganho < 0 || (ganho === 0 && reducao <= 0)) continue;
     momentos.push({
       ano: p.ano,
-      conquistas: ganhos.map((e) => ROTULO[e.tipo](e.comp)),
+      conquistas: ganhos.map((e) => rotuloEvento(e)),
       comps: unicos(ganhos.map((e) => e.comp)),
       pontosConquistados: somaPontos(p.eventos),
       de: p.de.posicao,
@@ -131,7 +121,7 @@ function dificeisDe(lista, clube) {
     const pontos = somaPontos(p.eventos);
     const negativos = p.eventos.filter((e) => e.pontos < 0);
     if (perda <= 0 && pontos >= 0) return;
-    const motivos = negativos.map((e) => ROTULO[e.tipo](e.comp));
+    const motivos = negativos.map((e) => rotuloEvento(e));
     if (perda > 0) {
       const passaram = p.depois.filter((l) => l.clube !== clube && l.total > p.para.total
         && p.antes.find((x) => x.clube === l.clube).total <= p.de.total);
