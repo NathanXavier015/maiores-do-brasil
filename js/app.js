@@ -41,6 +41,7 @@ const estado = {
   destaques: null, // clubes destacados na linha do tempo; null até o leitor escolher (aí, os 3 primeiros do último ano do período)
   anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado, toque ou célula); null até usar
   anoSobMouse: null, // ano sob o mouse no gráfico de linhas (mostrado no lugar do marcado)
+  quadroFixo: false, // quadro das linhas aberto no ano marcado por toque ou teclado (fecha com toque fora, Esc, foco, régua)
   // Opções só da linha do tempo: período (null = a base inteira), contagem, estaduais/torcida (null = o que a fórmula diz) e visão.
   lt: { de: null, ate: null, contagem: 'acumulada', estaduais: null, torcida: null, visao: 'tabela' },
 };
@@ -188,6 +189,7 @@ function renderLinha() {
     destaques,
     anoMarcado: estado.anoMarcado,
     anoSobMouse: estado.anoSobMouse,
+    quadroFixo: estado.quadroFixo,
     opcoes: { ...opcoes, contagem: estado.lt.contagem, visao: estado.lt.visao },
   }, estado.base, aoMudarLinha);
 }
@@ -195,7 +197,7 @@ function renderLinha() {
 // Destaques, anos e opções da aba só redesenham a linha do tempo (o resto da página não depende deles).
 function aoMudarLinha(mudanca) {
   const foco = lembrarFoco();
-  for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse']) {
+  for (const chave of ['destaques', 'anoMarcado', 'anoSobMouse', 'quadroFixo']) {
     if (mudanca[chave] !== undefined) estado[chave] = mudanca[chave];
   }
   if (mudanca.lt) estado.lt = { ...estado.lt, ...mudanca.lt };
@@ -257,8 +259,9 @@ function visaoDaAba() {
 
 function renderizar() {
   const foco = lembrarFoco();
-  // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram).
+  // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram) e as dicas fecham.
   pararCorrida($('linha'));
+  estado.quadroFixo = false;
   const { base, cfg } = estado;
   if (estado.aba === 'meu-time' && !estado.meuTime) estado.aba = 'ranking';
   const naLinha = estado.aba === 'linha';

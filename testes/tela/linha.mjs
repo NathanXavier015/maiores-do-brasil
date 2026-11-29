@@ -528,5 +528,133 @@ async function verificarToqueNaBorda(browser, url) {
   await contexto.close();
 }
 
-await rodar('linha', 8770, [verificarTabela, verificarLinhas, verificarCorrida, verificarSemMovimento, verificarSiglaSemEscudo,
+// Dicas e quadro nunca ficam presos: passar o mouse mostra e sair esconde; clique/toque marca o ano, mas a dica some
+// ao sair, com clique fora, com Esc e quando o ano muda pela régua ou pela corrida; teclado mostra só com o foco ali.
+async function verificarDicasSoltas(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirAba(page, url);
+  const foraDaAba = () => page.locator('#linha .lt-intro').click();
+  const caixaTabela = page.locator('#linha .tp-caixa');
+
+  // Tabela: teclado mostra a dica; régua, Esc, clique fora e saída do foco escondem.
+  await page.mouse.move(5, 5); // mouse longe: as dicas são as do teclado
+  await caixaTabela.focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await dica(page).isVisible(), true, 'teclado mostra a dica');
+  await moverRegua(page, 1990);
+  assert.equal(await dica(page).isVisible(), false, 'régua esconde a dica da tabela');
+  await caixaTabela.focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await dica(page).isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await dica(page).isVisible(), false, 'Esc esconde a dica');
+  assert.equal((await anos(page)).grafico, '1989', 'Esc não desmarca o ano');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await dica(page).isVisible(), true);
+  await foraDaAba();
+  assert.equal(await dica(page).isVisible(), false, 'clique fora esconde a dica');
+  await caixaTabela.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Tab');
+  assert.equal(await dica(page).isVisible(), false, 'tirar o foco da tabela esconde a dica');
+  // Corrida com a dica aberta: a dica some e não volta enquanto a corrida anda.
+  await caixaTabela.focus();
+  await page.keyboard.press('ArrowLeft');
+  await moverRegua(page, 1965);
+  await botaoCorrida(page).click();
+  await esperar(900);
+  assert.equal(await dica(page).isVisible(), false, 'corrida não deixa dica aberta');
+  await botaoCorrida(page).click();
+  // Clique (mouse) numa célula: marca o ano; a dica some quando o mouse sai.
+  await tabela(page).locator('tr[data-clube="Vasco"] td[data-ano="2010"]').click();
+  assert.equal(await dica(page).isVisible(), true, 'mouse sobre a célula: dica');
+  await page.mouse.move(5, 5);
+  assert.equal(await dica(page).isVisible(), false, 'mouse saiu: sem dica');
+  assert.equal((await anos(page)).grafico, '2010', 'o ano continua marcado');
+
+  // Linhas: régua e corrida marcam o ano (linha vertical) sem abrir o quadro.
+  await visao(page, 'linhas');
+  await grafico(page).waitFor();
+  await moverRegua(page, 1965);
+  assert.equal(await grafico(page).locator('.gl-marca').count(), 1, 'régua marca o ano no gráfico');
+  assert.equal(await quadro(page).isVisible(), false, 'régua não abre o quadro');
+  await botaoCorrida(page).click();
+  await esperar(900);
+  assert.equal(await quadro(page).isVisible(), false, 'corrida não abre o quadro');
+  await botaoCorrida(page).click();
+  assert.equal(await quadro(page).isVisible(), false, 'pausar não abre o quadro');
+  // Mouse: passa e mostra; clique marca; ao sair, o quadro some e o ano clicado fica marcado.
+  await grafico(page).scrollIntoViewIfNeeded();
+  await passarMouse(page, 0.3);
+  assert.equal(await quadro(page).isVisible(), true, 'mouse sobre o gráfico: quadro');
+  await page.mouse.down();
+  await page.mouse.up();
+  const clicado = (await anos(page)).regua;
+  await page.mouse.move(5, 5);
+  assert.equal(await quadro(page).isVisible(), false, 'mouse saiu depois do clique: sem quadro');
+  assert.equal((await anos(page)).grafico, String(clicado), 'o ano clicado continua marcado');
+  // Teclado: quadro com o foco no gráfico; Esc e saída do foco escondem.
+  await page.locator('#linha [data-acao="grafico"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await quadro(page).isVisible(), true, 'teclado mostra o quadro');
+  await page.keyboard.press('Escape');
+  assert.equal(await quadro(page).isVisible(), false, 'Esc esconde o quadro');
+  assert.equal((await anos(page)).grafico, String(clicado - 1), 'Esc não desmarca o ano');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await quadro(page).isVisible(), true);
+  await page.keyboard.press('Tab');
+  assert.equal(await quadro(page).isVisible(), false, 'tirar o foco do gráfico esconde o quadro');
+  await page.locator('#linha [data-acao="grafico"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  await moverRegua(page, 2000);
+  assert.equal(await quadro(page).isVisible(), false, 'régua esconde o quadro do teclado');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// Toque: tocar marca o ano e mostra a dica/quadro, que somem com toque fora, Esc ou régua.
+async function verificarDicasNoToque(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 390, height: 800 }, { hasTouch: true });
+  await abrirAba(page, url);
+  const tocar = async (loc) => {
+    await loc.scrollIntoViewIfNeeded();
+    const r = await loc.boundingBox();
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  };
+  const tocarFora = () => tocar(page.locator('#linha .lt-intro'));
+  await preset(page, 'seculo');
+  const celula = tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2010"]');
+  await tocar(celula);
+  assert.equal(await dica(page).isVisible(), true, 'toque na célula mostra a dica');
+  await tocarFora();
+  assert.equal(await dica(page).isVisible(), false, 'toque fora esconde a dica');
+  await tocar(celula);
+  await page.keyboard.press('Escape');
+  assert.equal(await dica(page).isVisible(), false, 'Esc esconde a dica do toque');
+  await tocar(celula);
+  await moverRegua(page, 2015);
+  assert.equal(await dica(page).isVisible(), false, 'régua esconde a dica do toque');
+  // Faixa de líderes.
+  await tocar(page.locator('#linha .ld-seg').first());
+  assert.equal(await dica(page).isVisible(), true, 'toque no trecho mostra a dica');
+  await tocarFora();
+  assert.equal(await dica(page).isVisible(), false, 'toque fora esconde a dica do trecho');
+
+  await visao(page, 'linhas');
+  await grafico(page).waitFor();
+  await tocar(page.locator('#linha [data-acao="grafico"]'));
+  assert.equal(await quadro(page).isVisible(), true, 'toque no gráfico mostra o quadro');
+  const marcado = (await anos(page)).grafico;
+  await tocarFora();
+  assert.equal(await quadro(page).isVisible(), false, 'toque fora esconde o quadro');
+  assert.equal((await anos(page)).grafico, marcado, 'o ano tocado continua marcado');
+  await tocar(page.locator('#linha [data-acao="grafico"]'));
+  await moverRegua(page, 2003);
+  assert.equal(await quadro(page).isVisible(), false, 'régua esconde o quadro do toque');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+await rodar('linha', 8770, [verificarTabela, verificarLinhas, verificarCorrida, verificarDicasSoltas, verificarDicasNoToque,
+  verificarSemMovimento, verificarSiglaSemEscudo,
   verificarCelular(390), verificarCelular(360), verificarToqueNaBorda]);
