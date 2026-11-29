@@ -1,0 +1,108 @@
+// Textos da imagem de compartilhar: o que a fórmula tem de diferente do padrão, chaves ligadas, endereço e recorte.
+import { SELOS } from '../escudos.js';
+import { rotuloBloco, rotuloDecada } from '../periodos.js';
+
+const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
+// "do Brasileirão", "da Libertadores"...
+const DA = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
+const POSICOES = {
+  br: [['campeao', 'Campeão'], ['vice', 'Vice'], ['terceiro', '3º'], ['quarto', '4º'], ['queda_b', null], ['queda_c', null]],
+  lib: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
+  cb: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
+  sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
+  mun: [['campeao', 'Campeão']],
+};
+const QUEDAS = { queda_b: 'Queda para a Série B', queda_c: 'Queda para a Série C' };
+
+// Até uma casa decimal, formato brasileiro, com sinal de menos tipográfico; nunca "−0".
+export function numero(v) {
+  const r = Math.round(v * 10) / 10;
+  return (r === 0 ? 0 : r).toLocaleString('pt-BR', { maximumFractionDigits: 1 }).replace('-', '−');
+}
+const pts = (v) => `${numero(v)} ${Math.abs(v) === 1 ? 'pt' : 'pts'}`;
+const mults = (lista) => lista.map((m) => `×${numero(m)}`).join(', ');
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Diferenças da fórmula em relação ao padrão, em português curto, das que mais mexem no ranking às que menos mexem.
+export function diferencasFormula(cfg, padrao, base) {
+  const linhas = [];
+  for (const k of COMPETICOES) if (!cfg.competicoes[k]) linhas.push(`${SELOS[k].nome} não conta`);
+
+  for (const k of COMPETICOES) {
+    if (!cfg.competicoes[k]) continue;
+    for (const [tipo, rotulo] of POSICOES[k]) {
+      const v = cfg.pontos[k][tipo];
+      const p = padrao.pontos[k][tipo];
+      if (v === p) continue;
+      linhas.push(`${rotulo ? `${rotulo} ${DA[k]}` : QUEDAS[tipo]}: ${pts(v)} (padrão ${numero(p)})`);
+    }
+  }
+
+  const ph = cfg.pesoHistorico;
+  if (!ph.ligado) linhas.push('Peso histórico desligado');
+  else {
+    if (ph.alcance !== padrao.pesoHistorico.alcance) {
+      linhas.push(ph.alcance === 'tudo' ? 'Peso histórico em todas as colocações' : 'Peso histórico só em títulos e quedas');
+    }
+    const mudados = ph.pesos.map((v, i) => i).filter((i) => ph.pesos[i] !== padrao.pesoHistorico.pesos[i]);
+    if (mudados.length === 1) {
+      const i = mudados[0];
+      linhas.push(`Peso de ${rotuloBloco(i, base.ultimoAno)}: ${numero(ph.pesos[i])} (padrão ${numero(padrao.pesoHistorico.pesos[i])})`);
+    } else if (mudados.length > 1) linhas.push(`Pesos por época alterados em ${mudados.length} blocos`);
+  }
+
+  const sq = cfg.sequencia;
+  const sqp = padrao.sequencia;
+  if (!sq.ligado) linhas.push('Bônus por sequência desligado');
+  else {
+    if (sq.alcance !== sqp.alcance) linhas.push(sq.alcance === 'titulos' ? 'Sequência só nos títulos' : 'Sequência também nos rebaixamentos');
+    if (!igual(sq.titulos, sqp.titulos)) linhas.push(`Bi, tri e tetra: ${mults(sq.titulos)} (padrão ${mults(sqp.titulos)})`);
+    if (sq.alcance === 'titulos_quedas' && !igual(sq.quedas, sqp.quedas)) {
+      linhas.push(`Anos seguidos na Série B: ${mults(sq.quedas)} (padrão ${mults(sqp.quedas)})`);
+    }
+  }
+
+  if (!cfg.estaduais.ligado) linhas.push('Estaduais não contam');
+  else if (cfg.estaduais.pontosPorTitulo !== padrao.estaduais.pontosPorTitulo) {
+    linhas.push(`Título estadual: ${pts(cfg.estaduais.pontosPorTitulo)} (padrão ${numero(padrao.estaduais.pontosPorTitulo)})`);
+  }
+
+  if (!cfg.torcida.ligado) linhas.push('Torcida não conta');
+  else {
+    const clubes = Object.keys(padrao.torcida.relevancia).filter((c) => cfg.torcida.relevancia[c] !== padrao.torcida.relevancia[c]);
+    if (clubes.length === 1) {
+      const c = clubes[0];
+      linhas.push(`Relevância internacional do ${c}: ${numero(cfg.torcida.relevancia[c])} (padrão ${numero(padrao.torcida.relevancia[c])})`);
+    } else if (clubes.length > 1) linhas.push(`Relevância internacional alterada em ${clubes.length} clubes`);
+  }
+  return linhas;
+}
+
+export function resumoChaves(cfg) {
+  return {
+    peso: cfg.pesoHistorico.ligado,
+    sequencia: cfg.sequencia.ligado,
+    estaduais: cfg.estaduais.ligado,
+    torcida: cfg.torcida.ligado,
+  };
+}
+
+// "https://x.github.io/site/index.html#f=..." → "x.github.io/site".
+export function enderecoDoSite(link) {
+  try {
+    const u = new URL(link);
+    return (u.host + u.pathname).replace(/index\.html$/, '').replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+// "Libertadores · 2016–2025"; vazio na visão padrão (todas as competições, toda a história).
+export function contextoDaVisao(visao, base) {
+  if (visao.competicao === 'todas' && visao.modo === 'tudo') return '';
+  const comp = visao.competicao === 'todas' ? 'Todas as competições' : SELOS[visao.competicao].nome;
+  let periodo = 'toda a história';
+  if (visao.modo === 'blocos') periodo = rotuloBloco(visao.periodo, base.ultimoAno);
+  else if (visao.modo === 'decadas') periodo = rotuloDecada(visao.periodo);
+  return `${comp} · ${periodo}`;
+}
