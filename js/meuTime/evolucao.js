@@ -51,6 +51,13 @@ export function serieDePontos(base, cfg, clube, { linha } = {}) {
   });
 }
 
+// Pontos fixos dos extras ligados na fórmula (estaduais e torcida não têm ano); null = desligado.
+export function extrasDoClube(base, cfg, clube) {
+  const vazia = { ...base, ...Object.fromEntries(COMPETICOES.map((k) => [k, []])) };
+  const l = calcularRanking(vazia, cfg, TUDO).find((x) => x.clube === clube);
+  return { estaduais: cfg.estaduais.ligado ? l.porComp.est : null, torcida: cfg.torcida.ligado ? l.porComp.tor : null };
+}
+
 const pts = (v) => formatarPontos(v).replace(/^-/, '−');
 const comSinal = (v) => (v > 0 ? `+${pts(v)}` : pts(v));
 const NOME = { br: 'Brasileirão', lib: 'Libertadores', cb: 'Copa do Brasil', sul: 'Sul-Americana', mun: 'Mundial' };

@@ -35,3 +35,22 @@ test('texto sobre fundo ouro usa o token --on-gold (sem cor fixa)', () => {
   assert.doesNotMatch(css.slice(css.indexOf('.mt-cab')), /#1E1600/i);
   assert.ok(contraste(token(':root {', '--on-gold'), token(':root {', '--gold')) >= 4.5);
 });
+
+// Evolução da pontuação (Meu time): barras e marcadores de título são objetos gráficos (3:1 sobre a superfície),
+// e o marcador do Brasileirão não se confunde com o verde das conquistas que fica ao lado na legenda.
+const EVOLUCAO = {
+  claro: { bloco: '.mt-evo {', tema: ':root {', superficie: '#FFFFFF' },
+  escuro: { bloco: ':root[data-theme="dark"] .mt-evo {', tema: ':root[data-theme="dark"] {', superficie: '#151B17' },
+};
+for (const [nome, t] of Object.entries(EVOLUCAO)) {
+  test(`evolução da pontuação no tema ${nome}: barras e títulos com 3:1 e Brasileirão diferente das conquistas`, () => {
+    const cores = { '--evo-reaj': token(t.bloco, '--evo-reaj'), '--pos': token(t.tema, '--pos'), '--neg': token(t.tema, '--neg') };
+    for (const c of ['br', 'lib', 'cb', 'mun', 'sul']) cores[`--t-${c}`] = token(t.bloco, `--t-${c}`);
+    for (const [k, cor] of Object.entries(cores)) {
+      assert.ok(cor, `${k} definido`);
+      assert.ok(contraste(cor, t.superficie) >= 3, `${k} ${cor} sobre ${t.superficie}: ${contraste(cor, t.superficie).toFixed(2)}`);
+    }
+    assert.ok(contraste(cores['--t-br'], cores['--pos']) >= 1.5,
+      `Brasileirão ${cores['--t-br']} × conquistas ${cores['--pos']}: ${contraste(cores['--t-br'], cores['--pos']).toFixed(2)}`);
+  });
+}

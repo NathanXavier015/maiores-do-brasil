@@ -9,13 +9,15 @@ import { estiloCorVisivel } from './cores.js';
 import { afastarRotulos } from './graficoLinhas.js';
 import { htmlDetalhe } from './linhaDetalhe.js';
 import { presetsDoPeriodo } from '../periodos.js';
-import { destaquesDaEvolucao } from '../meuTime/evolucao.js';
+import { destaquesDaEvolucao, TIPOS_QUEDA } from '../meuTime/evolucao.js';
 
 const esc = escaparHtml;
 const pts = (v) => formatarPontos(v).replace(/^-/, '−');
 const comSinal = (v) => (v > 0 ? `+${pts(v)}` : pts(v));
 const r1 = (n) => Math.round(n * 10) / 10;
-const o = (clube) => `o ${esc(clube)}`;
+const o = (clube) => `o ${esc(clube)}`; // para HTML
+const oTexto = (clube) => `o ${clube}`; // para textContent e atributos postos pelo DOM (sem entidades)
+const limpo = (v) => Math.round(v * 10) / 10; // sinal e zero como aparecem na tela (sem resíduo de ponto flutuante)
 
 // Títulos marcados acima da linha: ordem fixa, cor e forma próprias (a forma é a segunda codificação da cor).
 export const TITULOS = [
@@ -224,7 +226,7 @@ export function svgEixo(g) {
 
 // "+59", "+16 / −12" (ganhos e perdas do ano) ou "sem mudança".
 export function textoVariacao(p) {
-  const partes = PARTES.map(([k]) => p[k]);
+  const partes = PARTES.map(([k]) => limpo(p[k]));
   const ganhos = partes.filter((v) => v > 0).reduce((a, b) => a + b, 0);
   const perdas = partes.filter((v) => v < 0).reduce((a, b) => a + b, 0);
   if (ganhos && perdas) return `${comSinal(ganhos)} / ${comSinal(perdas)}`;
@@ -235,16 +237,18 @@ export function textoVariacao(p) {
 const MAX_DICA = 3;
 // Conteúdo da dica de um ano: total, variação, os principais itens e o clube comparado.
 export function htmlDica(p, comparado, nomeComparado, convite) {
-  const itens = p.eventos.map((e) => ({ rotulo: e.rotulo, pontos: e.pontos, parte: e.pontos < 0 && ['queda_b', 'queda_c', 'fora'].includes(e.tipo) ? 'quedas' : 'conquistas' }))
+  // Mesmo agrupamento das barras (serieDePontos): rebaixamentos e anos fora são "quedas", o resto "conquistas".
+  const itens = p.eventos.map((e) => ({ rotulo: e.rotulo, pontos: e.pontos, parte: TIPOS_QUEDA.has(e.tipo) ? 'quedas' : 'conquistas' }))
     .sort((a, b) => Math.abs(b.pontos) - Math.abs(a.pontos));
   const mostrados = itens.slice(0, MAX_DICA);
-  if (p.reajuste) mostrados.push({ rotulo: 'Reajuste do peso histórico', pontos: p.reajuste, parte: 'reajuste' });
+  if (limpo(p.reajuste)) mostrados.push({ rotulo: 'Reajuste do peso histórico', pontos: p.reajuste, parte: 'reajuste' });
   const resto = itens.length - Math.min(itens.length, MAX_DICA);
   const lista = mostrados.map((i) => `<li><i class="evo-q evo-q-${i.parte}" aria-hidden="true"></i><span>${esc(i.rotulo)}</span><b>${comSinal(i.pontos)}</b></li>`).join('')
     + (resto > 0 ? `<li class="evo-dica-resto">e mais ${resto}</li>` : '');
-  const saldo = p.variacao && textoVariacao(p).includes('/') ? ` <span>(saldo ${comSinal(p.variacao)})</span>` : '';
+  const variacao = limpo(p.variacao);
+  const saldo = textoVariacao(p).includes('/') ? ` <span>(saldo ${comSinal(variacao)})</span>` : '';
   return `<div class="evo-dica-topo"><b>${p.ano}</b><span>${pts(p.total)} pts</span></div>`
-    + `<div class="evo-dica-var">${textoVariacao(p)}${p.variacao || saldo ? ' no ano' : ''}${saldo}</div>`
+    + `<div class="evo-dica-var">${textoVariacao(p)}${textoVariacao(p) !== 'sem mudança' ? ' no ano' : ''}${saldo}</div>`
     + (lista ? `<ul>${lista}</ul>` : '')
     + (comparado ? `<div class="evo-dica-comp">${esc(nomeComparado)}: ${pts(comparado.total)} pts</div>` : '')
     + (convite ? `<small>${convite}</small>` : '');
@@ -252,14 +256,14 @@ export function htmlDica(p, comparado, nomeComparado, convite) {
 
 // Resumo para o leitor de tela (rótulo da caixa do gráfico).
 export function textoResumo(nome, janela, ganho) {
-  if (!janela.length) return `Pontuação d${o(nome)}: sem anos no período.`;
+  if (!janela.length) return `Pontuação d${oTexto(nome)}: sem anos no período.`;
   const [ini, fim] = [janela[0], janela.at(-1)];
-  return `Pontuação d${o(nome)} de ${ini.ano} a ${fim.ano}: de ${pts(ini.total)} a ${pts(fim.total)} pts`
+  return `Pontuação d${oTexto(nome)} de ${ini.ano} a ${fim.ano}: de ${pts(ini.total)} a ${pts(fim.total)} pts`
     + (ganho.ano !== null ? `; maior ganho em ${ganho.ano}, ${comSinal(ganho.valor)}` : '')
     + '. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.';
 }
 
-const textoAnuncio = (p) => `${p.ano}: ${pts(p.total)} pts, ${textoVariacao(p)}${p.variacao ? ' no ano' : ''}. Enter mostra o que mudou.`;
+const textoAnuncio = (p) => `${p.ano}: ${pts(p.total)} pts, ${textoVariacao(p)}${textoVariacao(p) !== 'sem mudança' ? ' no ano' : ''}. Enter mostra o que mudou.`;
 
 function htmlTabela(nome, janela) {
   const linhas = janela.map((p) => `<tr><th scope="row">${p.ano}</th><td>${pts(p.total)}</td><td>${comSinal(p.conquistas)}</td>`
@@ -312,10 +316,21 @@ function htmlDestaques(lista) {
 }
 
 export function introEvolucao(nome, convite = 'Clique') {
-  return `A linha é o total d${o(nome)} no fim de cada ano. As barras mostram o que mudou em cada ano: as conquistas (verde) `
+  return `A linha é o total d${oTexto(nome)} no fim de cada ano. As barras mostram o que mudou em cada ano: as conquistas (verde) `
     + 'somam, os rebaixamentos e os anos fora da Série A (vermelho) tiram, e o reajuste do peso histórico (cinza) muda o valor '
     + 'dos resultados antigos conforme eles envelhecem. Tudo em pontos na época, como na Linha do tempo. '
     + `${convite} num ano para ver o que mudou.`;
+}
+
+// Nota dos extras ligados (sem ano, entram iguais em todos os anos); extras: { estaduais, torcida } (null = desligado).
+export function textoNotaExtras(extras, primeiroAno) {
+  const partes = [];
+  if (extras?.estaduais != null) partes.push(`estaduais (${pts(extras.estaduais)} pts)`);
+  if (extras?.torcida != null) partes.push(`torcida (${pts(extras.torcida)} pts)`);
+  if (!partes.length) return '';
+  const texto = partes.join(' e ');
+  const um = partes.length === 1 && extras.estaduais == null; // "estaduais" já é plural; só "torcida" sozinha é singular
+  return `${texto[0].toUpperCase()}${texto.slice(1)} não ${um ? 'tem' : 'têm'} ano: já ${um ? 'entra' : 'entram'} no total desde ${primeiroAno}.`;
 }
 
 // ---- Página ----
@@ -328,8 +343,17 @@ const pressionado = new WeakMap(); // seção -> { ano, tipo } no pointerdown
 // "clube|ano" do painel aberto (novo: o foco vai para ele). Fora da seção, que é refeita quando a fórmula muda:
 // redesenhar com o mesmo painel aberto não tira o foco de quem está editando a fórmula.
 let detalheMostrado = null;
-const janelaDesenhada = new WeakMap(); // caixa -> "de|ate|clube" desenhado (novo: rola até o último ano)
+// Rolagem do gráfico dentro da caixa (celular): a janela desenhada ("de|ate|clube") e onde o leitor deixou.
+// Fora da seção, que é refeita quando a fórmula muda: mexer na fórmula não joga o leitor de volta para hoje.
+let rolagemSalva = { chave: null, esquerda: 0 };
 let atual = null; // a seção do último desenho (para os ouvintes do documento, ligados uma vez só)
+
+// Guarda a rolagem do gráfico desenhado antes de a aba ser refeita (o evento de rolagem chega um quadro depois,
+// e uma edição rápida da fórmula refaria a seção antes dele).
+export function lembrarRolagemEvolucao() {
+  const caixa = atual?.isConnected ? atual.querySelector('.evo-caixa') : null;
+  if (caixa && rolagemSalva.chave !== null) rolagemSalva = { ...rolagemSalva, esquerda: caixa.scrollLeft };
+}
 
 function trocar(alvo, html) {
   if (desenhado.get(alvo) === html) return false;
@@ -464,7 +488,7 @@ function renderDetalhe(el, dados, base, aoMudar) {
 
 // el: a seção (data-secao="evolucao"). dados: { clube, serie, comparar: { clube, serie } | null, opcoes: { de, ate },
 // ano (marcado ou null), detalhe (detalharAno do ano aberto ou null), sugestoes: { rival, acima, rotuloAcima }, pesoLigado,
-// extras (total antes do primeiro ano: estaduais e torcida) }. aoMudar recebe { de?, ate?, comparar?, ano?, detalhe? }.
+// extras: { estaduais, torcida } (pontos fixos dos extras ligados; null = desligado) }. aoMudar recebe { de?, ate?, comparar?, ano?, detalhe? }.
 export function renderEvolucao(el, dados, base, aoMudar) {
   if (!el.querySelector('.evo-caixa')) montarEsqueleto(el, dados.clube);
   atual = el;
@@ -484,19 +508,19 @@ export function renderEvolucao(el, dados, base, aoMudar) {
   const largura = larguraEvolucao(caixa.clientWidth || LARGURA_SEM_MEDIDA, janela.length);
   const g = geometriaEvolucao({ janela, comparada, largura, compacto });
   geometrias.set(el, { g, janela, comparada, dados });
-  const rolagem = caixa.scrollLeft;
   el.querySelector('.evo-svg').innerHTML = svgEvolucao({ janela, comparada, g, anoMarcado: dados.ano, destaques: destaques.filter((d) => d.tipo !== 'peso' && d.ano !== null) });
   trocar(el.querySelector('.evo-eixo-col'), svgEixo(g));
   // Janela nova (ou outro clube): começa nos anos mais recentes; senão, mantém a rolagem do leitor.
   const chaveJanela = `${de}|${ate}|${dados.clube}`;
-  caixa.scrollLeft = janelaDesenhada.get(caixa) === chaveJanela ? rolagem : caixa.scrollWidth;
-  janelaDesenhada.set(caixa, chaveJanela);
+  caixa.scrollLeft = rolagemSalva.chave === chaveJanela ? rolagemSalva.esquerda : caixa.scrollWidth;
+  rolagemSalva = { chave: chaveJanela, esquerda: caixa.scrollLeft };
   caixa.setAttribute('aria-label', textoResumo(dados.clube, janela, destaques[0]));
   const iMarcado = janela.findIndex((p) => p.ano === dados.ano);
 
   trocar(el.querySelector('.evo-destaques'), htmlDestaques(destaques));
   const notas = [`Contagem sempre acumulada desde ${base.primeiroAno}: o período só escolhe os anos mostrados.`];
-  if (dados.extras) notas.push(`Estaduais e torcida (${pts(dados.extras)} pts) não têm ano: já entram no total desde ${base.primeiroAno}.`);
+  const extras = textoNotaExtras(dados.extras, base.primeiroAno);
+  if (extras) notas.push(extras);
   trocar(el.querySelector('.evo-nota'), notas.join(' '));
   trocar(el.querySelector('.evo-tabela'), htmlTabela(dados.clube, janela));
   renderDetalhe(el, dados, base, aoMudar);
@@ -565,6 +589,7 @@ export function renderEvolucao(el, dados, base, aoMudar) {
   caixa.onscroll = () => {
     if (Math.abs(caixa.scrollLeft - rolagemVista) > 1 && !dicaAberta.get(el)?.teclado) esconderDica(el);
     rolagemVista = caixa.scrollLeft;
+    rolagemSalva = { chave: chaveJanela, esquerda: caixa.scrollLeft };
   };
 
   controles.onclick = (e) => {

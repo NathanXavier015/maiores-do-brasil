@@ -214,3 +214,29 @@ test('cor visível do clube em cada tema', () => {
   assert.equal(cor('Cruzeiro'), '--cv-claro:#0033A0;--cv-escuro:#597AC1', 'azul escuro some no escuro: clareado');
   assert.equal(cor('São Paulo').split(';')[1], '--cv-escuro:#FFFFFF');
 });
+
+test('ajustes da revisão: texto puro no resumo, dica agrupada como as barras, extras ligados e sem resíduo de float', async () => {
+  const { textoNotaExtras } = await import('../js/ui/evolucao.js');
+  const { extrasDoClube } = await import('../js/meuTime/evolucao.js');
+  // Resumo e introdução vão por setAttribute/textContent: sem entidades HTML.
+  assert.match(textoResumo('A & B', [{ ano: 2000, total: 1 }], { ano: null }), /^Pontuação do A & B de 2000/);
+  assert.match(introEvolucao('A & B'), /total do A & B no fim/);
+  // Uma queda com pontos positivos (fórmula do leitor) fica com as quedas, como na barra vermelha.
+  const p = { ano: 2000, total: 10, antes: 0, variacao: 10, conquistas: 0, quedas: 10, reajuste: 0, posicao: 1,
+    eventos: [{ comp: 'br', tipo: 'queda_b', pontos: 10, rotulo: 'Rebaixado para a Série B', ano: 2000 }] };
+  assert.match(htmlDica(p, null, null, ''), /evo-q-quedas/);
+  assert.doesNotMatch(htmlDica(p, null, null, ''), /evo-q-conquistas/);
+  // Resíduos de ponto flutuante não viram "+0" nem uma linha de reajuste zerada.
+  const r = { ...p, quedas: 0, conquistas: 5, reajuste: 1e-15, variacao: 5 + 1e-15, eventos: [] };
+  assert.equal(textoVariacao(r), '+5');
+  assert.doesNotMatch(htmlDica(r, null, null, ''), /Reajuste/);
+  // Nota dos extras: só os que estão ligados.
+  assert.deepEqual(extrasDoClube(base, cfg, 'Galo'), { estaduais: 50, torcida: 5 });
+  const soEstaduais = configPadrao(base);
+  soEstaduais.torcida.ligado = false;
+  assert.deepEqual(extrasDoClube(base, soEstaduais, 'Galo'), { estaduais: 50, torcida: null });
+  assert.equal(textoNotaExtras({ estaduais: 50, torcida: 5 }, 1961), 'Estaduais (50 pts) e torcida (5 pts) não têm ano: já entram no total desde 1961.');
+  assert.equal(textoNotaExtras({ estaduais: 50, torcida: null }, 1961), 'Estaduais (50 pts) não têm ano: já entram no total desde 1961.');
+  assert.equal(textoNotaExtras({ estaduais: null, torcida: 5 }, 1961), 'Torcida (5 pts) não tem ano: já entra no total desde 1961.');
+  assert.equal(textoNotaExtras({ estaduais: null, torcida: null }, 1961), '');
+});

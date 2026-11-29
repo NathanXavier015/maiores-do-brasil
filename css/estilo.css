@@ -602,8 +602,8 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 /* Evolução da pontuação: total por ano (linha) e o que mudou em cada ano (barras sobre o zero), pontos na época.
    --cv: cor do clube visível no tema (--cvc: a do clube comparado); títulos com cor e forma próprias por competição. */
 .mt-evo { margin-top: 16px; position: relative; --cv: var(--cv-claro, var(--fg)); --cvc: var(--cvc-claro, var(--muted));
-  --evo-conq: var(--pos); --evo-queda: var(--neg); --evo-reaj: #9AA49D; --sombra-quadro: 0 6px 20px rgba(0,0,0,.14);
-  --t-br: #1F7A3E; --t-lib: #C08A00; --t-cb: #1D4E9E; --t-mun: #9C1C3C; --t-sul: #0F9AA8; }
+  --evo-conq: var(--pos); --evo-queda: var(--neg); --evo-reaj: #7D8880; --sombra-quadro: 0 6px 20px rgba(0,0,0,.14);
+  --t-br: #2F9A55; --t-lib: #8A6400; --t-cb: #1D4E9E; --t-mun: #9C1C3C; --t-sul: #0F9AA8; }
 .evo-leg-clube { --cv: var(--cv-claro, var(--fg)); }
 .evo-controles { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--sunk); }
 .evo-controles .flbl { width: 104px; }
@@ -620,7 +620,12 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .evo-q-reajuste { background: var(--evo-reaj); }
 .evo-q-quedas { background: var(--evo-queda); }
 .evo-area { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.evo-area { grid-template-columns: 48px minmax(0, 1fr); }
+/* Largura fixa (= EIXO em js/ui/evolucao.js): a caixa do gráfico é medida antes de o eixo ser desenhado. */
+.evo-eixo-col { width: 48px; }
 .evo-eixo-col svg { display: block; }
+/* O título do "Detalhe do ano" aqui fica igual ao da Linha do tempo (sem o estilo dos títulos das seções). */
+.mt-evo .ltd-topo h3 { font-family: var(--body); font-size: 1.17em; font-weight: 700; text-transform: none; letter-spacing: normal; }
 .evo-caixa { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 0 10px 10px 0; }
 .evo-caixa:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .evo-svg svg { display: block; cursor: pointer; }

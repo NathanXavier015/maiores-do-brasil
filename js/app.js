@@ -17,8 +17,8 @@ import { abrirCompartilhar } from './ui/compartilhar.js';
 import { abrirEscolhaDeTime } from './ui/meuTimeEscolha.js';
 import { renderMeuTime } from './ui/meuTime.js';
 import { analisarTime } from './meuTime/analise.js';
-import { serieDePontos } from './meuTime/evolucao.js';
-import { renderEvolucao } from './ui/evolucao.js';
+import { serieDePontos, extrasDoClube } from './meuTime/evolucao.js';
+import { renderEvolucao, lembrarRolagemEvolucao } from './ui/evolucao.js';
 import { escaparHtml } from './escudos.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
@@ -49,7 +49,7 @@ const estado = {
   // Opções só da linha do tempo: período (null = a base inteira), contagem, estaduais/torcida (null = o que a fórmula diz) e visão.
   lt: { de: null, ate: null, contagem: 'acumulada', estaduais: null, torcida: null, visao: 'tabela' },
   // "Evolução da pontuação" (Meu time): anos mostrados (null = a base inteira), clube comparado, ano marcado e
-  // o ano do "Detalhe do ano" aberto abaixo do gráfico. Recomeça ao trocar de time.
+  // o ano do "Detalhe do ano" aberto abaixo do gráfico. Ao trocar de time, comparação, ano e painel recomeçam (o período fica).
   mt: { de: null, ate: null, comparar: null, ano: null, detalhe: null },
 };
 
@@ -258,6 +258,7 @@ function renderMeuTimeAtual() {
   if (memoAnalise.chave !== chave) {
     memoAnalise = { chave, analise: analisarTime(estado.base, estado.cfg, estado.meuTime, { linha: linhaDaHistoria() }) };
   }
+  lembrarRolagemEvolucao(); // a seção é refeita abaixo: a rolagem do gráfico continua onde o leitor deixou
   renderMeuTime($('meu-time'), memoAnalise.analise, estado.base, estado);
   renderEvolucaoAtual();
 }
@@ -277,6 +278,13 @@ function detalheDoMeuTime(ano) {
   const chave = JSON.stringify([estado.cfg, estado.meuTime, ano]);
   if (memoDetalheMt.chave !== chave) memoDetalheMt = { chave, dados: detalharAno(estado.base, estado.cfg, 'todas', {}, estado.meuTime, ano) };
   return memoDetalheMt.dados;
+}
+
+let memoExtrasMt = { chave: null, extras: null };
+function memoExtras() {
+  const chave = JSON.stringify(estado.cfg) + estado.meuTime;
+  if (memoExtrasMt.chave !== chave) memoExtrasMt = { chave, extras: extrasDoClube(estado.base, estado.cfg, estado.meuTime) };
+  return memoExtrasMt.extras;
 }
 
 function renderEvolucaoAtual() {
@@ -301,7 +309,7 @@ function renderEvolucaoAtual() {
     detalhe: mt.detalhe === null ? null : detalheDoMeuTime(mt.detalhe),
     sugestoes: { rival: rivais.direto?.clube ?? null, acima: vizinho?.clube ?? null, rotuloAcima: hoje.acima ? 'logo acima' : 'logo abaixo' },
     pesoLigado: cfg.pesoHistorico.ligado,
-    extras: serie[0].antes,
+    extras: memoExtras(),
   }, base, aoMudarEvolucao);
 }
 

@@ -410,7 +410,41 @@ function verificarEvolucaoCelular(largura, colorScheme) {
     assert.match(await painelEvo(page).locator('h3').textContent(), /Athletico em 2024/);
     assert.equal(await dicaEvo(page).isHidden(), true, 'o toque não deixa dica por cima');
     assert.ok(await larguraPagina(page) <= largura, `painel sem rolagem lateral em ${largura}px`);
+    // Quem rolou de volta para os anos antigos continua lá depois de mexer na fórmula.
+    await page.keyboard.press('Escape');
+    await caixaEvo(page).evaluate((c) => { c.scrollLeft = 0; });
+    const campo = page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]');
+    const antes = await evo(page).locator('.evo-fim').first().textContent();
+    await campo.fill('30');
+    await campo.blur();
+    await page.waitForFunction((t) => document.querySelector('#meu-time .evo-fim')?.textContent !== t, antes);
+    assert.equal(await caixaEvo(page).evaluate((c) => c.scrollLeft), 0, 'a rolagem do gráfico continua nos anos antigos');
     await semLixo(page);
+    assert.deepEqual(erros, [], 'sem erros de console');
+    await contexto.close();
+  };
+}
+
+// No computador o gráfico cabe na caixa (sem barra de rolagem nem anos escondidos), no primeiro desenho e depois
+// de mudar a fórmula (que refaz a aba inteira).
+function verificarEvolucaoSemSobra(largura) {
+  return async (browser, url) => {
+    const { contexto, page, erros } = await abrir(browser, { width: largura, height: 900 });
+    await abrirPagina(page, url);
+    await escolher(page, 'Galo');
+    await caixaEvo(page).locator('svg').waitFor();
+    const medir = () => caixaEvo(page).evaluate((c) => ({ largura: c.scrollWidth, visivel: c.clientWidth, esquerda: c.scrollLeft }));
+    let m = await medir();
+    assert.ok(m.largura <= m.visivel + 1, `${largura}px, primeiro desenho: gráfico cabe na caixa (${m.largura} > ${m.visivel})`);
+    assert.equal(m.esquerda, 0, 'sem rolagem');
+    const campo = page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]');
+    const antes = await evo(page).locator('.evo-fim').first().textContent();
+    await campo.fill('30');
+    await campo.blur();
+    await page.waitForFunction((t) => document.querySelector('#meu-time .evo-fim')?.textContent !== t, antes);
+    m = await medir();
+    assert.ok(m.largura <= m.visivel + 1, `${largura}px, depois da fórmula: gráfico cabe na caixa (${m.largura} > ${m.visivel})`);
+    assert.equal(m.esquerda, 0, 'sem rolagem depois da fórmula');
     assert.deepEqual(erros, [], 'sem erros de console');
     await contexto.close();
   };
@@ -418,4 +452,5 @@ function verificarEvolucaoCelular(largura, colorScheme) {
 
 await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarSemArmazenamento,
   verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba, verificarFiltroIgnorado,
-  verificarEvolucao, verificarEvolucaoCelular(360, 'dark'), verificarEvolucaoCelular(390, 'light')]);
+  verificarEvolucao, verificarEvolucaoCelular(360, 'dark'), verificarEvolucaoCelular(390, 'light'),
+  verificarEvolucaoSemSobra(1280), verificarEvolucaoSemSobra(900)]);
