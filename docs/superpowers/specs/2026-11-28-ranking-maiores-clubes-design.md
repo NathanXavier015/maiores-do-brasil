@@ -268,6 +268,18 @@ O construtor entrega esse roteiro como `COMO_ATUALIZAR.md`, com capturas de tela
 
 Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao clicar num clube abre o detalhamento (seção 7). O ranking atualiza ao vivo a cada ajuste; controles condicionais só aparecem quando a regra correspondente está ligada.
 
+## 10b. Linha do tempo (adicionada em 2026-11-29)
+
+**Pedido do autor:** além do ranking final, mostrar como cada clube subiu ou desceu no ranking após cada ano, com a fórmula do usuário.
+
+**Cálculo (decidido pelo autor: opção B, "quem era o maior naquele momento").** Para cada ano N de `primeiroAno` a `ultimoAno`: entram só os eventos com `ano ≤ N`, e o peso histórico usa blocos de 10 anos contados a partir de N (como se N fosse a última temporada). Sequências de títulos e rebaixamentos seguem as regras da §5 com os dados até N. Estaduais e torcida (sem ano) entram como valor fixo em todos os anos, quando ligados. O último ano é idêntico ao ranking atual. O filtro de competição vale; o filtro de período não se aplica.
+
+**Visualização (decidido pelo autor: A + B na mesma tela).**
+- Abas **Ranking** | **Linha do tempo** acima da tabela; ambas usam a mesma fórmula e se atualizam ao vivo.
+- **Gráfico de posições (bump chart)** em SVG: uma linha por clube (posições 1º–13º × anos). Começa com os 3 primeiros do ranking final destacados (cores dos clubes), os demais apagados; legenda com escudos que liga/desliga o destaque. Passar o mouse/dedo num ano mostra posição e pontos dos destacados naquele ano. No celular rola horizontalmente dentro da caixa.
+- **Corrida de barras**: botão "▶ Ver a corrida" anima 13 barras com escudos reordenando ano a ano (~0,4 s por temporada), com pausa e régua de anos; a régua também marca o ano no gráfico de posições. Com `prefers-reduced-motion`, sem animação (só régua).
+- Fora desta etapa: imagem de compartilhar da linha do tempo.
+
 ## 11. Decidido pelo autor
 
 - Opção A (site estático + CSV), mínimo de dependências.
