@@ -32,9 +32,14 @@
 
   <div class="layout">
     <main>
+      <div id="abas"></div>
       <div id="filtros"></div>
-      <div class="tablebox" id="ranking"></div>
-      <p class="sub legenda" id="legenda">Clique num clube para ver de onde vem cada ponto. A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
+      <div id="painel-ranking" role="tabpanel" aria-labelledby="aba-ranking">
+        <div class="tablebox" id="ranking"></div>
+        <p class="sub legenda" id="legenda">Clique num clube para ver de onde vem cada ponto. A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
+      </div>
+      <!-- Linha do tempo: preenchida por js/ui/linhaDoTempo.js quando a aba é aberta. -->
+      <div class="lt" id="linha" role="tabpanel" aria-labelledby="aba-linha" hidden></div>
 
       <section class="how">
         <h3>Como funciona</h3>

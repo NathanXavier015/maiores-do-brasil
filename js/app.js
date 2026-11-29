@@ -1,11 +1,14 @@
-// Estado da página, carga inicial da base e ligação entre cartões, filtros, tabela e painel da fórmula.
+// Estado da página, carga inicial da base e ligação entre cartões, abas, filtros, tabela, linha do tempo e painel da fórmula.
 import { carregarBase } from './dados.js';
 import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from './config.js';
 import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS } from './armazenamento.js';
 import { calcularRanking } from './calculo.js';
+import { calcularLinhaDoTempo } from './linhaDoTempo.js';
 import { escaparHtml } from './escudos.js';
 import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
+import { renderAbas } from './ui/abas.js';
+import { renderLinhaDoTempo } from './ui/linhaDoTempo.js';
 import { renderTabela } from './ui/tabela.js';
 import { renderFormula } from './ui/formula.js';
 import { renderAcoes, copiarLink } from './ui/acoes.js';
@@ -29,6 +32,9 @@ const estado = {
   deAmigo: false, // mostrando a fórmula de um link compartilhado ainda não adotada
   visao: { competicao: 'todas', modo: 'tudo', periodo: 0 },
   abertoClube: null,
+  aba: 'ranking', // 'ranking' | 'linha'
+  destaques: null, // clubes destacados na linha do tempo; null até abrir a aba (aí, os 3 primeiros do último ano)
+  anoMarcado: null, // ano marcado no gráfico de posições
 };
 
 const $ = (id) => document.getElementById(id);
@@ -138,9 +144,38 @@ function renderFaixa() {
   };
 }
 
+// Linha do tempo da fórmula e competição atuais; só recalcula quando uma das duas muda.
+let memoLinha = { chave: null, linha: null };
+function linhaDoTempoAtual() {
+  const chave = JSON.stringify(estado.cfg) + estado.visao.competicao;
+  if (memoLinha.chave !== chave) {
+    memoLinha = { chave, linha: calcularLinhaDoTempo(estado.base, estado.cfg, estado.visao.competicao) };
+    performance.mark('linha-do-tempo-calculada');
+  }
+  return memoLinha.linha;
+}
+
+function renderLinha() {
+  const linha = linhaDoTempoAtual();
+  estado.destaques ??= linha.porAno.at(-1).slice(0, 3).map((l) => l.clube);
+  renderLinhaDoTempo($('linha'), linha, estado, estado.base, aoMudarLinha);
+}
+
+// Destaques e ano marcado só redesenham a linha do tempo (passar o mouse não recalcula o resto da página).
+function aoMudarLinha({ destaques, anoMarcado }) {
+  const foco = lembrarFoco();
+  if (destaques !== undefined) estado.destaques = destaques;
+  if (anoMarcado !== undefined) estado.anoMarcado = anoMarcado;
+  renderLinha();
+  restaurarFoco(foco);
+}
+
 function renderizar() {
   const foco = lembrarFoco();
-  const { base, cfg, visao } = estado;
+  const { base, cfg } = estado;
+  const naLinha = estado.aba === 'linha';
+  // O período não se aplica à linha do tempo: lá os cartões mostram toda a história.
+  const visao = naLinha ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
   const linhas = calcularRanking(base, cfg, visao);
   const linhasPadrao = calcularRanking(base, configPadrao(base), visao);
 
@@ -149,14 +184,24 @@ function renderizar() {
   $('subtitulo').innerHTML = `Ranking histórico de ${base.primeiroAno} a ${base.ultimoAno} · com a <b>sua</b> fórmula · `
     + `<span id="nome-cfg">${escaparHtml(estado.nomeCfg)}</span>`;
   renderCartoes($('cartoes'), linhas, linhasPadrao, base, visao);
+  renderAbas($('abas'), estado, (aba) => {
+    estado.aba = aba;
+    renderizar();
+  });
   renderFiltros($('filtros'), estado, (novaVisao) => {
     estado.visao = novaVisao;
     renderizar();
   });
-  renderTabela($('ranking'), linhas, linhasPadrao, estado, (clube) => {
-    estado.abertoClube = estado.abertoClube === clube ? null : clube;
-    renderizar();
-  });
+  $('painel-ranking').hidden = naLinha;
+  $('linha').hidden = !naLinha;
+  if (naLinha) {
+    renderLinha();
+  } else {
+    renderTabela($('ranking'), linhas, linhasPadrao, estado, (clube) => {
+      estado.abertoClube = estado.abertoClube === clube ? null : clube;
+      renderizar();
+    });
+  }
   renderFormula($('formula-corpo'), estado, aoEditar);
   renderFaixa();
   const montarLink = () => `${location.origin}${location.pathname}#f=${codificarConfig(estado.cfg, estado.base)}`;
@@ -193,6 +238,7 @@ function renderizar() {
 
 function mostrarBaseComErro() {
   $('cartoes').hidden = true;
+  $('abas').replaceChildren();
   $('filtros').replaceChildren();
   $('legenda').hidden = true;
   $('formula').hidden = true;
@@ -229,8 +275,20 @@ function ligarAtalhoFormula() {
   });
 }
 
+// O gráfico de posições ocupa a largura da caixa: redesenha quando a janela muda de tamanho.
+function ligarRedimensionar() {
+  let pedido = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(pedido);
+    pedido = requestAnimationFrame(() => {
+      if (estado.base && estado.aba === 'linha') aoMudarLinha({});
+    });
+  });
+}
+
 async function iniciar() {
   ligarAtalhoFormula();
+  ligarRedimensionar();
   try {
     const { base, erros } = await carregarBase();
     if (!base || erros.length > 0) {

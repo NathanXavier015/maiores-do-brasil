@@ -1,4 +1,5 @@
 // Filtros em pílulas: competição e período (toda a história, blocos de 10 anos ou décadas reais).
+// Na aba Linha do tempo o período não se aplica e fica escondido.
 import { htmlSelo, SELOS } from '../escudos.js';
 import { numeroDeBlocos, rotuloBloco, listarDecadas, rotuloDecada, decadaDe } from '../periodos.js';
 
@@ -40,12 +41,13 @@ export function renderFiltros(el, estado, aoMudar) {
   const opcoes = opcoesDePeriodo(visao.modo, base)
     .map(([v, rotulo]) => `<option value="${v}"${v === visao.periodo ? ' selected' : ''}>${rotulo}</option>`).join('');
   const seletor = visao.modo === 'tudo' ? '' : `<select data-periodo aria-label="Escolher período">${opcoes}</select>`;
+  const semPeriodo = estado.aba === 'linha';
 
   el.innerHTML = `<div class="filters">
     <div class="frow"><span class="flbl">Competição</span><div class="pills" role="group" aria-label="Competição">${comps}</div></div>
-    <div class="frow"><span class="flbl">Período</span><div class="pills" role="group" aria-label="Período">${modos}</div>${seletor}</div>
+    <div class="frow"${semPeriodo ? ' hidden' : ''}><span class="flbl">Período</span><div class="pills" role="group" aria-label="Período">${modos}</div>${seletor}</div>
   </div>
-  <div class="note"${visao.modo === 'tudo' ? ' hidden' : ''}>${AVISO_PERIODO}</div>`;
+  <div class="note"${visao.modo === 'tudo' || semPeriodo ? ' hidden' : ''}>${AVISO_PERIODO}</div>`;
 
   // Atribuição (e não addEventListener) para não acumular ouvintes a cada renderização.
   el.onclick = (e) => {
