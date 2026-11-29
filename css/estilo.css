@@ -599,6 +599,94 @@ tr.meu td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 .mt-f-pts { font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mt-top3 { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--on-gold); white-space: nowrap; }
 
+/* Evolução da pontuação: total por ano (linha) e o que mudou em cada ano (barras sobre o zero), pontos na época.
+   --cv: cor do clube visível no tema (--cvc: a do clube comparado); títulos com cor e forma próprias por competição. */
+.mt-evo { margin-top: 16px; position: relative; --cv: var(--cv-claro, var(--fg)); --cvc: var(--cvc-claro, var(--muted));
+  --evo-conq: var(--pos); --evo-queda: var(--neg); --evo-reaj: #9AA49D; --sombra-quadro: 0 6px 20px rgba(0,0,0,.14);
+  --t-br: #1F7A3E; --t-lib: #C08A00; --t-cb: #1D4E9E; --t-mun: #9C1C3C; --t-sul: #0F9AA8; }
+.evo-leg-clube { --cv: var(--cv-claro, var(--fg)); }
+.evo-controles { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--sunk); }
+.evo-controles .flbl { width: 104px; }
+.evo-controles select[data-evo-comparar] { max-width: 100%; min-width: 0; }
+.evo-legenda { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; margin: 12px 0 8px; font-size: 13px; color: var(--muted); }
+.evo-legenda > div { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.evo-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.evo-leg-clube { color: var(--fg); font-weight: 700; }
+.evo-leg-linha, .evo-leg-tracejada { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--cv); }
+.evo-leg-tracejada { border-top: 2.5px dashed var(--cv); }
+.evo-leg-rot { font-weight: 700; }
+.evo-q { display: inline-block; width: 11px; height: 11px; border-radius: 2px; flex: none; }
+.evo-q-conquistas { background: var(--evo-conq); }
+.evo-q-reajuste { background: var(--evo-reaj); }
+.evo-q-quedas { background: var(--evo-queda); }
+.evo-area { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.evo-eixo-col svg { display: block; }
+.evo-caixa { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 0 10px 10px 0; }
+.evo-caixa:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.evo-svg svg { display: block; cursor: pointer; }
+.evo-eixo, .evo-eixo-tit, .evo-ano-rot, .evo-fim { font-family: var(--body); font-variant-numeric: tabular-nums; }
+.evo-eixo { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.evo-eixo-tit { fill: var(--fg); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.evo-ano-rot { fill: var(--muted); font-size: 11.5px; font-weight: 600; }
+.evo-ano-marcado { fill: var(--fg); font-family: var(--display); font-size: 15px; font-weight: 800; }
+.evo-grade { stroke: var(--line); stroke-width: 1; }
+.evo-zero { stroke: color-mix(in srgb, var(--muted) 55%, var(--surface)); }
+.evo-area-total { fill: color-mix(in srgb, var(--cv) 9%, transparent); stroke: none; }
+.evo-halo { fill: none; stroke: var(--surface); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.evo-linha { fill: none; stroke: var(--cv); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.evo-linha-comp { fill: none; stroke: var(--cvc); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.evo-b-conquistas { fill: var(--evo-conq); }
+.evo-b-reajuste { fill: var(--evo-reaj); }
+.evo-b-quedas { fill: var(--evo-queda); }
+.evo-titulos { stroke: var(--surface); stroke-width: 1.2; paint-order: stroke; }
+.evo-t-br { fill: var(--t-br); } .evo-t-lib { fill: var(--t-lib); } .evo-t-cb { fill: var(--t-cb); } .evo-t-mun { fill: var(--t-mun); } .evo-t-sul { fill: var(--t-sul); }
+svg.evo-t { flex: none; }
+.evo-marca { stroke: var(--fg); stroke-width: 1.25; stroke-dasharray: 3 3; }
+.evo-ponto { fill: var(--cv); stroke: var(--surface); stroke-width: 2; }
+.evo-ponto-comp { fill: var(--surface); stroke: var(--cvc); stroke-width: 2; }
+.evo-mira line { stroke: var(--muted); stroke-width: 1; }
+.evo-mira-ponto { fill: var(--cv); stroke: var(--surface); stroke-width: 2; }
+.evo-mira-comp { fill: var(--surface); stroke: var(--cvc); stroke-width: 2; }
+.evo-b-rot { fill: var(--fg); font-family: var(--body); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.evo-fim { fill: var(--fg); font-size: 12px; font-weight: 800; }
+.evo-fim-comp { fill: var(--muted); font-weight: 700; }
+.evo-dica { position: absolute; z-index: 5; width: max-content; max-width: min(280px, calc(100% - 8px)); padding: 8px 12px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--sombra-quadro); font-size: 13px; line-height: 1.3; pointer-events: none; font-variant-numeric: tabular-nums; }
+.evo-dica-topo { display: flex; align-items: baseline; gap: 10px; }
+.evo-dica-topo b { font-family: var(--display); font-size: 20px; font-weight: 800; }
+.evo-dica-topo span { font-weight: 700; }
+.evo-dica-var { margin-top: 1px; font-weight: 700; }
+.evo-dica-var span { color: var(--muted); font-weight: 600; }
+.evo-dica ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+.evo-dica li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; align-items: center; }
+.evo-dica li b { font-weight: 700; }
+.evo-dica li.evo-dica-resto { display: block; color: var(--muted); font-size: 12px; }
+.evo-dica-comp { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+.evo-dica small { display: block; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+.evo-destaques { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.evo-dest > button, .evo-dest > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 100%; padding: 9px 12px; border: 0; border-left: 4px solid var(--line); border-radius: 8px; background: var(--sunk); font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--fg); }
+.evo-dest > button { cursor: pointer; }
+.evo-dest > button:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.evo-dest > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.evo-dest-ganho > * { border-left-color: var(--evo-conq) !important; }
+.evo-dest-dificil > * { border-left-color: var(--evo-queda) !important; }
+.evo-dest-peso > * { border-left-color: var(--evo-reaj) !important; }
+.evo-ver { color: var(--muted); font-weight: 800; }
+.evo-detalhe { margin-top: 14px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mt-evo, :root:not([data-theme="light"]) .evo-leg-clube { --cv: var(--cv-escuro, var(--fg)); }
+  :root:not([data-theme="light"]) .mt-evo { --cvc: var(--cvc-escuro, var(--muted)); --evo-reaj: #6E7A72; --sombra-quadro: 0 6px 20px rgba(0,0,0,.5);
+    --t-br: #2A8A4C; --t-lib: #BE9624; --t-cb: #7090F0; --t-mun: #E0607C; --t-sul: #1FA6B2; }
+}
+:root[data-theme="dark"] .mt-evo, :root[data-theme="dark"] .evo-leg-clube { --cv: var(--cv-escuro, var(--fg)); }
+:root[data-theme="dark"] .mt-evo { --cvc: var(--cvc-escuro, var(--muted)); --evo-reaj: #6E7A72; --sombra-quadro: 0 6px 20px rgba(0,0,0,.5);
+  --t-br: #2A8A4C; --t-lib: #BE9624; --t-cb: #7090F0; --t-mun: #E0607C; --t-sul: #1FA6B2; }
+@media (max-width: 560px) {
+  .evo-controles { padding: 10px; }
+  .evo-controles .frow { gap: 6px 8px; }
+  .evo-controles .flbl { width: 100%; }
+  .evo-legenda { gap: 6px 14px; }
+}
+
 @media (max-width: 760px) {
   .mt-secoes { grid-template-columns: minmax(0, 1fr); }
   .mt-cab { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 14px; }

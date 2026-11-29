@@ -17,6 +17,8 @@ import { abrirCompartilhar } from './ui/compartilhar.js';
 import { abrirEscolhaDeTime } from './ui/meuTimeEscolha.js';
 import { renderMeuTime } from './ui/meuTime.js';
 import { analisarTime } from './meuTime/analise.js';
+import { serieDePontos } from './meuTime/evolucao.js';
+import { renderEvolucao } from './ui/evolucao.js';
 import { escaparHtml } from './escudos.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
@@ -46,6 +48,9 @@ const estado = {
   quadroFixo: false, // quadro das linhas aberto no ano marcado por toque ou teclado (fecha com toque fora, Esc, foco, régua)
   // Opções só da linha do tempo: período (null = a base inteira), contagem, estaduais/torcida (null = o que a fórmula diz) e visão.
   lt: { de: null, ate: null, contagem: 'acumulada', estaduais: null, torcida: null, visao: 'tabela' },
+  // "Evolução da pontuação" (Meu time): anos mostrados (null = a base inteira), clube comparado, ano marcado e
+  // o ano do "Detalhe do ano" aberto abaixo do gráfico. Recomeça ao trocar de time.
+  mt: { de: null, ate: null, comparar: null, ano: null, detalhe: null },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -235,19 +240,85 @@ function linhaDaHistoriaSeCalculada() {
   return memoLinha.chave === JSON.stringify([cfg, 'todas', opcoes]) ? memoLinha.linha : undefined;
 }
 
+// A linha do tempo da história toda (competição 'todas', opções padrão) com a fórmula atual: a da aba Linha do tempo,
+// se for essa, ou a própria memória (recalcula só quando a fórmula muda).
+let memoHistoria = { chave: null, linha: null };
+function linhaDaHistoria() {
+  const pronta = linhaDaHistoriaSeCalculada();
+  if (pronta) return pronta;
+  const chave = JSON.stringify(estado.cfg);
+  if (memoHistoria.chave !== chave) memoHistoria = { chave, linha: calcularLinhaDoTempo(estado.base, estado.cfg) };
+  return memoHistoria.linha;
+}
+
 // Análise do time do coração: só recalcula quando a fórmula ou o time mudam (a competição e o período não entram).
 let memoAnalise = { chave: null, analise: null };
 function renderMeuTimeAtual() {
   const chave = JSON.stringify(estado.cfg) + estado.meuTime;
   if (memoAnalise.chave !== chave) {
-    memoAnalise = { chave, analise: analisarTime(estado.base, estado.cfg, estado.meuTime, { linha: linhaDaHistoriaSeCalculada() }) };
+    memoAnalise = { chave, analise: analisarTime(estado.base, estado.cfg, estado.meuTime, { linha: linhaDaHistoria() }) };
   }
   renderMeuTime($('meu-time'), memoAnalise.analise, estado.base, estado);
+  renderEvolucaoAtual();
+}
+
+// Séries da "Evolução da pontuação" por clube, para a fórmula atual (trocar a fórmula esvazia a memória).
+let memoSeries = { chave: null, series: new Map() };
+function serieAtual(clube) {
+  const chave = JSON.stringify(estado.cfg);
+  if (memoSeries.chave !== chave) memoSeries = { chave, series: new Map() };
+  if (!memoSeries.series.has(clube)) memoSeries.series.set(clube, serieDePontos(estado.base, estado.cfg, clube, { linha: linhaDaHistoria() }));
+  return memoSeries.series.get(clube);
+}
+
+// "Detalhe do ano" da evolução: história toda, todas as competições e extras da fórmula (pontos acumulados).
+let memoDetalheMt = { chave: null, dados: null };
+function detalheDoMeuTime(ano) {
+  const chave = JSON.stringify([estado.cfg, estado.meuTime, ano]);
+  if (memoDetalheMt.chave !== chave) memoDetalheMt = { chave, dados: detalharAno(estado.base, estado.cfg, 'todas', {}, estado.meuTime, ano) };
+  return memoDetalheMt.dados;
+}
+
+function renderEvolucaoAtual() {
+  const el = $('meu-time').querySelector('[data-secao="evolucao"]');
+  if (!el || !estado.meuTime) return;
+  const { base, cfg, mt } = estado;
+  const { de, ate } = normalizarIntervalo(mt.de, mt.ate, base.primeiroAno, base.ultimoAno);
+  const noPeriodo = (ano) => ano !== null && ano >= de && ano <= ate;
+  // Ano fora do período deixa de valer (e o painel fecha); comparar com o próprio time não vale.
+  if (!noPeriodo(mt.ano)) mt.ano = null;
+  if (!noPeriodo(mt.detalhe)) mt.detalhe = null;
+  if (mt.comparar === estado.meuTime || !base.clubes.has(mt.comparar)) mt.comparar = null;
+  const { atual: hoje, rivais } = memoAnalise.analise;
+  const vizinho = hoje.acima ?? hoje.abaixo;
+  const serie = serieAtual(estado.meuTime);
+  renderEvolucao(el, {
+    clube: estado.meuTime,
+    serie,
+    comparar: mt.comparar && { clube: mt.comparar, serie: serieAtual(mt.comparar) },
+    opcoes: { de, ate },
+    ano: mt.ano,
+    detalhe: mt.detalhe === null ? null : detalheDoMeuTime(mt.detalhe),
+    sugestoes: { rival: rivais.direto?.clube ?? null, acima: vizinho?.clube ?? null, rotuloAcima: hoje.acima ? 'logo acima' : 'logo abaixo' },
+    pesoLigado: cfg.pesoHistorico.ligado,
+    extras: serie[0].antes,
+  }, base, aoMudarEvolucao);
+}
+
+// Período, comparação, ano e painel da evolução só redesenham a seção (o resto da aba não depende deles).
+function aoMudarEvolucao(mudanca) {
+  const foco = lembrarFoco();
+  for (const chave of ['de', 'ate', 'comparar', 'ano', 'detalhe']) {
+    if (mudanca[chave] !== undefined) estado.mt[chave] = mudanca[chave];
+  }
+  renderEvolucaoAtual();
+  restaurarFoco(foco);
 }
 
 // Escolher (ou remover, com null) o time do coração. Na primeira escolha, a página vai para a aba "Meu time".
 function escolherTime(nome) {
   const primeira = !estado.meuTime && nome;
+  if (nome !== estado.meuTime) estado.mt = { ...estado.mt, comparar: null, ano: null, detalhe: null };
   estado.meuTime = nome;
   gravar(CHAVE_TIME, nome);
   if (primeira) estado.aba = 'meu-time';
@@ -398,6 +469,7 @@ function ligarRedimensionar() {
     cancelAnimationFrame(pedido);
     pedido = requestAnimationFrame(() => {
       if (estado.base && estado.aba === 'linha') aoMudarLinha({});
+      if (estado.base && estado.aba === 'meu-time') aoMudarEvolucao({});
     });
   });
 }

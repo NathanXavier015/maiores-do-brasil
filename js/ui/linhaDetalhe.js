@@ -142,12 +142,13 @@ function notas(d, base) {
   return saida.map((t) => `<p class="ltd-nota">${t}</p>`).join('');
 }
 
-export function htmlDetalhe(d, base) {
+// idTitulo: id do título do painel (a região aponta para ele com aria-labelledby; um por painel na página).
+export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo' } = {}) {
   const clube = base.clubes.get(d.clube);
   const v = valoresExibidos(d);
   const pos = (p) => `${p}º`;
   return '<div class="ltd-topo">'
-    + `<h3 id="lt-detalhe-titulo"><span class="ltd-sobre">Detalhe do ano<span class="vh">:</span></span> `
+    + `<h3 id="${idTitulo}"><span class="ltd-sobre">Detalhe do ano<span class="vh">:</span></span> `
     + `<span class="ltd-quem">${htmlEscudo(clube, 26)}<span>${esc(d.clube)} em ${d.ano}</span></span></h3>`
     + '<button type="button" class="ltd-fechar" data-acao="fechar-detalhe" aria-label="Fechar o detalhe do ano">'
     + '<span aria-hidden="true">×</span> Fechar</button></div>'

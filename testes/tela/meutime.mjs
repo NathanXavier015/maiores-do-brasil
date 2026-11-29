@@ -120,7 +120,7 @@ function verificarCelular(largura) {
   };
 }
 
-const SECOES = ['Recordes', 'Momentos decisivos', 'Momentos difíceis', 'Galeria de títulos', 'De onde vêm os pontos', 'Era de ouro', 'Rivais', 'Em outras fórmulas'];
+const SECOES = ['Evolução da pontuação', 'Recordes', 'Momentos decisivos', 'Momentos difíceis', 'Galeria de títulos', 'De onde vêm os pontos', 'Era de ouro', 'Rivais', 'Em outras fórmulas'];
 const painelMt = (page) => page.locator('#meu-time');
 const titulosSecoes = async (page) => (await painelMt(page).locator('h3').allTextContents()).map((t) => t.trim());
 const naTabela = async (page, clube) => {
@@ -258,5 +258,164 @@ async function verificarFiltroIgnorado(browser, url) {
   await contexto.close();
 }
 
+// "Evolução da pontuação": linha do total, barras do que mudou, período, dica, detalhe do ano, teclado e comparação.
+const evo = (page) => page.locator('#meu-time [data-secao="evolucao"]');
+const caixaEvo = (page) => evo(page).locator('.evo-caixa');
+const dicaEvo = (page) => evo(page).locator('.evo-dica');
+const painelEvo = (page) => evo(page).locator('.evo-detalhe');
+// Centro da coluna de um ano (pela barra dele) e uma altura dentro do gráfico.
+async function pontoDoAno(page, ano) {
+  await caixaEvo(page).scrollIntoViewIfNeeded();
+  const barra = await evo(page).locator(`g.evo-ano[data-ano="${ano}"] rect`).first().boundingBox();
+  const caixa = await caixaEvo(page).boundingBox();
+  return { x: barra.x + barra.width / 2, y: caixa.y + 140 };
+}
+const anoMarcado = (page) => evo(page).locator('.evo-ano-marcado').textContent();
+
+async function verificarEvolucao(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await abrirPagina(page, url);
+  await escolher(page, 'Galo');
+  await caixaEvo(page).locator('svg').waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector('#meu-time .mt-cab').nextElementSibling.dataset.secao), 'evolucao',
+    'logo depois do cabeçalho');
+  assert.equal((await evo(page).locator('h3').first().textContent()).trim(), 'Evolução da pontuação');
+  const anos = await evo(page).locator('select[data-evo-periodo="de"] option').count();
+  assert.ok(anos >= 60, `um ano por opção (${anos})`);
+  assert.equal(await evo(page).locator('g.evo-ano').count(), anos, 'um grupo por ano da base');
+  assert.match(await evo(page).locator('.evo-intro').textContent(), /pontos na época.*Clique num ano para ver o que mudou/);
+  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Galo de 1961 a \d{4}: de 55 a [\d.]+ pts; maior ganho em 2021, \+59/);
+  assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
+  assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
+    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso histórico tirou 24 pts ao longo do período']);
+
+  // Período: "Esta década" mostra só 2021 em diante; a contagem continua acumulada (o último total não muda).
+  const fim = await evo(page).locator('.evo-fim').first().textContent();
+  await evo(page).locator('[data-evo-preset="decada"]').click();
+  assert.deepEqual(await evo(page).locator('g.evo-ano').evaluateAll((gs) => gs.map((g) => g.dataset.ano)), ['2021', '2022', '2023', '2024', '2025']);
+  assert.equal(await evo(page).locator('[data-evo-preset="decada"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await evo(page).locator('.evo-fim').first().textContent(), fim, 'janela não muda a contagem');
+  await evo(page).locator('[data-evo-preset="tudo"]').click();
+  assert.equal(await evo(page).locator('g.evo-ano').count(), anos);
+
+  // Dica do mouse: aparece ao passar e some ao sair, com Esc e com um clique fora.
+  const p1971 = await pontoDoAno(page, 1971);
+  await page.mouse.move(p1971.x, p1971.y);
+  await dicaEvo(page).waitFor();
+  const dica = await dicaEvo(page).innerText();
+  assert.match(dica, /1971/);
+  assert.match(dica, /95 pts/);
+  assert.match(dica, /\+36/);
+  assert.match(dica, /Campeão do Brasileirão/);
+  await page.mouse.move(5, 5);
+  await dicaEvo(page).waitFor({ state: 'hidden' });
+  await page.mouse.move(p1971.x, p1971.y);
+  await dicaEvo(page).waitFor();
+  await page.keyboard.press('Escape');
+  await dicaEvo(page).waitFor({ state: 'hidden' });
+
+  // Clique num ano: abre o "Detalhe do ano" com os mesmos números; Esc fecha e devolve o foco ao gráfico.
+  await page.mouse.click(p1971.x, p1971.y);
+  await painelEvo(page).waitFor();
+  assert.match(await painelEvo(page).locator('h3').textContent(), /Galo em 1971/);
+  assert.equal((await painelEvo(page).locator('.ltd-parte h4 b').first().innerText()).trim(), '+36', 'conquistas de 1971: +36');
+  assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+36 pts/);
+  assert.equal(await painelEvo(page).getAttribute('aria-labelledby'), 'evo-detalhe-titulo');
+  assert.equal(await page.evaluate(() => !!document.activeElement.closest('.evo-detalhe')), true, 'foco no painel');
+  assert.equal(await anoMarcado(page), '1971');
+  await page.mouse.move(5, 5);
+  await page.keyboard.press('Escape');
+  await painelEvo(page).waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.acao), 'evolucao', 'Esc devolve o foco ao gráfico');
+
+  // Teclado: ← → Home End andam o ano marcado (com dica e anúncio); Enter abre o detalhe.
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await anoMarcado(page), '1972');
+  await dicaEvo(page).waitFor();
+  assert.match(await dicaEvo(page).innerText(), /1972[\s\S]*Enter mostra o que mudou/);
+  assert.match(await evo(page).locator('.evo-anuncio').textContent(), /^1972: 95 pts/);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await anoMarcado(page), '1970');
+  await page.keyboard.press('Home');
+  assert.equal(await anoMarcado(page), '1961');
+  await page.keyboard.press('End');
+  const ultimo = await anoMarcado(page);
+  assert.equal(ultimo, String(1960 + anos));
+  await page.keyboard.press('Enter');
+  await painelEvo(page).waitFor();
+  assert.match(await painelEvo(page).locator('h3').textContent(), new RegExp(`Galo em ${ultimo}`));
+  await painelEvo(page).getByRole('button', { name: 'Fechar o detalhe do ano' }).click();
+  await painelEvo(page).waitFor({ state: 'hidden' });
+  await dicaEvo(page).waitFor({ state: 'hidden' });
+
+  // Botão direito não marca o ano nem abre o detalhe.
+  await page.mouse.click(p1971.x, p1971.y, { button: 'right' });
+  await page.keyboard.press('Escape');
+  assert.equal(await painelEvo(page).isHidden(), true, 'botão direito não abre o painel');
+  assert.equal(await anoMarcado(page), ultimo);
+
+  // Destaque clicável: abre o ano do maior ganho.
+  await evo(page).locator('.evo-destaques button[data-evo-ano="2021"]').click();
+  await painelEvo(page).waitFor();
+  assert.match(await painelEvo(page).locator('h3').textContent(), /Galo em 2021/);
+  assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+59 pts/);
+  await page.keyboard.press('Escape');
+
+  // Comparar com: o rival direto vem primeiro; Cruzeiro desenha uma segunda linha, tracejada, com escudo na legenda.
+  const comparar = evo(page).locator('select[data-evo-comparar]');
+  assert.equal(await comparar.locator('option').first().textContent(), 'Ninguém');
+  assert.match(await comparar.locator('optgroup[label="Sugestões"] option').first().textContent(), /rival direto/);
+  assert.equal(await evo(page).locator('.evo-linha-comp').count(), 0);
+  await comparar.selectOption('Cruzeiro');
+  assert.equal(await evo(page).locator('.evo-linha-comp').count(), 1, 'segunda linha');
+  assert.equal(await evo(page).locator('.evo-leg-clube').count(), 2);
+  assert.match(await evo(page).locator('.evo-legenda').innerText(), /Cruzeiro/);
+  await page.mouse.move(p1971.x, p1971.y);
+  await dicaEvo(page).waitFor();
+  assert.match(await dicaEvo(page).innerText(), /Cruzeiro: [\d.]+ pts/);
+  await page.mouse.move(5, 5);
+
+  // Fórmula nova: o gráfico acompanha (o último total é o do cabeçalho, igual ao da aba Ranking).
+  const total = async () => (await evo(page).locator('.evo-fim').first().textContent()).replace(' pts', '');
+  assert.equal(await total(), (await painelMt(page).locator('[data-mt="total"]').innerText()).trim());
+  const antes = await total();
+  const campo = page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]');
+  await campo.fill('50');
+  await campo.blur();
+  await page.waitForFunction((t) => document.querySelector('#meu-time .evo-fim')?.textContent.replace(' pts', '') !== t, antes);
+  assert.equal(await total(), (await painelMt(page).locator('[data-mt="total"]').innerText()).trim(), 'evolução acompanha a fórmula');
+  assert.equal(await evo(page).locator('.evo-linha-comp').count(), 1, 'a comparação continua');
+  await semLixo(page);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+// Celular: o gráfico rola dentro da própria caixa (a página não), começa nos anos recentes e o toque abre o detalhe.
+function verificarEvolucaoCelular(largura, colorScheme) {
+  return async (browser, url) => {
+    const { contexto, page, erros } = await abrir(browser, { width: largura, height: 800 }, { colorScheme, hasTouch: true, isMobile: true });
+    await abrirPagina(page, url);
+    await escolher(page, 'Athletico');
+    if (await page.locator('#aba-meu-time').getAttribute('aria-selected') !== 'true') await page.locator('#aba-meu-time').click();
+    await caixaEvo(page).locator('svg').waitFor();
+    assert.ok(await larguraPagina(page) <= largura, `sem rolagem lateral da página em ${largura}px`);
+    const rolagem = await caixaEvo(page).evaluate((c) => ({ largura: c.scrollWidth, visivel: c.clientWidth, esquerda: c.scrollLeft }));
+    assert.ok(rolagem.largura > rolagem.visivel, 'o gráfico rola dentro da caixa');
+    assert.ok(rolagem.esquerda > 0, 'começa nos anos mais recentes');
+    assert.match(await evo(page).locator('.evo-intro').textContent(), /Toque num ano/);
+    const p = await pontoDoAno(page, 2024);
+    await page.touchscreen.tap(p.x, p.y);
+    await painelEvo(page).waitFor();
+    assert.match(await painelEvo(page).locator('h3').textContent(), /Athletico em 2024/);
+    assert.equal(await dicaEvo(page).isHidden(), true, 'o toque não deixa dica por cima');
+    assert.ok(await larguraPagina(page) <= largura, `painel sem rolagem lateral em ${largura}px`);
+    await semLixo(page);
+    assert.deepEqual(erros, [], 'sem erros de console');
+    await contexto.close();
+  };
+}
+
 await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarSemArmazenamento,
-  verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba, verificarFiltroIgnorado]);
+  verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba, verificarFiltroIgnorado,
+  verificarEvolucao, verificarEvolucaoCelular(360, 'dark'), verificarEvolucaoCelular(390, 'light')]);

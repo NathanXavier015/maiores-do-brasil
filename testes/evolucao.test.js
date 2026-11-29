@@ -162,3 +162,55 @@ test('destaques: um ano com títulos cita só os títulos; sem título, vices e 
   assert.equal(nada.ano, null);
   assert.equal(nada.texto, 'Nenhum ano com ganho de pontos no período');
 });
+
+// ---- Tela (funções puras de js/ui/evolucao.js) ----
+import { marcasBonitas, pilhasDoAno, textoVariacao, textoResumo, geometriaEvolucao, svgEvolucao, larguraEvolucao, htmlDica, introEvolucao } from '../js/ui/evolucao.js';
+import { estiloCorVisivel } from '../js/ui/cores.js';
+
+test('marcas redondas cobrem o intervalo e passam pelo zero', () => {
+  assert.deepEqual(marcasBonitas(0, 310, 4).marcas, [0, 100, 200, 300, 400]);
+  assert.deepEqual(marcasBonitas(-111, 33, 4).marcas, [-150, -100, -50, 0, 50]);
+  assert.deepEqual(marcasBonitas(0, 812, 4).marcas, [0, 250, 500, 750, 1000]);
+  assert.deepEqual(marcasBonitas(0, 0, 4).marcas.slice(0, 2), [0, 0.25]);
+  const m = marcasBonitas(-36, 59, 4);
+  assert.ok(m.marcas.includes(0) && m.min <= -36 && m.max >= 59);
+});
+
+test('pilhas do ano: positivas para cima, negativas para baixo', () => {
+  const s = pilhasDoAno({ conquistas: 4, reajuste: -12, quedas: 0 });
+  assert.deepEqual(s.subir, [{ parte: 'conquistas', de: 0, ate: 4 }]);
+  assert.deepEqual(s.descer, [{ parte: 'reajuste', de: 0, ate: -12 }]);
+  const t = pilhasDoAno({ conquistas: 3, reajuste: 12, quedas: -36 });
+  assert.deepEqual([t.topo, t.fundo], [15, -36]);
+  assert.equal(textoVariacao({ conquistas: 4, reajuste: -12, quedas: 0 }), '+4 / −12');
+  assert.equal(textoVariacao({ conquistas: 59, reajuste: 0, quedas: 0 }), '+59');
+  assert.equal(textoVariacao({ conquistas: 0, reajuste: 0, quedas: 0 }), 'sem mudança');
+});
+
+test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para leitor de tela', () => {
+  const serie = serieDePontos(base, cfg, 'Galo');
+  const janela = serie.filter((p) => p.ano >= 2021);
+  const g = geometriaEvolucao({ janela, largura: larguraEvolucao(800, janela.length) });
+  const svg = svgEvolucao({ janela, g, anoMarcado: 2021 });
+  assert.equal(svg.match(/class="evo-ano"/g).length, 5);
+  assert.match(svg, /data-ano="2021">.*evo-titulos.*evo-t-br.*evo-t-cb/);
+  assert.match(svg, /class="evo-ano-marcado"[^>]*>2021</);
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  assert.equal(larguraEvolucao(300, 65), 12 + 62 + 65 * 9, 'estreito: mais largo que a caixa');
+  assert.equal(textoResumo('Galo', janela, { ano: 2021, valor: 59 }),
+    'Pontuação do Galo de 2021 a 2025: de 278 a 310 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
+  const dica = htmlDica(serie.find((p) => p.ano === 1991), { total: 200 }, 'Cruzeiro', 'Clique para ver o que mudou');
+  assert.match(dica, /<b>1991<\/b><span>120 pts<\/span>/);
+  assert.match(dica, /\+4 \/ −12 no ano <span>\(saldo −8\)<\/span>/);
+  assert.match(dica, /Reajuste do peso histórico<\/span><b>−12/);
+  assert.match(dica, /Cruzeiro: 200 pts/);
+  assert.match(introEvolucao('Galo', 'Toque'), /^A linha é o total do Galo .*pontos na época.*Toque num ano para ver o que mudou\.$/);
+});
+
+test('cor visível do clube em cada tema', () => {
+  const cor = (nome) => estiloCorVisivel(base.clubes.get(nome));
+  assert.equal(cor('Galo'), '--cv-claro:#111111;--cv-escuro:#FFFFFF', 'preto some no escuro: vira o branco');
+  assert.equal(cor('São Paulo'), '--cv-claro:#D7141A;--cv-escuro:#FFFFFF', 'branco some no claro: vira o vermelho');
+  assert.equal(cor('Cruzeiro'), '--cv-claro:#0033A0;--cv-escuro:#597AC1', 'azul escuro some no escuro: clareado');
+  assert.equal(cor('São Paulo').split(';')[1], '--cv-escuro:#FFFFFF');
+});

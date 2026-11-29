@@ -342,6 +342,8 @@ export function renderMeuTime(el, analise, base, estado) {
     + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: recordes e momentos com as posições e os pontos de cada época; `
     + 'galeria, origem dos pontos e era de ouro com os pontos de hoje.</p>'
     + cabecalho(analise, base, clube)
+    // Evolução da pontuação: preenchida por js/ui/evolucao.js (renderEvolucao), com estado próprio.
+    + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo"></section>'
     + '<div class="mt-secoes">'
     + recordes(analise, nome, base.clubes.size)
     + momentos(analise, nome)
