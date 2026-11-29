@@ -24,7 +24,6 @@ O valor do produto está em duas coisas: (1) liberdade real para discordar da f�
 **Não-objetivos (fora desta versão)**
 - Contas de usuário, login, servidor ou banco de dados.
 - Página de administração com login.
-- Compartilhar como imagem.
 - Estaduais registrados ano a ano (a base tem só a quantidade de títulos por clube).
 - App nativo de celular.
 
@@ -174,7 +173,12 @@ Dados por clube vindos da planilha:
 
 - **Configuração** = um objeto com todos os parâmetros da seção 5, com um número de versão do formato.
 - **Salvar**: no `localStorage` do navegador. Várias configurações com nome; uma "atual". Se o armazenamento não estiver disponível (aba anônima etc.), o app funciona normalmente sem salvar.
-- **Compartilhar**: botão gera um link com a configuração codificada no fragmento da URL (`#…`). Quem abre vê a mesma configuração e ranking, com destaque "ranking compartilhado", e pode clicar em "usar como minha" (salva localmente).
+- **Link**: o site gera um link com a configuração codificada no fragmento da URL (`#…`). Quem abre vê a mesma configuração e ranking, com destaque "ranking compartilhado", e pode clicar em "usar como minha" (salva localmente).
+- **Compartilhar como imagem** (*acrescentado depois do lançamento*): o botão "Compartilhar" abre um diálogo na própria página (sem alert/confirm/prompt; foco preso, Esc fecha e devolve o foco ao botão) com:
+  - escolha do formato — *Story* 1080×1920 (padrão em tela estreita) ou *Post* 1080×1350 (padrão em tela larga) — e a prévia da imagem;
+  - **Compartilhar imagem**: onde o navegador compartilha arquivos (`navigator.canShare({ files })`, em geral no celular), abre o compartilhamento do sistema com o PNG e o texto "Esse foi o meu ranking final e minhas configurações. Monte o seu: <link #f=>". Se a pessoa desistir, nada acontece. Onde não há suporte (desktop) ou o compartilhamento falha, o site baixa o PNG (`meu-ranking-maiores-do-brasil.png`) e copia o link, com a mensagem "Imagem baixada e link copiado. Agora é só anexar no WhatsApp ou nas redes." (se a cópia falhar, o link aparece num campo selecionável);
+  - **Baixar imagem** e **Copiar link** (este fecha o diálogo e segue o fluxo do link: "Link copiado" ou o campo para copiar à mão).
+  - A imagem é desenhada com Canvas 2D (`js/imagem/cartao.js`), com as fontes e os escudos locais (escudo que não carrega vira o provisório): marca, a frase acima, recorte (se não for o padrão) e nome da fórmula, pódio do 1º ao 3º, lista do 4º ao 10º (story) ou ao 8º (post) com a variação de posição em relação à fórmula padrão, bloco "Minha fórmula" com até 3 diferenças em relação ao padrão (ou "Fórmula padrão do autor") e as chaves peso histórico/sequência/estaduais/torcida, e o endereço do site. É gerada ao abrir o diálogo e ao trocar o formato, para o clique chamar o compartilhamento direto (o navegador exige o gesto do usuário).
 - O link carrega só a configuração; o ranking é recalculado com a base atual. Depois de uma atualização anual o resultado do link muda conforme os novos dados. *Chamada do designer.*
 - Links de versões antigas do formato continuam abrindo (parâmetros ausentes assumem o padrão).
 - O app avisa que o que foi salvo vale só para aquele navegador e sugere guardar o link como backup.

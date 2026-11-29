@@ -1,6 +1,6 @@
 # Maiores do Brasil
 
-Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado.
+Site estático que monta o ranking dos maiores clubes de futebol do Brasil a partir de títulos e posições no Brasileirão, Copa do Brasil, Libertadores, Sul-Americana e Mundial, além de estaduais e torcida. O leitor pode ajustar os pesos da fórmula, filtrar por período e compartilhar o resultado por link ou como imagem (story ou post, gerada no próprio navegador).
 
 Sem dependências, sem etapa de build: HTML, CSS e JavaScript puros, com dados em CSV.
 
@@ -29,12 +29,13 @@ node testes/tela/principal.mjs
 node testes/tela/formula.mjs
 node testes/tela/compartilhar.mjs
 node testes/tela/conferencia.mjs
+node testes/tela/imagem.mjs
 ```
 
 ## Estrutura
 
 - `index.html`, `conferencia.html`: as duas páginas.
-- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`) e `js/ui/` (componentes de tela).
+- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`), `js/ui/` (componentes de tela) e `js/imagem/` (imagem de compartilhar, desenhada em canvas).
 - `css/`: estilos.
 - `dados/`: os CSVs editados pelo autor a cada ano.
 - `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`).
