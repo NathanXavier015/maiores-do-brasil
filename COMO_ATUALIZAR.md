@@ -94,8 +94,8 @@ ano;campeao
 
 **clubes.csv**:
 ```
-nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo
-Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;
+nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo;estado
+Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;;MG
 ```
 
 Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar. Um `-` na célula também quer dizer ninguém.
@@ -145,7 +145,8 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
    - `torcida_milhoes`: tamanho da torcida, em milhões;
    - `relevancia_internacional`: número de 1 a 3 (veja os clubes já cadastrados para comparar);
    - `cor_primaria` e `cor_secundaria`: cores em formato `#RRGGBB`, como `#0033A0`;
-   - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores.
+   - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores;
+   - `estado`: sigla do estado do clube, com 2 letras maiúsculas (ex.: `MG`, `SP`, `RJ`). Pode ficar **vazio**, mas então o clube não aparece no mini-ranking "No seu estado" da aba Meu time.
 3. Salve como CSV mantendo o `;` e envie (passos 3, 4 e 5 do roteiro).
 4. Se tiver o arquivo do escudo, veja a próxima seção.
 

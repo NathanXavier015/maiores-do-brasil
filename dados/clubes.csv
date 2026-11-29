@@ -1,14 +1,14 @@
-﻿nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo
-Galo;CAM;50;5;1;#111111;#FFFFFF;cam.svg
-Athletico;CAP;26;3;1;#C8102E;#111111;cap.svg
-Botafogo;BOT;21;2;2;#111111;#FFFFFF;bot.svg
-Corinthians;COR;31;30;3;#FFFFFF;#111111;cor.png
-Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;cru.svg
-Flamengo;FLA;39;42;3;#C8102E;#111111;fla.svg
-Fluminense;FLU;33;2;1;#7A1E3A;#00704A;flu.svg
-Grêmio;GRE;43;9;2;#0D80BF;#111111;gre.svg
-Internacional;INT;46;7;2;#D7141A;#FFFFFF;int.svg
-Palmeiras;PAL;26;13;2;#006437;#FFFFFF;pal.svg
-São Paulo;SAO;22;17;3;#FFFFFF;#D7141A;sao.svg
-Santos;SAN;22;7;3;#FFFFFF;#111111;san.png
-Vasco;VAS;24;9;1;#111111;#FFFFFF;vas.svg
+﻿nome;sigla;estaduais;torcida_milhoes;relevancia_internacional;cor_primaria;cor_secundaria;escudo;estado
+Galo;CAM;50;5;1;#111111;#FFFFFF;cam.svg;MG
+Athletico;CAP;26;3;1;#C8102E;#111111;cap.svg;PR
+Botafogo;BOT;21;2;2;#111111;#FFFFFF;bot.svg;RJ
+Corinthians;COR;31;30;3;#FFFFFF;#111111;cor.png;SP
+Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;cru.svg;MG
+Flamengo;FLA;39;42;3;#C8102E;#111111;fla.svg;RJ
+Fluminense;FLU;33;2;1;#7A1E3A;#00704A;flu.svg;RJ
+Grêmio;GRE;43;9;2;#0D80BF;#111111;gre.svg;RS
+Internacional;INT;46;7;2;#D7141A;#FFFFFF;int.svg;RS
+Palmeiras;PAL;26;13;2;#006437;#FFFFFF;pal.svg;SP
+São Paulo;SAO;22;17;3;#FFFFFF;#D7141A;sao.svg;SP
+Santos;SAN;22;7;3;#FFFFFF;#111111;san.png;SP
+Vasco;VAS;24;9;1;#111111;#FFFFFF;vas.svg;RJ

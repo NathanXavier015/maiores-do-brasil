@@ -18,7 +18,7 @@ test('monta a base', () => {
   assert.ok(b.clubes instanceof Map);
   assert.equal(b.clubes.size, 4);
   const alfa = b.clubes.get('Alfa');
-  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, relevancia: 2, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg' });
+  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, relevancia: 2, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg', estado: '' });
   assert.equal(b.br.length, 3);
   assert.deepEqual(b.br[1], { ano: 2001, campeao: ['Beta'], vice: ['Alfa', 'Gama'], terceiro: [], quarto: [], quedaB: [], quedaC: [], fora: ['Delta'] });
   assert.deepEqual(b.lib[0], { ano: 2000, campeao: ['Alfa'], vice: ['Beta'], semifinal: ['Gama', 'Delta'] });
@@ -196,4 +196,22 @@ test('carregarBase com falha de rede vira erro', async () => {
 test('base real é válida', () => {
   const { erros } = validar(textos('../dados'));
   assert.deepEqual(erros, []);
+});
+
+test('estado: lê a coluna opcional em maiúsculas; sem a coluna fica vazio', () => {
+  const t = ok();
+  const sem = montarBase(t);
+  assert.equal(sem.clubes.get('Alfa').estado, '');
+  const com = montarBase({ ...t, clubes: t.clubes.replace(/\r?\n$/, '').split(/\r?\n/).map((l, i) => l + (i === 0 ? ';estado' : i === 1 ? ';mg' : ';')).join('\n') + '\n' });
+  assert.equal(com.clubes.get('Alfa').estado, 'MG');
+  assert.equal(com.clubes.get('Beta').estado, '');
+  assert.deepEqual(validarBase(com).avisos, []);
+});
+
+test('estado fora de 2 letras gera aviso, não erro', () => {
+  const t = ok();
+  const linhas = t.clubes.trim().split(/\r?\n/).map((l, i) => l + (i === 0 ? ';estado' : i === 1 ? ';Minas' : ';'));
+  const v = validar({ ...t, clubes: linhas.join('\n') + '\n' });
+  assert.deepEqual(v.erros, []);
+  assert.ok(v.avisos.some((a) => a.includes('Alfa') && a.includes('estado')), v.avisos.join('|'));
 });

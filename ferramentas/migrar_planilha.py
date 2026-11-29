@@ -31,8 +31,14 @@ ESCUDOS = {
     "FLA": "fla.svg", "FLU": "flu.svg", "GRE": "gre.svg", "INT": "int.svg", "PAL": "pal.svg",
     "SAO": "sao.svg", "SAN": "san.png", "VAS": "vas.svg",
 }
+# Sigla da UF do clube, por sigla do clube.
+ESTADOS = {
+    "BOT": "RJ", "CAM": "MG", "CAP": "PR", "COR": "SP", "CRU": "MG",
+    "FLA": "RJ", "FLU": "RJ", "GRE": "RS", "INT": "RS", "PAL": "SP",
+    "SAO": "SP", "SAN": "SP", "VAS": "RJ",
+}
 CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes", "relevancia_internacional",
-              "cor_primaria", "cor_secundaria", "escudo"]
+              "cor_primaria", "cor_secundaria", "escudo", "estado"]
 
 # colunas (índice 0) de cada aba
 B, C, E, G, I, K, M, O = 1, 2, 4, 6, 8, 10, 12, 14
@@ -86,7 +92,7 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     wb = openpyxl.load_workbook(xlsx, data_only=True)
 
-    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + (ESCUDOS[c[1]],) for c in CLUBES])
+    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + (ESCUDOS[c[1]], ESTADOS[c[1]]) for c in CLUBES])
 
     escrever(pasta, "brasileirao.csv",
              ["ano", "campeao", "vice", "terceiro", "quarto",

@@ -72,6 +72,7 @@ function montarClubes(texto, erros) {
       cor1: l.cor_primaria !== '' ? l.cor_primaria : COR1_PADRAO,
       cor2: l.cor_secundaria !== '' ? l.cor_secundaria : COR2_PADRAO,
       escudo: l.escudo,
+      estado: (l.estado ?? '').toUpperCase(),
     });
   });
   return clubes;
@@ -145,6 +146,11 @@ const formas = (nome) => [dobrar(nome), dobrar(consertarAcentos(nome))];
 export function validarBase(base) {
   const erros = [...(base.errosDeLeitura ?? [])];
   const avisos = [];
+  for (const c of base.clubes.values()) {
+    if (c.estado !== '' && !/^[A-Z]{2}$/.test(c.estado)) {
+      avisos.push(`${ARQUIVOS.clubes}: estado "${c.estado}" do clube "${c.nome}" deveria ser a sigla da UF, com 2 letras.`);
+    }
+  }
   const cadastrados = new Map();
   for (const n of base.clubes.keys()) {
     for (const f of formas(n)) if (!cadastrados.has(f)) cadastrados.set(f, n);
