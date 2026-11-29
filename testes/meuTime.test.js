@@ -1,0 +1,178 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ARQUIVOS, montarBase } from '../js/dados.js';
+import { configPadrao } from '../js/config.js';
+import { calcularRanking } from '../js/calculo.js';
+import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
+import { analisarTime } from '../js/meuTime/analise.js';
+
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const base = montarBase(textos);
+const cfg = configPadrao(base);
+const linha = calcularLinhaDoTempo(base, cfg);
+const CLUBES = [...base.clubes.keys()];
+const cache = new Map();
+const analise = (clube) => {
+  if (!cache.has(clube)) cache.set(clube, analisarTime(base, cfg, clube, { linha }));
+  return cache.get(clube);
+};
+
+test('posição atual, de cima e de baixo', () => {
+  const sp = analise('São Paulo');
+  assert.equal(sp.atual.posicao, 1);
+  assert.equal(sp.atual.total, 812);
+  assert.equal(sp.atual.acima, null);
+  assert.equal(sp.atual.abaixo.clube, 'Flamengo');
+  assert.equal(sp.atual.abaixo.vantagem, 32);
+  assert.equal(sp.atual.equivalentes, null);
+
+  const fla = analise('Flamengo');
+  assert.equal(fla.atual.posicao, 2);
+  assert.equal(fla.atual.acima.clube, 'São Paulo');
+  assert.equal(fla.atual.acima.distancia, 32);
+  assert.equal(fla.atual.abaixo.clube, 'Palmeiras');
+  // Libertadores hoje: 15 × peso 3 = 45 pts; 32 / 45 arredondado para cima = 1.
+  assert.deepEqual(fla.atual.equivalentes, { titulosLibertadores: 1 });
+
+  const cap = analise('Athletico');
+  assert.equal(cap.atual.posicao, 13);
+  assert.equal(cap.atual.abaixo, null);
+  assert.equal(cap.atual.acima.clube, 'Vasco');
+  assert.equal(cap.atual.acima.distancia, 36);
+});
+
+test('equivalentes somem sem Libertadores', () => {
+  const semLib = configPadrao(base);
+  semLib.competicoes.lib = false;
+  assert.equal(analisarTime(base, semLib, 'Flamengo').atual.equivalentes, null);
+});
+
+test('recordes no ranking', () => {
+  const santos = analise('Santos');
+  assert.equal(santos.recordes.melhor.posicao, 1);
+  assert.ok(santos.recordes.melhor.anos.includes(1965));
+  assert.ok(santos.recordes.anosEm1 >= 1);
+  assert.ok(santos.recordes.anosTop3 >= santos.recordes.anosEm1);
+  const seq = santos.recordes.maiorSequenciaTop3;
+  assert.equal(seq.anos, seq.ate - seq.de + 1);
+
+  const cap = analise('Athletico');
+  assert.equal(cap.recordes.anosTop3, 0);
+  assert.equal(cap.recordes.maiorSequenciaTop3, null);
+  assert.equal(cap.recordes.primeiraVezTop3, null);
+  assert.ok(cap.recordes.pior.posicao >= cap.recordes.melhor.posicao);
+});
+
+test('momentos decisivos', () => {
+  const sp = analise('São Paulo');
+  assert.ok(sp.momentos.length > 0 && sp.momentos.length <= 5);
+  assert.ok(sp.momentos.some((m) => m.conquistas.some((c) => c.includes('Campeão')) && m.para < m.de));
+  for (const clube of CLUBES) {
+    const a = analise(clube);
+    assert.ok(a.momentos.length <= 5);
+    for (const m of a.momentos) {
+      // Empate não é subida: sem ganho de posição, só vale se a distância encurtou.
+      if (m.para >= m.de) assert.ok(m.distanciaDepois < m.distanciaAntes, `${clube} ${m.ano}`);
+      // Só anos em que o clube conquistou algo.
+      assert.ok(m.conquistas.length > 0, `${clube} ${m.ano}`);
+      assert.notEqual(m.alvo, clube);
+    }
+  }
+});
+
+test('empate em 1º no primeiro ano não é subida', () => {
+  // Sem estaduais e torcida, antes de 1961 todos estão empatados em 1º com 0 ponto.
+  const semExtras = configPadrao(base);
+  semExtras.estaduais.ligado = false;
+  semExtras.torcida.ligado = false;
+  const m1961 = analisarTime(base, semExtras, 'Santos').momentos.find((m) => m.ano === 1961);
+  assert.equal(m1961.de, 1);
+  assert.equal(m1961.para, 1);
+  assert.equal(m1961.distanciaAntes, 0);
+  assert.ok(m1961.distanciaDepois < 0);
+  // Quem não pontuou em 1961 não tem momento nesse ano.
+  assert.equal(analisarTime(base, semExtras, 'Internacional').momentos.some((m) => m.ano === 1961), false);
+});
+
+test('momentos difíceis', () => {
+  const cru = analise('Cruzeiro');
+  assert.ok(cru.dificeis.length > 0 && cru.dificeis.length <= 3);
+  for (const clube of CLUBES) {
+    for (const d of analise(clube).dificeis) assert.ok(d.para > d.de || d.pontos < 0, `${clube} ${d.ano}`);
+  }
+  assert.ok(cru.dificeis.some((d) => d.motivos.some((m) => m.includes('Série B'))));
+});
+
+test('galeria de títulos', () => {
+  const sp = analise('São Paulo');
+  for (const ano of [2006, 2007, 2008]) assert.ok(sp.galeria.br.titulos.includes(ano));
+  assert.ok(sp.galeria.br.sequencias.some((s) => s.de === 2006 && s.ate === 2008));
+  assert.equal(sp.galeria.estaduais.titulos, 22);
+  assert.equal(sp.galeria.torcida.milhoes, 17);
+});
+
+test('composição e décadas', () => {
+  for (const clube of CLUBES) {
+    const a = analise(clube);
+    const positivos = a.composicao.filter((c) => c.pontos > 0);
+    if (positivos.length) assert.ok(Math.abs(a.composicao.reduce((s, c) => s + c.fracao, 0) - 1) < 1e-9, clube);
+    assert.deepEqual(a.composicao.map((c) => c.comp), ['br', 'lib', 'cb', 'sul', 'mun', 'est', 'tor']);
+    // Composição soma o total; décadas somam o total sem os extras.
+    const total = a.composicao.reduce((s, c) => s + c.pontos, 0);
+    assert.equal(total, a.atual.total);
+    const extras = a.composicao.filter((c) => c.comp === 'est' || c.comp === 'tor').reduce((s, c) => s + c.pontos, 0);
+    assert.equal(a.porDecada.reduce((s, d) => s + d.pontos, 0), total - extras);
+  }
+  assert.equal(analise('São Paulo').porDecada[0].decada, 1961);
+});
+
+test('era de ouro', () => {
+  const sp = analise('São Paulo');
+  assert.equal(sp.eraDeOuro.ate - sp.eraDeOuro.de, 9);
+  assert.ok(sp.eraDeOuro.pontos > 0);
+  for (const t of sp.eraDeOuro.titulos) assert.ok(t.ano >= sp.eraDeOuro.de && t.ano <= sp.eraDeOuro.ate);
+});
+
+test('rivais', () => {
+  const galo = analise('Galo');
+  assert.equal(galo.rivais.estado.uf, 'MG');
+  assert.deepEqual(galo.rivais.estado.ranking.map((l) => l.clube).sort(), ['Cruzeiro', 'Galo']);
+  assert.equal(analise('Athletico').rivais.estado, null);
+  const d = galo.rivais.direto;
+  assert.ok(d.trocas > 0);
+  assert.ok(d.anosAFrente + d.anosAtras <= linha.anos.length);
+  assert.notEqual(d.clube, 'Galo');
+});
+
+test('outras fórmulas', () => {
+  for (const clube of CLUBES) {
+    const a = analise(clube);
+    assert.equal(a.formulas.length, 7);
+    assert.equal(a.formulas[0].nome, 'Sua fórmula');
+    assert.equal(a.formulas[0].posicao, a.atual.posicao);
+    assert.equal(a.top3EmFormulas, a.formulas.filter((f) => f.posicao <= 3).length);
+  }
+  const nomes = analise('Galo').formulas.map((f) => f.nome);
+  assert.deepEqual(nomes, ['Sua fórmula', 'Padrão do autor', 'Sem peso histórico', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
+  // A fórmula do usuário não é alterada pelas variações.
+  assert.deepEqual(cfg, configPadrao(base));
+});
+
+test('variação usa a fórmula do usuário', () => {
+  const minha = configPadrao(base);
+  minha.pontos.lib.campeao = 200;
+  const a = analisarTime(base, minha, 'Santos');
+  const r = calcularRanking(base, minha, { competicao: 'todas', modo: 'tudo', periodo: 0 });
+  assert.equal(a.atual.posicao, r.find((l) => l.clube === 'Santos').posicao);
+  assert.equal(a.formulas[1].posicao, calcularRanking(base, configPadrao(base), { competicao: 'todas', modo: 'tudo', periodo: 0 }).find((l) => l.clube === 'Santos').posicao);
+});
+
+test('nenhum NaN nem undefined para os 13 clubes', () => {
+  const varrer = (x, caminho) => {
+    if (typeof x === 'number') assert.ok(Number.isFinite(x), caminho);
+    else assert.notEqual(x, undefined, caminho);
+    if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) varrer(v, `${caminho}.${k}`);
+  };
+  for (const clube of CLUBES) varrer(analise(clube), clube);
+});
