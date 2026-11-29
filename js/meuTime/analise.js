@@ -53,8 +53,8 @@ function atualDe(ranking, clube, base, cfg) {
   return {
     posicao: eu.posicao,
     total: eu.total,
-    acima: acima && { clube: acima.clube, total: acima.total, distancia },
-    abaixo: abaixo && { clube: abaixo.clube, total: abaixo.total, vantagem: eu.total - abaixo.total },
+    acima: acima && { clube: acima.clube, posicao: acima.posicao, total: acima.total, distancia },
+    abaixo: abaixo && { clube: abaixo.clube, posicao: abaixo.posicao, total: abaixo.total, vantagem: eu.total - abaixo.total },
     // Arredonda o quociente (9 casas) antes do teto: um erro de ponto flutuante como 4,000000000000002 não vira 5.
     equivalentes: acima && libHoje > 0 ? { titulosLibertadores: Math.ceil(Math.round((distancia / libHoje) * 1e9) / 1e9) } : null,
   };

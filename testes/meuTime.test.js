@@ -6,6 +6,7 @@ import { configPadrao } from '../js/config.js';
 import { calcularRanking } from '../js/calculo.js';
 import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { analisarTime } from '../js/meuTime/analise.js';
+import { renderMeuTime } from '../js/ui/meuTime.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -240,4 +241,39 @@ test('valores fixos: São Paulo 1992 e variações de fórmula', () => {
     assert.equal(por['Só nacionais'], posicaoEm(nacionais, clube), clube);
     assert.equal(por['Só internacionais'], posicaoEm(internacionais, clube), clube);
   }
+});
+
+// Só Mundial e sem extras: vários clubes empatam (3º Internacional/Santos, 5º Flamengo/Grêmio, 7º os sem Mundial).
+function cfgComEmpates() {
+  const c = configPadrao(base);
+  for (const k of ['br', 'lib', 'cb', 'sul']) c.competicoes[k] = false;
+  c.estaduais.ligado = false;
+  c.torcida.ligado = false;
+  return c;
+}
+const paginaCom = (c, clube) => {
+  const el = { innerHTML: '' };
+  renderMeuTime(el, analisarTime(base, c, clube), base, { cfg: c });
+  return el.innerHTML;
+};
+
+test('empates: acima e abaixo carregam a posição do ranking', () => {
+  const c = cfgComEmpates();
+  const galo = analisarTime(base, c, 'Galo').atual;
+  assert.equal(galo.posicao, 7);
+  assert.equal(galo.acima.posicao, 5);
+  assert.equal(galo.abaixo, null);
+  const gremio = analisarTime(base, c, 'Grêmio').atual;
+  assert.equal(gremio.posicao, 5);
+  assert.equal(gremio.abaixo.posicao, 7);
+  const inter = analisarTime(base, c, 'Internacional').atual;
+  assert.equal(inter.abaixo.clube, 'Flamengo');
+  assert.equal(inter.abaixo.posicao, 5);
+});
+
+test('cabeçalho com empates imprime as posições reais', () => {
+  const c = cfgComEmpates();
+  assert.match(paginaCom(c, 'Galo'), /para passar o Grêmio \(5º\)/);
+  assert.match(paginaCom(c, 'Grêmio'), /do Athletico \(7º\)/);
+  assert.match(paginaCom(c, 'Internacional'), /do Flamengo \(5º\)/);
 });

@@ -54,13 +54,13 @@ function cabecalho(a, base, clube) {
   const { atual } = a;
   const acima = atual.acima
     ? `<div class="mt-gap mt-gap-acima">${escudoDe(base, atual.acima.clube, 28)}<div>`
-      + `<b>Faltam ${pts(atual.acima.distancia)} pts</b> para passar ${o(atual.acima.clube)} (${atual.posicao - 1}º)`
+      + `<b>Faltam ${pts(atual.acima.distancia)} pts</b> para passar ${o(atual.acima.clube)} (${atual.acima.posicao}º)`
       + (atual.equivalentes ? `<small>≈ ${plural(atual.equivalentes.titulosLibertadores, 'título', 'títulos')} de Libertadores hoje</small>` : '')
       + '</div></div>'
     : `<div class="mt-gap mt-gap-lider"><span class="mt-coroa" aria-hidden="true">★</span><div><b>Líder do ranking</b> com a sua fórmula</div></div>`;
   const abaixo = atual.abaixo
     ? `<div class="mt-gap">${escudoDe(base, atual.abaixo.clube, 28)}<div>`
-      + `<b>${pts(atual.abaixo.vantagem)} pts à frente</b> d${o(atual.abaixo.clube)} (${atual.posicao + 1}º)</div></div>`
+      + `<b>${pts(atual.abaixo.vantagem)} pts à frente</b> d${o(atual.abaixo.clube)} (${atual.abaixo.posicao}º)</div></div>`
     : '<div class="mt-gap"><div><b>Último da lista</b> por enquanto: daqui, só dá para subir</div></div>';
   const medalha = atual.posicao <= 3 ? ` mt-medalha-${atual.posicao}` : '';
   return `<div class="mt-cab" style="--c1:${esc(clube.cor1)};--c2:${esc(clube.cor2)}">`
