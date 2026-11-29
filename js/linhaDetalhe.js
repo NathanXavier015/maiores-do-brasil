@@ -56,6 +56,16 @@ function reajusteDe(eventosAntes, eventosDepois, ano) {
   return { total: lista.reduce((s, g) => s + g.pontos, 0), grupos: lista };
 }
 
+// A variação de um clube de N−1 para N a partir dos eventos dele nos dois anos: (a) os resultados do próprio ano N
+// (com rótulo) e (b) o reajuste do peso histórico. Usada pelo "Detalhe do ano" e pela "Evolução da pontuação".
+export function decomporAno(eventosAntes, eventosDepois, ano) {
+  const doAno = eventosDepois.filter((e) => e.ano === ano).map((e) => ({ ...e, rotulo: rotuloEvento(e) }));
+  return {
+    conquistas: { total: doAno.reduce((s, e) => s + e.pontos, 0), itens: doAno },
+    reajuste: reajusteDe(eventosAntes, eventosDepois, ano),
+  };
+}
+
 // Mesmos parâmetros de calcularLinhaDoTempo (competicao, opcoes) mais o clube e o ano N (dentro do período).
 // O "antes" é sempre o ano N−1 com as mesmas regras (no início do período ou da base, pode não estar na linha).
 export function detalharAno(base, cfg, competicao = 'todas', opcoes = {}, clube, ano) {
@@ -68,7 +78,7 @@ export function detalharAno(base, cfg, competicao = 'todas', opcoes = {}, clube,
   const antes = rAntes.find((l) => l.clube === clube);
   const depois = rDepois.find((l) => l.clube === clube);
 
-  const doAno = depois.eventos.filter((e) => e.ano === ano).map((e) => ({ ...e, rotulo: rotuloEvento(e) }));
+  const { conquistas, reajuste } = decomporAno(antes.eventos, depois.eventos, ano);
   const primeiroDoPeriodo = ano === de;
   const comExtrasNoTotal = competicao === 'todas' && (cfgAno.estaduais.ligado || cfgAno.torcida.ligado);
   return {
@@ -80,8 +90,8 @@ export function detalharAno(base, cfg, competicao = 'todas', opcoes = {}, clube,
     depois: { posicao: depois.posicao, total: depois.total },
     variacao: depois.total - antes.total,
     ...ultrapassagens(rAntes, rDepois, clube),
-    conquistas: { total: doAno.reduce((s, e) => s + e.pontos, 0), itens: doAno },
-    reajuste: reajusteDe(antes.eventos, depois.eventos, ano),
+    conquistas,
+    reajuste,
     pesoLigado: cfgAno.pesoHistorico.ligado,
     // Só no primeiro ano mostrado: o valor fixo dos extras ligados (null = desligado).
     extras: primeiroDoPeriodo && comExtrasNoTotal ? {
