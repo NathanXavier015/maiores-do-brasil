@@ -7,15 +7,25 @@ import { rotuloDecada } from '../periodos.js';
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const NOME_COMP = { br: 'Brasileirão', lib: 'Libertadores', cb: 'Copa do Brasil', sul: 'Sul-Americana', mun: 'Mundial', est: 'Estaduais', tor: 'Torcida' };
 const SEQUENCIA = ['', '', 'Bi', 'Tri', 'Tetra'];
-const DESCRICAO_FORMULA = {
-  'Sua fórmula': 'Do jeito que você montou',
-  'Padrão do autor': 'A fórmula original do site',
-  'Sem peso histórico': 'Todos os anos valem igual',
-  'Sem estaduais e torcida': 'Só o que foi conquistado em campo',
-  'Só títulos': 'Vices e semifinais valem 0',
-  'Só nacionais': 'Brasileirão, Copa do Brasil e estaduais',
-  'Só internacionais': 'Libertadores, Sul-Americana e Mundial',
-};
+const DE_COMP = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial', est: 'dos estaduais', tor: 'da torcida' };
+// "do Brasileirão", "da Libertadores", "dos estaduais": o nome da competição já contraído com "de".
+export const daComp = (comp) => DE_COMP[comp];
+
+const juntar = (itens) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`);
+// A descrição das variantes depende da fórmula do usuário: estaduais e torcida só entram se estiverem ligados.
+export function descricaoFormula(nome, cfg) {
+  const tor = cfg.torcida.ligado ? ['torcida'] : [];
+  switch (nome) {
+    case 'Sua fórmula': return 'Do jeito que você montou';
+    case 'Padrão do autor': return 'A fórmula original do site';
+    case 'Sem peso histórico': return 'Todos os anos valem igual';
+    case 'Sem estaduais e torcida': return 'Só as competições principais, sem estaduais nem torcida';
+    case 'Só títulos': return 'Vices e semifinais valem 0';
+    case 'Só nacionais': return juntar(['Brasileirão', 'Copa do Brasil', ...(cfg.estaduais.ligado ? ['estaduais'] : []), ...tor]);
+    case 'Só internacionais': return juntar(['Libertadores', 'Sul-Americana', 'Mundial', ...tor]);
+    default: return '';
+  }
+}
 
 const esc = escaparHtml;
 const pts = (v) => formatarPontos(v).replace(/^-/, '−');
@@ -47,7 +57,7 @@ const escudoDe = (base, nome, tamanho) => {
 };
 const posicaoBadge = (de, para) => (de === para
   ? `<span class="mt-pos">${para}º</span>`
-  : `<span class="mt-pos"><span>${de}º</span><span class="mt-seta" aria-label="para">→</span><span>${para}º</span></span>`);
+  : `<span class="mt-pos"><span>${de}º</span><span class="mt-seta" aria-hidden="true">→</span><span class="mt-sr">para</span><span>${para}º</span></span>`);
 
 // 1. Cabeçalho: escudo, posição e pontos de hoje, quanto falta para subir e a vantagem para o de baixo.
 function cabecalho(a, base, clube) {
@@ -136,12 +146,14 @@ function recordes(a, nome, total) {
 }
 
 // Frase do momento: posições e distância para o alvo na época (negativa = o clube estava à frente).
-function fraseMomento(m) {
+export function fraseMomento(m) {
   const subiu = m.de > m.para;
   const inicio = subiu ? `Subiu de ${m.de}º para ${m.para}º` : `Seguiu em ${m.para}º`;
   const A = m.distanciaAntes;
   const D = m.distanciaDepois;
   const alvo = o(m.alvo);
+  // Empatado na liderança (ninguém acima, distância 0) e agora sozinho em 1º: não havia vantagem para "ampliar".
+  if (A === 0 && D < 0) return `Assumiu a liderança sozinho e abriu ${pts(-D)} pts de vantagem sobre ${alvo}.`;
   if (A > 0 && D < 0) return `${inicio} e passou ${alvo}, abrindo ${pts(-D)} pts de vantagem na época.`;
   if (A > 0 && D === 0) return `${inicio} e alcançou ${alvo}, empatados na época.`;
   if (A > 0 && D < A) return `${inicio}${subiu ? ' e' : ', mas'} a distância para ${alvo}, logo acima na época, caiu de ${pts(A)} para ${pts(D)} pts.`;
@@ -231,7 +243,7 @@ function composicao(a, nome) {
       + `${negativas.some((p) => p.comp === 'br') ? ' (os rebaixamentos pesam mais que as conquistas)' : ''}.</p>`;
   }
   const maior = positivas.reduce((m, p) => (!m || p.fracao > m.fracao ? p : m), null);
-  const frase = maior ? `${Math.round(maior.fracao * 100)}% dos pontos que ${o(nome)} soma vêm ${maior.comp === 'tor' ? 'da torcida' : maior.comp === 'est' ? 'dos estaduais' : `de ${NOME_COMP[maior.comp]}`}.` : '';
+  const frase = maior ? `${Math.round(maior.fracao * 100)}% dos pontos que ${o(nome)} soma vêm ${daComp(maior.comp)}.` : '';
   return secao('composicao', 'De onde vêm os pontos', frase, corpo + decadas(a));
 }
 
@@ -296,7 +308,7 @@ function rivais(a, base, nome) {
 }
 
 // 9. Seu time em outras fórmulas.
-function formulas(a, nome) {
+function formulas(a, nome, cfg) {
   const lista = a.formulas;
   const n = a.top3EmFormulas;
   const melhor = lista.reduce((m, f) => (f.posicao < m.posicao ? f : m), lista[0]);
@@ -307,7 +319,7 @@ function formulas(a, nome) {
       : `Em ${n} de ${lista.length} fórmulas ${o(nome)} fica no top 3.`;
   const itens = lista.map((f, i) => `<li${i === 0 ? ' class="mt-sua"' : ''}>`
     + `<span class="mt-f-pos${f.posicao <= 3 ? ` mt-medalha-${f.posicao}` : ''}">${f.posicao}º</span>`
-    + `<span class="mt-f-nome"><b>${esc(f.nome)}</b><small>${DESCRICAO_FORMULA[f.nome] ?? ''}</small></span>`
+    + `<span class="mt-f-nome"><b>${esc(f.nome)}</b><small>${esc(descricaoFormula(f.nome, cfg))}</small></span>`
     + (f.posicao <= 3 ? '<span class="mt-top3">Top 3</span>' : '')
     + `<span class="mt-f-pts">${pts(f.total)} pts</span></li>`).join('');
   return `<section class="mt-sec" data-secao="formulas"><h3>Em outras fórmulas</h3>`
@@ -331,6 +343,6 @@ export function renderMeuTime(el, analise, base, estado) {
     + composicao(analise, nome)
     + eraDeOuro(analise, nome)
     + rivais(analise, base, nome)
-    + formulas(analise, nome)
+    + formulas(analise, nome, estado.cfg)
     + '</div>';
 }

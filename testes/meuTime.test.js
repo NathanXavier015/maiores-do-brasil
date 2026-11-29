@@ -6,7 +6,7 @@ import { configPadrao } from '../js/config.js';
 import { calcularRanking } from '../js/calculo.js';
 import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { analisarTime } from '../js/meuTime/analise.js';
-import { renderMeuTime } from '../js/ui/meuTime.js';
+import { renderMeuTime, fraseMomento, daComp, descricaoFormula } from '../js/ui/meuTime.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -276,4 +276,58 @@ test('cabeçalho com empates imprime as posições reais', () => {
   assert.match(paginaCom(c, 'Galo'), /para passar o Grêmio \(5º\)/);
   assert.match(paginaCom(c, 'Grêmio'), /do Athletico \(7º\)/);
   assert.match(paginaCom(c, 'Internacional'), /do Flamengo \(5º\)/);
+});
+
+test('frase do momento ao sair de um empate na liderança', () => {
+  const m = { de: 1, para: 1, distanciaAntes: 0, distanciaDepois: -36, alvo: 'Athletico' };
+  const f = fraseMomento(m);
+  assert.match(f, /assumiu a liderança sozinho/i);
+  assert.match(f, /abriu 36 pts de vantagem sobre o Athletico/);
+  assert.doesNotMatch(f, /ampliou|de 0 para|Seguiu em 1º/);
+});
+
+test('frase do momento: quem já liderava sozinho amplia a vantagem', () => {
+  const f = fraseMomento({ de: 1, para: 1, distanciaAntes: -10, distanciaDepois: -40, alvo: 'Santos' });
+  assert.match(f, /Seguiu em 1º e ampliou a vantagem sobre o Santos, o 2º na época, de 10 para 40 pts/);
+});
+
+test('com empates no primeiro ano, nenhum momento diz "de 0 para"', () => {
+  const c = cfgComEmpates();
+  for (const clube of CLUBES) assert.doesNotMatch(paginaCom(c, clube), /de 0 para/);
+});
+
+test('contração do nome da competição (do/da/dos)', () => {
+  assert.equal(daComp('br'), 'do Brasileirão');
+  assert.equal(daComp('lib'), 'da Libertadores');
+  assert.equal(daComp('cb'), 'da Copa do Brasil');
+  assert.equal(daComp('sul'), 'da Sul-Americana');
+  assert.equal(daComp('mun'), 'do Mundial');
+  assert.equal(daComp('est'), 'dos estaduais');
+  assert.equal(daComp('tor'), 'da torcida');
+});
+
+test('frase de composição usa a contração certa', () => {
+  const html = paginaCom(cfgComEmpates(), 'Grêmio');
+  assert.match(html, /dos pontos que o Grêmio soma vêm do Mundial\./);
+  assert.doesNotMatch(html, /vêm de [A-Z]/);
+  assert.doesNotMatch(paginaCom(cfg, 'Galo'), /vêm de [A-Z]/);
+});
+
+test('descrição das variantes cita a torcida quando ela está ligada', () => {
+  const ligada = configPadrao(base);
+  assert.match(descricaoFormula('Só nacionais', ligada), /torcida/);
+  assert.match(descricaoFormula('Só internacionais', ligada), /torcida/);
+  assert.match(descricaoFormula('Só nacionais', ligada), /estaduais/);
+  assert.doesNotMatch(descricaoFormula('Só internacionais', ligada), /estaduais/);
+  const sem = configPadrao(base);
+  sem.torcida.ligado = false;
+  assert.doesNotMatch(descricaoFormula('Só nacionais', sem), /torcida/);
+  assert.doesNotMatch(descricaoFormula('Só internacionais', sem), /torcida/);
+  assert.match(paginaCom(ligada, 'Galo'), /Só internacionais<\/b><small>[^<]*torcida/);
+});
+
+test('seta da posição: lida como "de Xº para Yº"', () => {
+  const html = paginaCom(cfg, 'Galo');
+  assert.match(html, /<span class="mt-seta" aria-hidden="true">→<\/span><span class="mt-sr">para<\/span>/);
+  assert.doesNotMatch(html, /mt-seta" aria-label/);
 });
