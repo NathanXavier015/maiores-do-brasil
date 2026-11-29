@@ -27,9 +27,10 @@ export function htmlTabelaPosicoes({ linha, destaques, base, anoMarcado }) {
   const marca = (ano) => (ano === anoMarcado ? ' tp-marcado' : '');
 
   const cabeca = anos.map((ano) => {
-    const rotulado = !compacta || ano % 5 === 0;
+    // O ano marcado ganha rótulo sempre (em destaque, por cima dos vizinhos).
+    const rotulado = !compacta || ano % 5 === 0 || ano === anoMarcado;
     return `<th scope="col" class="tp-ano${marca(ano)}" data-ano="${ano}">`
-      + `<span class="${rotulado ? 'tp-rot' : 'vh'}">${ano}</span></th>`;
+      + (rotulado ? `<span class="tp-rot"><span>${ano}</span></span>` : `<span class="vh">${ano}</span>`) + '</th>';
   }).join('');
 
   const corpo = porAno.at(-1).map((final) => {

@@ -38,12 +38,12 @@ test('célula com a posição, a cor da faixa e a dica', () => {
 test('muitos anos: tabela compacta, rótulo a cada 5 anos', () => {
   const h = html(tudo);
   assert.match(h, /<table class="tp tp-compacta"/);
-  assert.match(h, /data-ano="1965"[^>]*><span class="tp-rot">1965<\/span>/);
+  assert.match(h, /data-ano="1965"[^>]*><span class="tp-rot"><span>1965<\/span><\/span>/);
   assert.match(h, /data-ano="1966"[^>]*><span class="vh">1966<\/span>/);
   const m = html(medio);
   assert.match(m, /<table class="tp"/);
   assert.equal(contar(m, /<th [^>]*data-ano="/g), 17);
-  assert.match(m, /data-ano="2004"[^>]*><span class="tp-rot">2004<\/span>/, 'poucos anos: todos rotulados');
+  assert.match(m, /data-ano="2004"[^>]*><span class="tp-rot"><span>2004<\/span><\/span>/, 'poucos anos: todos rotulados');
 });
 
 test('destaque e ano marcado', () => {
