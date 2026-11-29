@@ -94,9 +94,10 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
     const d = (posPadrao.get(l.clube) ?? l.posicao) - l.posicao;
     const nome = escaparHtml(l.clube);
     const aberto = estado.abertoClube === l.clube;
-    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}" tabindex="0" data-clube="${nome}" aria-expanded="${aberto}">`
+    const meu = estado.meuTime === l.clube;
+    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}${meu ? ' meu' : ''}" tabindex="0" data-clube="${nome}" aria-expanded="${aberto}">`
       + `<td class="pos">${l.posicao}</td>`
-      + `<td class="l club"><div class="clube">${htmlEscudo(base.clubes.get(l.clube))}<span class="nome">${nome}</span>${seta(d)}</div></td>`;
+      + `<td class="l club"><div class="clube">${htmlEscudo(base.clubes.get(l.clube))}<span class="nome">${nome}</span>${meu ? '<span class="coracao" role="img" aria-label="Seu time do coração">♥</span>' : ''}${seta(d)}</div></td>`;
     if (contagens) {
       const { titulos, vices, outras } = l.contagem;
       h += `<td>${titulos}</td><td class="hide-s">${vices}</td><td class="hide-s">${outras}</td>`;

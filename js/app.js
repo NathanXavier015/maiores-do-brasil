@@ -1,10 +1,9 @@
 // Estado da página, carga inicial da base e ligação entre cartões, abas, filtros, tabela, linha do tempo e painel da fórmula.
 import { carregarBase } from './dados.js';
 import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from './config.js';
-import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS } from './armazenamento.js';
+import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS, CHAVE_TIME } from './armazenamento.js';
 import { calcularRanking } from './calculo.js';
 import { calcularLinhaDoTempo } from './linhaDoTempo.js';
-import { escaparHtml } from './escudos.js';
 import { normalizarIntervalo } from './periodos.js';
 import { renderCartoes } from './ui/cartoes.js';
 import { renderFiltros } from './ui/filtros.js';
@@ -14,6 +13,8 @@ import { renderTabela } from './ui/tabela.js';
 import { renderFormula } from './ui/formula.js';
 import { renderAcoes, copiarLink } from './ui/acoes.js';
 import { abrirCompartilhar } from './ui/compartilhar.js';
+import { abrirEscolhaDeTime } from './ui/meuTimeEscolha.js';
+import { escaparHtml, htmlEscudo } from './escudos.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
 
@@ -33,7 +34,8 @@ const estado = {
   deAmigo: false, // mostrando a fórmula de um link compartilhado ainda não adotada
   visao: { competicao: 'todas', modo: 'tudo', periodo: 0 },
   abertoClube: null,
-  aba: 'ranking', // 'ranking' | 'linha'
+  aba: 'ranking', // 'ranking' | 'linha' | 'meu-time' (esta só com time escolhido)
+  meuTime: null, // nome do clube do coração (persistido em mdb-time) ou null
   destaques: null, // clubes destacados na linha do tempo; null até o leitor escolher (aí, os 3 primeiros do último ano do período)
   anoMarcado: null, // ano marcado na linha do tempo (régua, corrida, teclado, toque ou célula); null até usar
   anoSobMouse: null, // ano sob o mouse no gráfico de linhas (mostrado no lugar do marcado)
@@ -178,7 +180,8 @@ function renderLinha() {
   // Ano fora do período escolhido deixa de valer.
   if (!linha.anos.includes(estado.anoMarcado)) estado.anoMarcado = null;
   if (!linha.anos.includes(estado.anoSobMouse)) estado.anoSobMouse = null;
-  const destaques = estado.destaques ?? linha.porAno.at(-1).slice(0, 3).map((l) => l.clube);
+  // Até o leitor escolher: os 3 primeiros do último ano, mais o time do coração.
+  const destaques = estado.destaques ?? [...new Set([...linha.porAno.at(-1).slice(0, 3).map((l) => l.clube), ...(estado.meuTime ? [estado.meuTime] : [])])];
   renderLinhaDoTempo($('linha'), linha, {
     destaques,
     anoMarcado: estado.anoMarcado,
@@ -198,14 +201,49 @@ function aoMudarLinha(mudanca) {
   restaurarFoco(foco);
 }
 
+// Rótulo do controle do cabeçalho: mostra o time escolhido.
+function renderControleTime() {
+  $('meu-time-controle').innerHTML = estado.meuTime
+    ? `<span aria-hidden="true">♥</span> ${escaparHtml(estado.meuTime)}`
+    : 'Meu time do coração';
+  $('meu-time-controle').setAttribute('aria-label', estado.meuTime ? `Meu time do coração: ${estado.meuTime}. Trocar` : 'Meu time do coração');
+}
+
+// Conteúdo da aba "Meu time": por ora só o título (a análise é montada em cima deste contêiner).
+function renderMeuTime() {
+  const clube = estado.base.clubes.get(estado.meuTime);
+  $('meu-time').innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${escaparHtml(clube.nome)}</span></h2>`;
+}
+
+// Escolher (ou remover, com null) o time do coração. Na primeira escolha, a página vai para a aba "Meu time".
+function escolherTime(nome) {
+  const primeira = !estado.meuTime && nome;
+  estado.meuTime = nome;
+  gravar(CHAVE_TIME, nome);
+  if (primeira) estado.aba = 'meu-time';
+  renderizar();
+}
+
+function ligarEscolhaDeTime() {
+  document.querySelector('[data-acao="meu-time"]').addEventListener('click', () => {
+    abrirEscolhaDeTime({
+      clubes: [...estado.base.clubes.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+      atual: estado.meuTime,
+      aoEscolher: escolherTime,
+    });
+  });
+}
+
 function renderizar() {
   const foco = lembrarFoco();
   // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram).
   pararCorrida($('linha'));
   const { base, cfg } = estado;
+  if (estado.aba === 'meu-time' && !estado.meuTime) estado.aba = 'ranking';
   const naLinha = estado.aba === 'linha';
-  // O período não se aplica à linha do tempo: lá os cartões mostram toda a história.
-  const visao = naLinha ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
+  const noMeuTime = estado.aba === 'meu-time';
+  // O período não se aplica à linha do tempo nem ao Meu time: lá os cartões mostram toda a história.
+  const visao = naLinha || noMeuTime ? { ...estado.visao, modo: 'tudo', periodo: 0 } : estado.visao;
   const linhas = calcularRanking(base, cfg, visao);
   const linhasPadrao = calcularRanking(base, configPadrao(base), visao);
 
@@ -222,10 +260,15 @@ function renderizar() {
     estado.visao = novaVisao;
     renderizar();
   });
-  $('painel-ranking').hidden = naLinha;
+  $('filtros').hidden = noMeuTime;
+  $('painel-ranking').hidden = naLinha || noMeuTime;
   $('linha').hidden = !naLinha;
+  $('meu-time').hidden = !noMeuTime;
+  renderControleTime();
   if (naLinha) {
     renderLinha();
+  } else if (noMeuTime) {
+    renderMeuTime();
   } else {
     renderTabela($('ranking'), linhas, linhasPadrao, estado, (clube) => {
       estado.abertoClube = estado.abertoClube === clube ? null : clube;
@@ -279,6 +322,9 @@ function mostrarBaseComErro() {
 
 // O link (#f=...) prevalece sobre o que estava salvo neste navegador.
 function carregarInicial() {
+  // Time salvo que não existe mais na base (ou armazenamento bloqueado): sem time, sem erro.
+  const time = ler(CHAVE_TIME);
+  if (typeof time === 'string' && estado.base.clubes.has(time)) estado.meuTime = time;
   const link = /^#f=(.*)$/.exec(location.hash);
   if (link) {
     const { cfg, ok } = decodificarConfig(link[1], estado.base);
@@ -330,6 +376,7 @@ async function iniciar() {
     estado.base = base;
     estado.cfg = configPadrao(base);
     carregarInicial();
+    ligarEscolhaDeTime();
     renderizar();
   } catch {
     mostrarBaseComErro();

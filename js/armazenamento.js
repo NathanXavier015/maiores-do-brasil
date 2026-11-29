@@ -1,5 +1,6 @@
 // Único ponto de acesso ao localStorage: tudo em JSON e sempre em try/catch, para o app funcionar sem armazenamento.
 export const CHAVE_ATUAL = 'mdb-atual'; // { nome, cfg }
+export const CHAVE_TIME = 'mdb-time'; // nome do clube do coração
 export const CHAVE_SALVAS = 'mdb-salvas'; // { [nome]: cfg }
 
 export function ler(chave) {
