@@ -23,7 +23,9 @@ const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua 
 const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
 const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse numa célula para ver os pontos daquele ano '
   + 'e clique (ou toque) para ver o que mudou; com a tabela focada, as setas ← → andam um ano, ↑ ↓ trocam o clube e Enter abre o detalhe.';
-const CONVITE = { ponteiro: 'Clique para ver o que mudou', teclado: 'Enter mostra o que mudou' };
+const CONVITE = { ponteiro: 'Clique para ver o que mudou', toque: 'Toque para ver o que mudou', teclado: 'Enter mostra o que mudou' };
+// Aparelho sem mouse (celular, tablet): os convites dizem "Toque".
+const semMouse = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 const PERTO_DO_PONTO = 14; // px na vertical: clique nas linhas a essa distância de um clube abre o detalhe dele
 const VISOES = [['tabela', 'Tabela de posições'], ['linhas', 'Linhas']];
 
@@ -129,12 +131,15 @@ function htmlControles(op, base) {
 }
 
 // "Ano 1990" e, para cada destacado, "Clube — 3º (123 pts)", na ordem das posições daquele ano.
-// foco: clube escolhido pelo teclado (realçado); convite: como abrir o detalhe ('ponteiro' ou 'teclado').
+// foco: clube escolhido pelo teclado (realçado); convite: como abrir o detalhe ('ponteiro', 'toque' ou 'teclado').
 function htmlQuadro(linha, i, destaques, base, foco, convite) {
   const ranking = linha.porAno[i].filter((l) => destaques.includes(l.clube));
   const itens = ranking.map((l) => `<li${l.clube === foco ? ' class="lt-quadro-foco"' : ''}>${htmlEscudo(base.clubes.get(l.clube), 16)}`
     + `<span><b>${escaparHtml(l.clube)}</b> — ${l.posicao}º (${formatarPontos(l.total)} pts)</span></li>`).join('');
-  const dica = convite === 'teclado' ? '↑ ↓ escolhem o clube; Enter mostra o que mudou' : 'Clique num ponto para ver o que mudou';
+  const dica = {
+    teclado: '↑ ↓ escolhem o clube; Enter mostra o que mudou',
+    toque: 'Toque num ponto para ver o que mudou',
+  }[convite] ?? 'Clique num ponto para ver o que mudou';
   return `<div class="lt-quadro-ano">Ano ${linha.anos[i]}</div>`
     + (itens ? `<ul>${itens}</ul><p class="lt-quadro-dica">${dica}</p>` : '<p>Escolha clubes abaixo para ver as posições.</p>');
 }
@@ -196,7 +201,7 @@ function mostrarDica(el, alvo, dono, teclado = false) {
   if (alvo.matches('td')) {
     const convite = document.createElement('small');
     convite.className = 'lt-dica-convite';
-    convite.textContent = teclado ? CONVITE.teclado : CONVITE.ponteiro;
+    convite.textContent = teclado ? CONVITE.teclado : semMouse() ? CONVITE.toque : CONVITE.ponteiro;
     dica.append(convite);
   }
   dica.hidden = false;
@@ -275,7 +280,7 @@ function renderTabela(el, linha, estado, base, aoMudar) {
       return;
     }
     const td = e.target.closest('td[data-ano]');
-    if (!td) return;
+    if (!td || e.button !== 0) return;
     // Clique ou toque numa célula marca o ano e abre o "Detalhe do ano" daquele clube; o mouse continua com a dica
     // (some quando ele sai), o toque não abre dica por cima do painel.
     const ano = Number(td.dataset.ano);
@@ -379,10 +384,12 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
     return lista.includes(clubeDoTeclado.get(el)) ? clubeDoTeclado.get(el) : lista[0] ?? null;
   };
   const doTeclado = anoSobMouse === null && quadroDoTeclado.get(el) === true;
+  // Quadro sem mouse em cima e sem teclado: veio de um toque.
+  const convite = doTeclado ? 'teclado' : anoSobMouse === null || semMouse() ? 'toque' : 'ponteiro';
   if (iQuadro < 0) {
     quadro.replaceChildren();
   } else {
-    quadro.innerHTML = htmlQuadro(linha, iQuadro, destaques, base, doTeclado ? clubeEscolhido(iQuadro) : null, doTeclado ? 'teclado' : 'ponteiro');
+    quadro.innerHTML = htmlQuadro(linha, iQuadro, destaques, base, doTeclado ? clubeEscolhido(iQuadro) : null, convite);
     if (estreito) quadro.style.left = '';
     else posicionarQuadro(quadro, caixa, g.x(iQuadro));
   }
@@ -405,6 +412,7 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
   // Mouse passando só mostra o ano; clique, toque e arrasto com o dedo marcam (e levam a régua junto).
   // O quadro do mouse some quando ele sai; o do toque fica até um toque fora, Esc ou a régua/corrida mudar o ano.
   caixa.onpointerdown = (e) => {
+    if (e.button !== 0) return; // botão direito ou do meio: nem marca o ano nem abre o detalhe
     const ano = anoNoPonteiro(e);
     const mouse = e.pointerType === 'mouse';
     // No toque, sem os eventos de mouse de compatibilidade (o mousedown deles tiraria o foco do painel aberto
@@ -423,6 +431,7 @@ function renderLinhas(el, linha, estado, base, aoMudar) {
   caixa.onpointerup = (e) => {
     const inicio = pressionado.get(el);
     pressionado.delete(el);
+    if (e.button !== 0) return;
     const ano = anoNoPonteiro(e);
     const clube = clubeNoPonteiro(e, ano);
     if (!inicio || !clube || inicio.ano !== ano || inicio.clube !== clube) return;

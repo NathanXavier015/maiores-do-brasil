@@ -11,14 +11,18 @@ import { rotuloEvento } from './rotulos.js';
 
 const chave = (e) => `${e.comp}|${e.ano}|${e.tipo}`;
 
-// Clubes que estavam à frente e ficaram atrás (passou) e o contrário (passaram), pelos totais.
+// Pelos totais: quem estava à frente ou empatado e ficou atrás (passou), o contrário (passaram) e quem dividia a
+// posição no ano anterior. Com todos empatados em N−1 (ex.: início de "Só dentro do período"), ninguém "passou".
 function ultrapassagens(antes, depois, clube) {
   const totalAntes = new Map(antes.map((l) => [l.clube, l.total]));
   const eu = { antes: totalAntes.get(clube), depois: depois.find((l) => l.clube === clube).total };
   const outros = depois.filter((l) => l.clube !== clube);
+  const todosEmpatadosAntes = antes.every((l) => l.total === antes[0].total);
   return {
-    passou: outros.filter((l) => totalAntes.get(l.clube) > eu.antes && l.total < eu.depois).map((l) => l.clube),
-    passaram: outros.filter((l) => totalAntes.get(l.clube) < eu.antes && l.total > eu.depois).map((l) => l.clube),
+    todosEmpatadosAntes,
+    empatadosAntes: todosEmpatadosAntes ? [] : antes.filter((l) => l.clube !== clube && l.total === eu.antes).map((l) => l.clube),
+    passou: todosEmpatadosAntes ? [] : outros.filter((l) => totalAntes.get(l.clube) >= eu.antes && l.total < eu.depois).map((l) => l.clube),
+    passaram: todosEmpatadosAntes ? [] : outros.filter((l) => totalAntes.get(l.clube) <= eu.antes && l.total > eu.depois).map((l) => l.clube),
   };
 }
 

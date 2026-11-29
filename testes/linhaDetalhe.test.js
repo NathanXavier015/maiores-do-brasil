@@ -5,6 +5,7 @@ import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { configPadrao } from '../js/config.js';
 import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { detalharAno } from '../js/linhaDetalhe.js';
+import { htmlDetalhe, valoresExibidos } from '../js/ui/linhaDetalhe.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -154,8 +155,9 @@ test('quem passou e quem ultrapassou', () => {
       const d = detalharAno(base, cfg, 'todas', {}, clube, ano);
       const antes = new Map(d.ranking.antes.map((l) => [l.clube, l.total]));
       const depois = new Map(d.ranking.depois.map((l) => [l.clube, l.total]));
-      for (const c of d.passou) assert.ok(antes.get(c) > d.antes.total && depois.get(c) < d.depois.total, `${clube} passou ${c} em ${ano}`);
-      for (const c of d.passaram) assert.ok(antes.get(c) < d.antes.total && depois.get(c) > d.depois.total, `${c} passou ${clube} em ${ano}`);
+      // Quem estava à frente ou empatado e ficou atrás (passou); o contrário (passaram).
+      for (const c of d.passou) assert.ok(antes.get(c) >= d.antes.total && depois.get(c) < d.depois.total, `${clube} passou ${c} em ${ano}`);
+      for (const c of d.passaram) assert.ok(antes.get(c) <= d.antes.total && depois.get(c) > d.depois.total, `${c} passou ${clube} em ${ano}`);
       assert.ok(!d.passou.includes(clube) && !d.passaram.includes(clube));
     }
   }
@@ -180,4 +182,70 @@ test('ano fora do período ou clube desconhecido: null', () => {
   assert.equal(detalharAno(base, cfg, 'todas', { de: 2003, ate: 2019 }, 'Galo', 2020), null);
   assert.equal(detalharAno(base, cfg, 'todas', {}, 'Galo', 1950), null);
   assert.equal(detalharAno(base, cfg, 'todas', {}, 'Ninguém', 2000), null);
+});
+
+// Empates no ano anterior: todos empatados (início de "Só dentro do período") ou uma posição dividida.
+const texto = (d) => htmlDetalhe(d, base).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+test('todos empatados no ano anterior: sem "subiu/caiu" e sem listas', () => {
+  const op = { de: 2001, desde: 2001, incluirEstaduais: false, incluirTorcida: false };
+  for (const clube of CLUBES) {
+    const d = detalharAno(base, cfg, 'todas', op, clube, 2001);
+    assert.equal(d.todosEmpatadosAntes, true);
+    assert.deepEqual([d.passou, d.passaram], [[], []], clube);
+    const t = texto(d);
+    assert.match(t, new RegExp(`Todos começaram empatados; terminou o ano em ${d.depois.posicao}º\\.`), clube);
+    assert.doesNotMatch(t, /Caiu|Subiu|Manteve|passou|ultrapassado/, clube);
+  }
+  // 1961 sem extras: antes de 1961 todos têm 0.
+  const semExtras = { incluirEstaduais: false, incluirTorcida: false };
+  assert.match(texto(detalharAno(base, cfg, 'todas', semExtras, 'Santos', 1961)), /Todos começaram empatados; terminou o ano em 1º\./);
+});
+
+test('posição dividida no ano anterior: "Estava empatado em Pº"', () => {
+  let vistos = 0;
+  for (let ano = 1962; ano <= 2025; ano++) {
+    for (const clube of CLUBES) {
+      const d = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, clube, ano);
+      if (d.todosEmpatadosAntes || !d.empatadosAntes.length) continue;
+      vistos++;
+      const t = texto(d);
+      assert.match(t, new RegExp(`Estava empatado em ${d.antes.posicao}º com `), `${clube} ${ano}`);
+      assert.doesNotMatch(t, /Caiu \d|Subiu \d/, `${clube} ${ano}`);
+    }
+  }
+  assert.ok(vistos > 0, 'há casos de posição dividida');
+});
+
+// Na tela, as partes arredondadas somam o total arredondado (fórmulas com números quebrados).
+test('valores exibidos fecham a conta mesmo com fórmula fracionária', () => {
+  const frac = configPadrao(base);
+  frac.pesoHistorico.pesos = [1.37, 1.21, 1.05, 1, 1, 1, 1];
+  frac.pontos.br.campeao = 12.35;
+  const r = (x) => Math.round(x * 10);
+  // Caso que não fechava arredondando cada parte sozinha: 8,2 + (−4,0) ≠ 4,3.
+  const cor = detalharAno(base, frac, 'todas', {}, 'Corinthians', 2009);
+  assert.notEqual(r(cor.conquistas.total) + r(cor.reajuste.total), r(cor.variacao));
+  const somaD = (lista) => lista.reduce((s, x) => s + Math.round(x * 10), 0);
+  for (const clube of CLUBES) {
+    for (let ano = 1961; ano <= 2025; ano++) {
+      for (const op of [{}, { de: 2001, desde: 2001 }]) {
+        const d = detalharAno(base, frac, 'todas', op, clube, ano);
+        if (!d) continue;
+        const v = valoresExibidos(d);
+        const rot = `${clube} ${ano}`;
+        assert.equal(Math.round(v.variacao * 10), Math.round(v.depois * 10) - Math.round(v.antes * 10), `${rot}: variação = depois − antes`);
+        assert.equal(Math.round(v.conquistas * 10) + Math.round(v.reajuste * 10), Math.round(v.variacao * 10), `${rot}: partes`);
+        assert.equal(somaD(v.itens), Math.round(v.conquistas * 10), `${rot}: itens`);
+        assert.equal(somaD(v.grupos.map((g) => g.pontos)), Math.round(v.reajuste * 10), `${rot}: grupos`);
+        for (const g of v.grupos) assert.equal(somaD(g.itens), Math.round(g.pontos * 10), `${rot}: subitens`);
+        for (const x of [v.antes, v.depois, v.variacao, v.conquistas, v.reajuste, ...v.itens]) {
+          assert.equal(Math.round(x * 10) / 10, x, `${rot}: uma casa decimal`);
+        }
+      }
+    }
+  }
+  const t = texto(cor);
+  const v = valoresExibidos(cor);
+  assert.equal(Math.round(v.conquistas * 10) + Math.round(v.reajuste * 10), Math.round(v.variacao * 10));
+  assert.match(t, /Variação \+4,3 pts/);
 });

@@ -646,6 +646,7 @@ async function verificarDicasNoToque(browser, url) {
   };
   await tocarEntreLinhas();
   assert.equal(await quadro(page).isVisible(), true, 'toque no gráfico mostra o quadro');
+  assert.match(await quadro(page).innerText(), /Toque num ponto para ver o que mudou/, 'no toque, o convite diz "Toque"');
   assert.equal(await page.locator('#linha .lt-detalhe').isVisible(), false, 'longe dos pontos não abre o detalhe');
   const marcado = (await anos(page)).grafico;
   await tocarFora();
@@ -671,6 +672,11 @@ async function verificarDetalhe(browser, url) {
   await galo71.scrollIntoViewIfNeeded();
   await galo71.hover();
   assert.match(await dica(page).innerText(), /Clique para ver o que mudou/, 'dica convida a clicar');
+
+  // Botão direito numa célula não abre o painel.
+  await galo71.click({ button: 'right' });
+  await page.keyboard.press('Escape');
+  assert.equal(await painel(page).isVisible(), false, 'botão direito na célula não abre o detalhe');
 
   // Clique numa célula: painel com título, foco nele e a conta do ano.
   await galo71.click();
@@ -728,11 +734,20 @@ async function verificarDetalhe(browser, url) {
   await preset(page, 'seculo');
   assert.equal(await painel(page).isVisible(), false, 'ano fora do período fecha o painel');
 
-  // Linhas: clique num ponto de um destacado abre o painel desse clube e ano.
+  // Linhas: clique num ponto de um destacado abre o painel desse clube e ano (o direito e o do meio, não).
   await visao(page, 'linhas');
   await grafico(page).waitFor();
   const ponto = grafico(page).locator('circle.gl-ponto[data-clube="São Paulo"][data-ano="2005"]');
   await ponto.scrollIntoViewIfNeeded();
+  await ponto.hover();
+  assert.match(await quadro(page).innerText(), /Clique num ponto para ver o que mudou/, 'com mouse, o convite diz "Clique"');
+  const marcadoAntes = (await anos(page)).regua;
+  for (const button of ['right', 'middle']) {
+    await ponto.click({ button });
+    assert.equal(await painel(page).isVisible(), false, `botão ${button} não abre o detalhe`);
+    assert.equal((await anos(page)).regua, marcadoAntes, `botão ${button} não marca o ano`);
+  }
+  await page.keyboard.press('Escape'); // fecha o menu de contexto, se houver
   await ponto.click();
   await painel(page).waitFor();
   assert.match(await painel(page).innerText(), /São Paulo em 2005/, 'ponto das linhas abre o detalhe');
