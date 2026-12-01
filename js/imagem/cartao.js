@@ -6,7 +6,7 @@ import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, numer
 export const FORMATOS = { story: { w: 1080, h: 1920, lista: 10 }, post: { w: 1080, h: 1350, lista: 8 } };
 export const MAX_DIFERENCAS = 3;
 
-const COR = {
+export const COR = {
   topo: '#0E7A46', meio: '#0A6B3C', fundo: '#04351F',
   texto: '#F4F8F3', suave: 'rgba(244,248,243,.74)', fraco: 'rgba(244,248,243,.5)',
   linha: 'rgba(255,255,255,.08)', painel: 'rgba(2,30,17,.42)',
@@ -14,16 +14,16 @@ const COR = {
   sobe: '#8FE8B2', desce: '#FF9C91',
 };
 const MEDALHA = [COR.ouro, COR.prata, COR.bronze];
-const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
-const CORPO = '"Barlow", system-ui, sans-serif';
-const ENDERECO_PADRAO = 'nathanxavier015.github.io/maiores-do-brasil';
+export const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
+export const CORPO = '"Barlow", system-ui, sans-serif';
+export const ENDERECO_PADRAO = 'nathanxavier015.github.io/maiores-do-brasil';
 const ASSINATURA = 'por @nathanxavier015';
 const LEGENDA = 'Esse foi o meu ranking final e minhas configurações';
 // Contorno do escudo provisório (mesmo desenho de htmlEscudo), em viewBox 40×46.
 const ESCUDO = 'M20 2 L37 7 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V7 Z';
 const FAIXA_ESCUDO = 'M3 30 C8 31 32 31 37 30 C35 35 29 40 20 44 C11 40 5 35 3 30Z';
 
-const fonte = (peso, tam, familia = COND) => `${peso} ${tam}px ${familia}`;
+export const fonte = (peso, tam, familia = COND) => `${peso} ${tam}px ${familia}`;
 
 export async function carregarFontes() {
   if (typeof document === 'undefined' || !document.fonts?.load) return;
@@ -52,7 +52,7 @@ export function carregarImagem(src) {
 }
 
 // Texto que cabe em `largura`: diminui a fonte até `min`; se ainda não couber, corta com reticências.
-function encaixar(ctx, texto, largura, peso, max, min, familia = COND) {
+export function encaixar(ctx, texto, largura, peso, max, min, familia = COND) {
   let tam = max;
   ctx.font = fonte(peso, tam, familia);
   while (tam > min && ctx.measureText(texto).width > largura) {
@@ -67,7 +67,7 @@ function encaixar(ctx, texto, largura, peso, max, min, familia = COND) {
   return { texto: t, tam };
 }
 
-function escrever(ctx, texto, x, y, { largura = Infinity, peso = 700, max = 40, min = 28, familia = COND, cor = COR.texto, alinhar = 'left' } = {}) {
+export function escrever(ctx, texto, x, y, { largura = Infinity, peso = 700, max = 40, min = 28, familia = COND, cor = COR.texto, alinhar = 'left' } = {}) {
   const e = encaixar(ctx, texto, largura, peso, max, min, familia);
   ctx.fillStyle = cor;
   ctx.textAlign = alinhar;
@@ -98,12 +98,13 @@ function numeroTabular(ctx, texto, xDir, y, max, largura, cor) {
   }
 }
 
-function retangulo(ctx, x, y, w, h, r) {
+export function retangulo(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
 }
 
-function fundo(ctx, w, h, centroY) {
+// opcoes.centro: false desenha só as faixas e a moldura (sem o círculo e a linha do meio-campo).
+export function fundo(ctx, w, h, centroY, { centro = true } = {}) {
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, COR.topo);
   g.addColorStop(0.45, COR.meio);
@@ -124,6 +125,10 @@ function fundo(ctx, w, h, centroY) {
   ctx.strokeStyle = COR.linha;
   ctx.lineWidth = 4;
   ctx.strokeRect(34, 34, w - 68, h - 68);
+  if (!centro) {
+    ctx.restore();
+    return;
+  }
   ctx.beginPath();
   ctx.moveTo(34, centroY);
   ctx.lineTo(w - 34, centroY);
@@ -161,7 +166,7 @@ function escudoProvisorio(ctx, clube, x, y, w, h) {
 }
 
 // Escudo encaixado (sem distorcer) na caixa; imagem que falhou vira o escudo provisório.
-function escudo(ctx, clube, img, x, y, w, h) {
+export function escudo(ctx, clube, img, x, y, w, h) {
   if (img) {
     try {
       const iw = img.naturalWidth || 40;
@@ -452,7 +457,7 @@ function blocoFormula(ctx, difs, chaves, y, layout) {
   return y + h;
 }
 
-function rodape(ctx, endereco, y, layout) {
+export function rodape(ctx, endereco, y, layout) {
   const { w } = layout;
   ctx.font = fonte(400, 30, CORPO);
   const a = 'Monte o seu em ';
@@ -487,10 +492,10 @@ const LAYOUTS = {
 };
 
 // Nome mostrado na imagem: "(não salva)" não interessa a quem recebe.
-const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
+export const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
 
 // Pílula com o recorte (se não for o padrão) e o nome da fórmula, centralizada na linha de base `y`.
-function linhaMeta(ctx, texto, logo, y, layout) {
+export function linhaMeta(ctx, texto, logo, y, layout) {
   const { w, m } = layout;
   const larguraLogo = logo ? 52 : 0;
   const e = encaixar(ctx, texto, w - 2 * m - 48 - larguraLogo, 600, 30, 28, CORPO);

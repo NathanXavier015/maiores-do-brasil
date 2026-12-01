@@ -1,13 +1,18 @@
-// Diálogo "Compartilhar": prévia da imagem (story ou post), compartilhar a imagem, baixar e copiar o link.
-// A imagem é gerada ao abrir e ao trocar o formato; o clique só chama navigator.share (que exige o gesto do usuário).
+// Diálogo "Compartilhar": prévia das duas imagens (ranking e "Minha fórmula", story ou post), compartilhar as imagens,
+// baixar e copiar o link. As imagens são geradas ao abrir e ao trocar o formato; o clique só chama navigator.share
+// (que exige o gesto do usuário).
 import { gerarImagem } from '../imagem/cartao.js';
+import { gerarImagemFormula } from '../imagem/cartaoFormula.js';
 
 export const NOME_ARQUIVO = 'meu-ranking-maiores-do-brasil.png';
-export const MSG_BAIXADA_E_COPIADO = 'Imagem baixada e link copiado. Agora é só anexar no WhatsApp ou nas redes.';
-const MSG_BAIXADA_SEM_LINK = 'Imagem baixada. Não foi possível copiar o link sozinho: copie do campo abaixo.';
-const MSG_BAIXADA = 'Imagem baixada.';
-const MSG_GERANDO = 'Gerando imagem…';
-const MSG_ERRO = 'Não foi possível gerar a imagem. Use "Copiar link".';
+export const NOME_ARQUIVO_FORMULA = 'minha-formula-maiores-do-brasil.png';
+export const MSG_BAIXADA_E_COPIADO = 'Imagens baixadas e link copiado. Agora é só anexar no WhatsApp ou nas redes.';
+const MSG_BAIXADA_SEM_LINK = 'Imagens baixadas. Não foi possível copiar o link sozinho: copie do campo abaixo.';
+const MSG_BAIXADA = 'Imagens baixadas.';
+const MSG_FALTA_FORMULA = 'Ranking enviado. Agora compartilhe a imagem da fórmula.';
+const MSG_GERANDO = 'Gerando imagens…';
+const MSG_ERRO = 'Não foi possível gerar as imagens. Use "Copiar link".';
+const ROTULOS = { ranking: 'Ranking', formula: 'Fórmula' };
 const TITULO = 'Os maiores do Brasil';
 const FORMATOS = [['story', 'Story (1080×1920)'], ['post', 'Post (1080×1350)']];
 const TELA_ESTREITA = '(max-width: 700px)';
@@ -20,8 +25,8 @@ const local = {
   assinatura: '',
   geracao: 0, // muda junto com a assinatura: imagem de uma geração antiga não entra no cache
   dados: null, // retrato do estado tirado ao abrir o diálogo
-  cache: new Map(), // formato -> Promise<{ canvas, blob, file } | null>
-  prontas: new Map(), // formato -> { canvas, blob, file } já gerada
+  cache: new Map(), // formato -> Promise<{ ranking, formula } | null>; cada imagem { canvas, blob, file } (fórmula pode ser null)
+  prontas: new Map(), // formato -> { ranking, formula } já geradas
   ctx: null,
 };
 
@@ -37,9 +42,10 @@ function montarDialogo() {
     + '<div class="seg" role="group" aria-label="Formato da imagem">'
     + FORMATOS.map(([k, nome]) => `<button type="button" data-formato="${k}" aria-pressed="false">${nome}</button>`).join('')
     + '</div>'
-    + '<div class="dlg-previa"><p class="dlg-gerando">Gerando imagem…</p></div>'
-    + '<button type="button" class="btn primary dlg-principal" data-acao="compartilhar-imagem">Compartilhar imagem</button>'
-    + '<div class="dlg-sec"><button type="button" class="btn" data-acao="baixar-imagem">Baixar imagem</button>'
+    + `<div class="dlg-previa"><p class="dlg-gerando">${MSG_GERANDO}</p></div>`
+    + '<button type="button" class="btn primary dlg-principal" data-acao="compartilhar-imagem">Compartilhar imagens</button>'
+    + '<button type="button" class="btn primary dlg-principal" data-acao="compartilhar-formula" hidden>Compartilhar fórmula</button>'
+    + '<div class="dlg-sec"><button type="button" class="btn" data-acao="baixar-imagem">Baixar imagens</button>'
     + '<button type="button" class="btn" data-acao="copiar-link">Copiar link</button></div>'
     + '<p class="dlg-status" role="status" aria-live="polite"></p>'
     + '<div class="fx-form dlg-link" hidden><label for="link-dialogo">Copie o link</label>'
@@ -90,59 +96,83 @@ function marcarFormato() {
 }
 
 function habilitar(pronta) {
-  $('[data-acao="compartilhar-imagem"]').disabled = !pronta;
-  $('[data-acao="baixar-imagem"]').disabled = !pronta;
+  for (const acao of ['compartilhar-imagem', 'compartilhar-formula', 'baixar-imagem']) $(`[data-acao="${acao}"]`).disabled = !pronta;
 }
 
+const arquivo = (blob, nome) => new File([blob], nome, { type: 'image/png' });
+
+// As duas imagens do formato. A do ranking é obrigatória; se só a da fórmula falhar, segue com o ranking.
 function gerar(formato) {
   if (!local.cache.has(formato)) {
     const geracao = local.geracao;
     const atual = () => geracao === local.geracao;
-    const p = gerarImagem({ ...local.dados, formato }).then(({ canvas, blob }) => {
-      if (!blob) return null;
-      const r = { canvas, blob, file: new File([blob], NOME_ARQUIVO, { type: 'image/png' }), geracao };
-      if (atual()) local.prontas.set(formato, r);
-      return r;
-    }).catch(() => null).then((r) => {
+    const dados = { ...local.dados, formato };
+    const ranking = gerarImagem(dados).then(({ canvas, blob }) => (blob ? { canvas, blob, file: arquivo(blob, NOME_ARQUIVO) } : null));
+    const formula = gerarImagemFormula(dados).then(({ canvas, blob }) => (blob ? { canvas, blob, file: arquivo(blob, NOME_ARQUIVO_FORMULA) } : null))
+      .catch(() => null);
+    const p = Promise.all([ranking, formula]).then(([r, f]) => {
+      if (!r) return null;
+      const par = { ranking: r, formula: f, geracao };
+      if (atual()) local.prontas.set(formato, par);
+      return par;
+    }).catch(() => null).then((par) => {
       // Falhou: sai do cache para a próxima abertura tentar de novo.
-      if (!r && atual() && local.cache.get(formato) === p) local.cache.delete(formato);
-      return r;
+      if (!par && atual() && local.cache.get(formato) === p) local.cache.delete(formato);
+      return par;
     });
     local.cache.set(formato, p);
   }
   return local.cache.get(formato);
 }
 
-// Mostra a prévia do formato atual assim que a imagem estiver pronta.
+// Uma miniatura com legenda ("Ranking", "Fórmula").
+function figura(tipo, imagem, formato) {
+  const fig = document.createElement('figure');
+  fig.className = 'dlg-fig';
+  fig.dataset.tipo = tipo;
+  const c = imagem.canvas;
+  c.className = 'dlg-canvas';
+  c.dataset.tipo = tipo;
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', `Prévia da imagem ${tipo === 'ranking' ? 'do ranking' : 'da fórmula'} (${formato === 'story' ? 'story' : 'post'})`);
+  const legenda = document.createElement('figcaption');
+  legenda.textContent = ROTULOS[tipo];
+  fig.append(c, legenda);
+  return fig;
+}
+
+// Mostra as prévias do formato atual assim que as imagens estiverem prontas.
 async function mostrarPrevia() {
   const formato = local.formato;
   const caixa = $('.dlg-previa');
   habilitar(local.prontas.has(formato));
   if (!local.prontas.has(formato)) caixa.innerHTML = `<p class="dlg-gerando">${MSG_GERANDO}</p>`;
   const geracao = local.geracao;
-  const r = await gerar(formato);
+  const par = await gerar(formato);
   if (formato !== local.formato || geracao !== local.geracao || !local.dlg.open) return;
-  if (!r) {
+  if (!par) {
     caixa.innerHTML = `<p class="dlg-gerando">${MSG_ERRO}</p>`;
     return;
   }
-  r.canvas.className = 'dlg-canvas';
-  r.canvas.setAttribute('role', 'img');
-  r.canvas.setAttribute('aria-label', `Prévia da imagem do ranking (${formato === 'story' ? 'story' : 'post'})`);
-  caixa.replaceChildren(r.canvas);
+  caixa.replaceChildren(...[['ranking', par.ranking], ['formula', par.formula]].filter(([, img]) => img).map(([t, img]) => figura(t, img, formato)));
   habilitar(true);
 }
 
-function baixar(blob) {
+function baixar(blob, nome) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = NOME_ARQUIVO;
+  a.download = nome;
   a.hidden = true;
   local.dlg.append(a); // dentro do diálogo: fora dele a página está inerte
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function baixarTodas(par) {
+  baixar(par.ranking.blob, NOME_ARQUIVO);
+  if (par.formula) baixar(par.formula.blob, NOME_ARQUIVO_FORMULA);
 }
 
 function mostrarLinkManual(link) {
@@ -154,9 +184,9 @@ function mostrarLinkManual(link) {
   campo.select();
 }
 
-// Sem compartilhamento de arquivos: baixa a imagem e copia o link (a cópia começa ainda dentro do clique).
-function baixarECopiar(r, link) {
-  baixar(r.blob);
+// Sem compartilhamento de arquivos: baixa as imagens e copia o link (a cópia começa ainda dentro do clique).
+function baixarECopiar(par, link) {
+  baixarTodas(par);
   let copia;
   try { copia = navigator.clipboard.writeText(link); } catch { copia = Promise.reject(new Error('sem área de transferência')); }
   copia.then(() => status(MSG_BAIXADA_E_COPIADO), () => {
@@ -165,32 +195,54 @@ function baixarECopiar(r, link) {
   });
 }
 
-function podeCompartilhar(file) {
+function podeCompartilhar(files) {
   try {
-    return typeof navigator.canShare === 'function' && typeof navigator.share === 'function' && navigator.canShare({ files: [file] });
+    return typeof navigator.canShare === 'function' && typeof navigator.share === 'function' && navigator.canShare({ files });
   } catch {
     return false;
   }
 }
 
-function compartilharImagem() {
-  const r = local.prontas.get(local.formato);
-  if (!r) return;
-  const link = local.ctx.montarLink();
-  if (!podeCompartilhar(r.file)) {
-    baixarECopiar(r, link);
-    return;
-  }
+// Chama navigator.share já dentro do clique; `seFalhar` roda se der erro (desistir não conta).
+function compartilhar(files, link, seFalhar, seDer = () => status('')) {
   let envio;
   try {
-    envio = navigator.share({ files: [r.file], title: TITULO, text: mensagemDeCompartilhar(link) });
+    envio = navigator.share({ files, title: TITULO, text: mensagemDeCompartilhar(link) });
   } catch (e) {
     envio = Promise.reject(e);
   }
-  Promise.resolve(envio).then(() => status(''), (e) => {
+  Promise.resolve(envio).then(seDer, (e) => {
     if (e?.name === 'AbortError') return; // a pessoa desistiu
-    baixarECopiar(r, link);
+    seFalhar();
   });
+}
+
+// As duas imagens num compartilhamento só; se o navegador só aceita um arquivo, vai o ranking e aparece
+// "Compartilhar fórmula" para a segunda; sem compartilhamento de arquivos, baixa as duas e copia o link.
+function compartilharImagem() {
+  const par = local.prontas.get(local.formato);
+  if (!par) return;
+  const link = local.ctx.montarLink();
+  const todos = [par.ranking.file, ...(par.formula ? [par.formula.file] : [])];
+  if (podeCompartilhar(todos)) {
+    compartilhar(todos, link, () => baixarECopiar(par, link));
+  } else if (par.formula && podeCompartilhar([par.ranking.file])) {
+    $('[data-acao="compartilhar-formula"]').hidden = false;
+    compartilhar([par.ranking.file], link, () => baixarECopiar(par, link), () => status(MSG_FALTA_FORMULA));
+  } else {
+    baixarECopiar(par, link);
+  }
+}
+
+function compartilharFormula() {
+  const par = local.prontas.get(local.formato);
+  if (!par?.formula) return;
+  const link = local.ctx.montarLink();
+  if (!podeCompartilhar([par.formula.file])) {
+    baixar(par.formula.blob, NOME_ARQUIVO_FORMULA);
+    return;
+  }
+  compartilhar([par.formula.file], link, () => baixar(par.formula.blob, NOME_ARQUIVO_FORMULA));
 }
 
 function aoClicar(e) {
@@ -200,12 +252,14 @@ function aoClicar(e) {
     local.formato = b.dataset.formato;
     marcarFormato();
     status('');
+    $('[data-acao="compartilhar-formula"]').hidden = true;
     mostrarPrevia();
   } else if (b.dataset.acao === 'fechar') fechar();
   else if (b.dataset.acao === 'compartilhar-imagem') compartilharImagem();
+  else if (b.dataset.acao === 'compartilhar-formula') compartilharFormula();
   else if (b.dataset.acao === 'baixar-imagem') {
-    const r = local.prontas.get(local.formato);
-    if (r) { baixar(r.blob); status(MSG_BAIXADA); }
+    const par = local.prontas.get(local.formato);
+    if (par) { baixarTodas(par); status(MSG_BAIXADA); }
   } else if (b.dataset.acao === 'copiar-link') {
     // Fecha e segue o fluxo de sempre ("Link copiado" ou o campo do link no cabeçalho), ainda dentro do clique.
     fechar();
@@ -230,6 +284,7 @@ export function abrirCompartilhar(ctx) {
   marcarFormato();
   status('');
   $('.dlg-link').hidden = true;
+  $('[data-acao="compartilhar-formula"]').hidden = true;
   if (typeof local.dlg.showModal === 'function') local.dlg.showModal();
   else local.dlg.setAttribute('open', '');
   local.dlg.querySelector(`[data-formato="${local.formato}"]`).focus();
