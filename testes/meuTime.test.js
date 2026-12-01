@@ -186,7 +186,7 @@ test('outras fórmulas', () => {
     assert.equal(a.top3EmFormulas, a.formulas.filter((f) => f.posicao <= 3).length);
   }
   const nomes = analise('Atlético-MG').formulas.map((f) => f.nome);
-  assert.deepEqual(nomes, ['Sua fórmula', 'Padrão do autor', 'Sem peso histórico', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
+  assert.deepEqual(nomes, ['Sua fórmula', 'Fórmula do autor (padrão)', 'Sem peso da época', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
   // A fórmula do usuário não é alterada pelas variações.
   assert.deepEqual(cfg, configPadrao(base));
 });

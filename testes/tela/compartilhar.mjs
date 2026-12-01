@@ -31,7 +31,7 @@ async function verificarLink(browser, url) {
   await page.goto(url);
   await linhas(page).first().waitFor();
   assert.equal(await page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'sem faixa fora de link');
-  assert.equal(await nomeCfg(page), 'Padrão do autor');
+  assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
 
   await campoBR(page).fill('50');
   assert.equal(await totalSP(page), '1.686');
@@ -59,9 +59,9 @@ async function verificarLink(browser, url) {
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada', 'depois de recarregar, continua a fórmula adotada');
   assert.equal(await totalSP(outro.page), '1.686');
   assert.equal(await outro.page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'sem faixa ao recarregar');
-  await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Padrão do autor' });
+  await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula do autor (padrão)' });
   assert.equal(await totalSP(outro.page), '812');
-  assert.equal(await nomeCfg(outro.page), 'Padrão do autor');
+  assert.equal(await nomeCfg(outro.page), 'Fórmula do autor (padrão)');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula compartilhada' });
   assert.equal(await totalSP(outro.page), '1.686', 'salva como Fórmula compartilhada');
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
@@ -200,12 +200,12 @@ async function verificarSalvar(browser, url) {
   assert.equal(await nomeCfg(page), 'Campeão vale mais (alterada)', 'estado atual lembrado');
   assert.equal(await campoBR(page).inputValue(), '45');
   const opcoes = await page.getByLabel('Minhas fórmulas…').locator('option').allInnerTexts();
-  assert.ok(opcoes.includes('Padrão do autor') && opcoes.includes('Campeão vale mais'), `seletor: ${opcoes}`);
+  assert.ok(opcoes.includes('Fórmula do autor (padrão)') && opcoes.includes('Campeão vale mais'), `seletor: ${opcoes}`);
   await page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Campeão vale mais' });
   assert.equal(await campoBR(page).inputValue(), '50');
   assert.equal(await nomeCfg(page), 'Campeão vale mais');
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
-  assert.equal(await nomeCfg(page), 'Padrão do autor');
+  assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
   assert.equal(await totalSP(page), '812');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();

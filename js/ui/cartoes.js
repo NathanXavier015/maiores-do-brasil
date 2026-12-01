@@ -9,7 +9,7 @@ function contextoDoPodio(linha, base, visao) {
   const clube = base.clubes.get(linha.clube);
   if (visao.competicao === 'est') return clube.estaduais === 1 ? '1 título estadual' : `${clube.estaduais} títulos estaduais`;
   if (visao.competicao === 'tor') return `${formatarPontos(clube.torcida)} mi de torcedores`;
-  return `${titulos(linha)} no recorte`;
+  return `${titulos(linha)} nesta visão`;
 }
 
 function cartao(classe, rotulo, linha, base, numero, contexto) {

@@ -172,7 +172,7 @@ function porDecadaDe(eventos, base) {
   return listarDecadas(base.primeiroAno, base.ultimoAno).reverse().map((decada) => ({ decada, pontos: soma.get(decada) ?? 0 }));
 }
 
-// Era de ouro: conta todos os anos com o mesmo peso (peso histórico desligado; o resto da fórmula igual),
+// Era de ouro: conta todos os anos com o mesmo peso (peso da época desligado; o resto da fórmula igual),
 // para não puxar a janela para as décadas recentes. Pontos e títulos mostrados são dessa mesma contagem.
 function eraDeOuroDe(base, cfg, clube) {
   const semPeso = mesclarConfig(cfg, base);
@@ -242,8 +242,8 @@ function variacoes(base, cfg) {
   };
   return [
     ['Sua fórmula', cfg],
-    ['Padrão do autor', configPadrao(base)],
-    ['Sem peso histórico', variar((c) => { c.pesoHistorico.ligado = false; })],
+    ['Fórmula do autor (padrão)', configPadrao(base)],
+    ['Sem peso da época', variar((c) => { c.pesoHistorico.ligado = false; })],
     ['Sem estaduais e torcida', variar((c) => { c.estaduais.ligado = false; c.torcida.ligado = false; })],
     ['Só títulos', variar((c) => {
       for (const comp of COMPETICOES) {

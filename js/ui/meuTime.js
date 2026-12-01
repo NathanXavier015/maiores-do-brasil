@@ -18,8 +18,8 @@ export function descricaoFormula(nome, cfg) {
   const tor = cfg.torcida.ligado ? ['torcida'] : [];
   switch (nome) {
     case 'Sua fórmula': return 'Do jeito que você montou';
-    case 'Padrão do autor': return 'A fórmula original do site';
-    case 'Sem peso histórico': return 'Todos os anos valem igual';
+    case 'Fórmula do autor (padrão)': return 'A fórmula original do site';
+    case 'Sem peso da época': return 'Todos os anos valem igual';
     case 'Sem estaduais e torcida': return 'Só as competições principais, sem estaduais nem torcida';
     case 'Só títulos': return 'Vices e semifinais valem 0';
     case 'Só nacionais': return juntar(['Brasileirão', 'Copa do Brasil', ...(cfg.estaduais.ligado ? ['estaduais'] : []), ...tor]);
@@ -163,7 +163,7 @@ export function fraseMomento(m) {
 }
 
 const NOTA_EPOCA = '<p class="mt-nota">Pontos na época: o que cada resultado valia no próprio ano, com o peso da época '
-  + '(blocos de 10 anos contados a partir dele, como na Linha do tempo).</p>';
+  + 'daquele momento (como na Linha do tempo).</p>';
 
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
@@ -250,7 +250,7 @@ function composicao(a, nome) {
   const maior = positivas.reduce((m, p) => (!m || p.fracao > m.fracao ? p : m), null);
   const frase = maior ? `${Math.round(maior.fracao * 100)}% dos pontos que ${o(nome)} soma vêm ${daComp(maior.comp)}.` : '';
   return secao('composicao', 'De onde vêm os pontos', frase, corpo + decadas(a)
-    + '<p class="mt-nota">Pontos de hoje, como na aba Ranking: cada resultado com o peso histórico atual.</p>');
+    + '<p class="mt-nota">Pontos de hoje, como na aba Ranking: cada resultado com o peso da época atual.</p>');
 }
 
 function decadas(a) {
@@ -278,7 +278,7 @@ function eraDeOuro(a, nome) {
     ? `Os 10 anos mais vitoriosos d${o(nome)}, contando todos os anos com o mesmo peso: ${plural(e.titulos.length, 'título', 'títulos')} e ${pts(e.pontos)} pts.`
     : `Os 10 anos com mais pontos d${o(nome)}, contando todos os anos com o mesmo peso.`;
   return secao('era', 'Era de ouro', frase, `<div class="mt-era"><div class="mt-era-anos"><span class="mt-num">${e.de}–${e.ate}</span>`
-    + `<small>${comSinal(e.pontos)} pts na sua fórmula, sem peso histórico</small></div>${titulos}</div>`);
+    + `<small>${comSinal(e.pontos)} pts na sua fórmula, sem peso da época</small></div>${titulos}</div>`);
 }
 
 // 8. Rivais: o rival direto (mais trocas de posição na época) e o mini-ranking do estado.

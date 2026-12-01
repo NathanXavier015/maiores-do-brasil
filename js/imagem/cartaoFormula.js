@@ -13,7 +13,7 @@ const LAYOUTS = {
   post: { m: 56, pad: 22, marca: 40, titulo: 76, rotulo: 27, texto: 27, ficha: 31, detalhe: 26, exemplo: 40, valor: 28, rotuloParam: 26, vao: 12, extrasEmFichas: false, extrasLadoALado: true },
 };
 // Colunas da tabela de pontos: o índice do item em cada competição (Brasileirão: 1º..queda C; copas: campeão, vice, semi).
-const COLUNAS = ['Campeão', 'Vice', '3º/Semi', '4º', 'Queda B', 'Queda C'];
+const COLUNAS = ['Campeão', 'Vice', '3º/Semi', '4º', 'Rebaix. B', 'Rebaix. C'];
 
 const tam = (n, s) => Math.max(MIN, Math.round(n * s));
 
@@ -135,14 +135,14 @@ function secaoConta(ctx, d, img, clube, x, y, largura, s, l, desenhar) {
   const t = tam(l.texto, s);
   let yy = y + pad;
   yy += rotuloSecao(ctx, 'COMO A CONTA FUNCIONA', xi, yy, s, l, desenhar);
-  if (!l.semIntro) yy += paragrafo(ctx, 'Cada resultado (título, vice, semifinal, queda) vira pontos:', xi, yy, li, t, desenhar) + 8;
+  if (!l.semIntro) yy += paragrafo(ctx, 'Cada resultado (título, vice, semifinal, rebaixamento) vira pontos:', xi, yy, li, t, desenhar) + 8;
   yy += fichas(ctx, d.conta.fatores, '×', xi, yy, li, s, l, desenhar) + 6;
   yy += paragrafo(ctx, '= pontos de cada resultado', xi, yy, li, tam(l.texto + 3, s), desenhar, { cor: COR.verde, peso: 700, familia: COND, alinhar: 'center' }) + 4;
   for (const nota of d.conta.notas) yy += paragrafo(ctx, `• ${nota}`, xi, yy, li, tam(l.texto - 2, s), desenhar, { cor: COR.texto, peso: 600 });
   if (d.exemplo) yy += 8 + exemplo(ctx, d.exemplo, img, clube, xi, yy + 8, li, s, l, desenhar) + 4;
   yy += 10;
   if (!d.conta.extras.length) {
-    const motivo = d.conta.extrasForaDoRecorte ? 'estaduais e torcida ficam fora deste recorte' : 'estaduais e torcida não contam';
+    const motivo = d.conta.extrasForaDoRecorte ? 'estaduais e torcida ficam fora desta visão' : 'estaduais e torcida não contam';
     yy += paragrafo(ctx, `Total do clube = soma de todos os resultados (${motivo}).`, xi, yy, li, t, desenhar);
   } else if (l.extrasEmFichas) {
     yy += paragrafo(ctx, 'O total do clube no ranking soma:', xi, yy, li, t, desenhar) + 8;

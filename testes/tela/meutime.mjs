@@ -173,7 +173,7 @@ async function verificarAnalise(browser, url) {
   assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Atlético-MG 1971: +36 pts na época');
   const numeros = await painelMt(page).locator('[data-secao="momentos"] .mt-mom-num small, [data-secao="dificeis"] .mt-mom-num small').allInnerTexts();
   for (const n of numeros) assert.match(n, /pts na época$/, `todo número dos momentos diz "na época" (${n})`);
-  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso histórico/, 'era de ouro sem peso histórico');
+  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso da época/, 'era de ouro sem peso histórico');
   await semLixo(page);
 
   // Campeão do Brasileirão = 50: a análise acompanha a tabela.
@@ -298,7 +298,7 @@ async function verificarEvolucao(browser, url) {
   assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1961 a \d{4}: de 55 a [\d.]+ pts; maior ganho em 2021, \+59/);
   assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
   assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
-    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso histórico tirou 24 pts ao longo do período']);
+    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso da época tirou 24 pts ao longo do período']);
 
   // Período: "Esta década" mostra só 2021 em diante; a contagem continua acumulada (o último total não muda).
   const fim = await evo(page).locator('.evo-fim').first().textContent();

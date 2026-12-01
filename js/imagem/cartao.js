@@ -433,8 +433,8 @@ function blocoFormula(ctx, difs, chaves, y, layout) {
     escrever(ctx, t, x + 28, yy, { peso: 400, familia: CORPO, max: 32, min: 28, largura: largura - 28 });
   }
 
-  // Chaves: peso histórico, sequência, estaduais, torcida.
-  const itens = [['Peso histórico', chaves.peso], ['Sequência', chaves.sequencia], ['Estaduais', chaves.estaduais], ['Torcida', chaves.torcida]];
+  // Chaves: peso da época, bônus por sequência, estaduais, torcida.
+  const itens = [['Peso da época', chaves.peso], ['Bônus por sequência', chaves.sequencia], ['Estaduais', chaves.estaduais], ['Torcida', chaves.torcida]];
   yy += 26 + 30;
   const r = 15;
   let tam = 30;

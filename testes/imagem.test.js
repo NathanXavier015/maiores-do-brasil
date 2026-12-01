@@ -26,7 +26,7 @@ test('pontos alterados: valor novo e o padrão', () => {
 test('valores negativos e decimais em formato brasileiro', () => {
   const c = comMudanca((c) => { c.pontos.br.queda_b = -20; c.pontos.lib.semifinal = 2.5; });
   assert.deepEqual(diferencasFormula(c, padrao, base), [
-    'Queda para a Série B: −20 pts (padrão −12)',
+    'Rebaixamento para a Série B: −20 pts (padrão −12)',
     'Semifinal da Libertadores: 2,5 pts (padrão 5)',
   ]);
 });
@@ -45,7 +45,7 @@ test('ordem por impacto: competição desligada, pontos, peso, sequência, estad
   assert.deepEqual(diferencasFormula(c, padrao, base), [
     'Mundial não conta',
     'Campeão da Libertadores: 25 pts (padrão 15)',
-    'Peso histórico desligado',
+    'Peso da época desligado',
     'Bi, tri e tetra: ×3, ×4, ×5 (padrão ×2, ×3, ×4)',
     'Título estadual: 3 pts (padrão 1)',
     'Relevância internacional alterada em 3 clubes',
@@ -60,20 +60,20 @@ test('competição desligada não lista os pontos dela', () => {
 test('peso histórico: alcance e pesos por época', () => {
   const um = comMudanca((c) => { c.pesoHistorico.alcance = 'tudo'; c.pesoHistorico.pesos[0] = 5; });
   assert.deepEqual(diferencasFormula(um, padrao, base), [
-    'Peso histórico em todas as colocações',
+    'Peso da época em todas as colocações',
     'Peso de 2016–2025: 5 (padrão 3)',
   ]);
   const varios = comMudanca((c) => { c.pesoHistorico.pesos = [1, 1, 1, 1, 1, 1, 1]; });
-  assert.deepEqual(diferencasFormula(varios, padrao, base), ['Pesos por época alterados em 4 blocos']);
+  assert.deepEqual(diferencasFormula(varios, padrao, base), ['Peso da época alterado em 4 períodos']);
 });
 
 test('sequência: desligada, só títulos, multiplicadores de queda', () => {
   const desligada = comMudanca((c) => { c.sequencia.ligado = false; c.sequencia.titulos = [9, 9, 9]; });
   assert.deepEqual(diferencasFormula(desligada, padrao, base), ['Bônus por sequência desligado']);
   const titulos = comMudanca((c) => { c.sequencia.alcance = 'titulos'; c.sequencia.quedas = [1, 1, 1]; });
-  assert.deepEqual(diferencasFormula(titulos, padrao, base), ['Sequência só nos títulos']);
+  assert.deepEqual(diferencasFormula(titulos, padrao, base), ['Bônus por sequência só nos títulos']);
   const quedas = comMudanca((c) => { c.sequencia.quedas = [1, 1, 1]; });
-  assert.deepEqual(diferencasFormula(quedas, padrao, base), ['Anos seguidos na Série B: ×1, ×1, ×1 (padrão ×2, ×3, ×4)']);
+  assert.deepEqual(diferencasFormula(quedas, padrao, base), ['Temporadas seguidas fora da Série A: ×1, ×1, ×1 (padrão ×2, ×3, ×4)']);
 });
 
 test('estaduais e torcida desligados', () => {

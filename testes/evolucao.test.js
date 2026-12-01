@@ -118,7 +118,7 @@ test('destaques do Atlético-MG: maior ganho, ano mais difícil e o saldo do pes
   assert.equal(peso.tipo, 'peso');
   assert.equal(peso.valor, reajustes);
   assert.equal(peso.valor, -24, '1991 −12, 2011 −12, 2012 −6, 2017 −6 e 2025 +12');
-  assert.equal(peso.texto, 'O peso histórico tirou 24 pts ao longo do período');
+  assert.equal(peso.texto, 'O peso da época tirou 24 pts ao longo do período');
 });
 
 test('destaques respeitam a janela de anos', () => {
@@ -133,7 +133,7 @@ test('destaques respeitam a janela de anos', () => {
   assert.equal(semPerda.tipo, 'dificil');
   assert.equal(semPerda.ano, null);
   assert.equal(semPerda.texto, 'Nenhum ano com perda de pontos no período');
-  assert.equal(devolveu.texto, 'O peso histórico devolveu 12 pts ao longo do período');
+  assert.equal(devolveu.texto, 'O peso da época devolveu 12 pts ao longo do período');
 });
 
 test('destaques: rebaixamento para a C, temporada fora, ganho só de reajuste e peso desligado', () => {
@@ -143,12 +143,12 @@ test('destaques: rebaixamento para a C, temporada fora, ganho só de reajuste e 
   assert.equal(dificil.ano, 1994);
   assert.equal(dificil.texto, 'Ano mais difícil: 1994 (−72, temporada fora da Série A)');
   const [soReajuste] = destaquesDaEvolucao(cap, { de: 2014, ate: 2014, pesoLigado: true });
-  assert.equal(soReajuste.texto, 'Maior ganho: 2014 (+24, reajuste do peso histórico)');
+  assert.equal(soReajuste.texto, 'Maior ganho: 2014 (+24, reajuste do peso da época)');
   const sem = configPadrao(base);
   sem.pesoHistorico.ligado = false;
   const [, , peso] = destaquesDaEvolucao(serieDePontos(base, sem, 'Atlético-MG'), { pesoLigado: false });
   assert.equal(peso.valor, 0);
-  assert.equal(peso.texto, 'Peso histórico desligado: os resultados antigos valem sempre o mesmo');
+  assert.equal(peso.texto, 'Peso da época desligado: os resultados antigos valem sempre o mesmo');
 });
 
 test('destaques: um ano com títulos cita só os títulos; sem título, vices e semifinais com nome curto e "e mais"', () => {
@@ -202,7 +202,7 @@ test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para lei
   const dica = htmlDica(serie.find((p) => p.ano === 1991), { total: 200 }, 'Cruzeiro', 'Clique para ver o que mudou');
   assert.match(dica, /<b>1991<\/b><span>120 pts<\/span>/);
   assert.match(dica, /\+4 \/ −12 no ano <span>\(saldo −8\)<\/span>/);
-  assert.match(dica, /Reajuste do peso histórico<\/span><b>−12/);
+  assert.match(dica, /Reajuste do peso da época<\/span><b>−12/);
   assert.match(dica, /Cruzeiro: 200 pts/);
   assert.match(introEvolucao('Atlético-MG', 'Toque'), /^A linha é o total do Atlético-MG .*pontos na época.*Toque num ano para ver o que mudou\.$/);
 });
@@ -223,7 +223,7 @@ test('ajustes da revisão: texto puro no resumo, dica agrupada como as barras, e
   assert.match(introEvolucao('A & B'), /total do A & B no fim/);
   // Uma queda com pontos positivos (fórmula do leitor) fica com as quedas, como na barra vermelha.
   const p = { ano: 2000, total: 10, antes: 0, variacao: 10, conquistas: 0, quedas: 10, reajuste: 0, posicao: 1,
-    eventos: [{ comp: 'br', tipo: 'queda_b', pontos: 10, rotulo: 'Rebaixado para a Série B', ano: 2000 }] };
+    eventos: [{ comp: 'br', tipo: 'queda_b', pontos: 10, rotulo: 'Rebaixamento para a Série B', ano: 2000 }] };
   assert.match(htmlDica(p, null, null, ''), /evo-q-quedas/);
   assert.doesNotMatch(htmlDica(p, null, null, ''), /evo-q-conquistas/);
   // Resíduos de ponto flutuante não viram "+0" nem uma linha de reajuste zerada.

@@ -23,7 +23,7 @@ import { escaparHtml } from './escudos.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
 
-const PADRAO = 'Padrão do autor';
+const PADRAO = 'Fórmula do autor (padrão)';
 const NOME_COMPARTILHADA = 'Fórmula compartilhada';
 const SUFIXO_ALTERADA = ' (alterada)';
 const MSG_SALVA = 'Salva neste navegador. Guarde o link de compartilhar como backup.';
@@ -458,7 +458,8 @@ function carregarInicial() {
   const atual = ler(CHAVE_ATUAL);
   if (!atual || typeof atual.nome !== 'string' || !atual.cfg || typeof atual.cfg !== 'object') return;
   estado.cfg = mesclarConfig(atual.cfg, estado.base);
-  estado.nomeCfg = atual.nome;
+  // Nome antigo da fórmula padrão (antes de 2026-12), ainda gravado em navegadores de quem já visitou.
+  estado.nomeCfg = atual.nome === 'Padrão do autor' ? PADRAO : atual.nome;
   const nomeBase = atual.nome.endsWith(SUFIXO_ALTERADA) ? atual.nome.slice(0, -SUFIXO_ALTERADA.length) : atual.nome;
   estado.salvaAtual = nomeBase in salvas() ? nomeBase : null;
 }

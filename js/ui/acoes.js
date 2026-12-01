@@ -2,7 +2,7 @@
 // (abre o diálogo da imagem; o "Copiar link" de lá volta para copiarLink(), daqui).
 import { escaparHtml } from '../escudos.js';
 
-const PADRAO = 'Padrão do autor';
+const PADRAO = 'Fórmula do autor (padrão)';
 const local = { formAberto: false, nome: '', link: null, el: null, ctx: null };
 
 function selecionarTudo(el) {
