@@ -1,0 +1,146 @@
+// Dados do cartão "Minha fórmula" (spec, seção 8): a conta em palavras simples, um exemplo tirado do ranking da
+// pessoa e os parâmetros, com o que difere da fórmula padrão marcado como alterado. Funções puras (sem DOM).
+import { SELOS } from '../escudos.js';
+import { rotuloBloco } from '../periodos.js';
+import { rotuloEvento } from '../rotulos.js';
+import { numero } from './resumo.js';
+
+const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
+const POSICOES = {
+  br: [['campeao', '1º'], ['vice', '2º'], ['terceiro', '3º'], ['quarto', '4º'], ['queda_b', 'Queda B'], ['queda_c', 'Queda C']],
+  lib: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semi']],
+  cb: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semi']],
+  sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semi']],
+  mun: [['campeao', 'Campeão']],
+};
+const SEQ_TITULOS = ['bi', 'tri', 'tetra+'];
+const SEQ_QUEDAS = ['2º ano', '3º ano', '4º+'];
+const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
+
+const pts = (v) => `${numero(v)} ${Math.abs(v) === 1 ? 'pt' : 'pts'}`;
+const vezes = (v) => `×${numero(v)}`;
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const item = (rotulo, valor, alterado) => ({ rotulo, valor, alterado });
+// Uma linha da tabela de parâmetros: itens (rótulo + valor) ou uma nota no lugar deles.
+const linha = (rotulo, itens, { nota = '', alterado = false, comp = null } = {}) => ({ rotulo, comp, itens, nota, alterado });
+
+// Nome do passo da sequência: "tri", "tetra+" nos títulos; "3º ano" nas quedas.
+function nomeDoPasso(e) {
+  if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}º ano`;
+  return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
+}
+
+// O resultado que mais valeu para o líder do ranking, com a conta: "12 pts × peso 3 × tri ×3 = 108 pts".
+// Sem fatores além dos pontos da colocação, só "20 pts". null se o líder não tiver resultado positivo.
+export function exemploDaFormula(linhas) {
+  const lider = linhas[0];
+  if (!lider) return null;
+  const melhor = lider.eventos.filter((e) => e.pontos > 0)
+    .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null);
+  if (!melhor) return null;
+  const fatores = [pts(melhor.base)];
+  if (melhor.peso !== 1) fatores.push(`peso ${numero(melhor.peso)}`);
+  if (melhor.mult !== 1) fatores.push(`${nomeDoPasso(melhor)} ${vezes(melhor.mult)}`);
+  return {
+    clube: lider.clube,
+    comp: melhor.comp,
+    ano: melhor.ano,
+    tipo: melhor.tipo,
+    pontos: melhor.pontos,
+    resultado: `${rotuloEvento(melhor)} ${melhor.ano}`,
+    conta: fatores.length > 1 ? `${fatores.join(' × ')} = ${pts(melhor.pontos)}` : fatores[0],
+  };
+}
+
+function conta(cfg) {
+  const ph = cfg.pesoHistorico;
+  const sq = cfg.sequencia;
+  // Cada ficha leva uma explicação curta, para quem não é de matemática.
+  const fatores = [{ id: 'pontos', texto: 'Pontos da colocação', detalhe: 'tabela abaixo' }];
+  if (ph.ligado) {
+    const p = ph.pesos;
+    fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: `anos recentes ${vezes(p[0])}` });
+  }
+  if (sq.ligado) fatores.push({ id: 'sequencia', texto: 'Bônus de sequência', detalhe: `bi ${vezes(sq.titulos[0])}, tri ${vezes(sq.titulos[1])}` });
+  const extras = [];
+  if (cfg.estaduais.ligado) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
+  if (cfg.torcida.ligado) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: 'milhões × relevância' });
+  const notas = [];
+  if (!ph.ligado) notas.push('Todos os anos valem igual');
+  if (!sq.ligado) notas.push('Títulos seguidos valem o mesmo que um título');
+  return { fatores, extras, notas };
+}
+
+function parametros(cfg, padrao, base) {
+  const pontos = COMPETICOES.map((k) => {
+    const rotulo = SELOS[k].nome;
+    const mudouChave = cfg.competicoes[k] !== padrao.competicoes[k];
+    if (!cfg.competicoes[k]) return linha(rotulo, [], { nota: 'não conta', alterado: mudouChave, comp: k });
+    return linha(rotulo, POSICOES[k].map(([tipo, r]) => item(r, numero(cfg.pontos[k][tipo]), cfg.pontos[k][tipo] !== padrao.pontos[k][tipo])),
+      { alterado: mudouChave, comp: k });
+  });
+
+  const ph = cfg.pesoHistorico;
+  const php = padrao.pesoHistorico;
+  const peso = ph.ligado
+    ? linha('Peso da época', ph.pesos.map((v, i) => item(rotuloBloco(i, base.ultimoAno), vezes(v), v !== php.pesos[i])), {
+      nota: ph.alcance === 'tudo' ? 'em todas as colocações' : 'em títulos e quedas',
+      alterado: ph.alcance !== php.alcance || !php.ligado,
+    })
+    : linha('Peso da época', [], { nota: 'desligado: todos os anos valem igual', alterado: php.ligado });
+
+  const sq = cfg.sequencia;
+  const sqp = padrao.sequencia;
+  let sequencia;
+  if (!sq.ligado) sequencia = [linha('Bônus de sequência', [], { nota: 'desligado', alterado: sqp.ligado })];
+  else {
+    const titulos = linha('Títulos seguidos', sq.titulos.map((v, i) => item(SEQ_TITULOS[i], vezes(v), v !== sqp.titulos[i])),
+      { alterado: !sqp.ligado });
+    const quedas = sq.alcance === 'titulos_quedas'
+      ? linha('Anos fora da Série A', sq.quedas.map((v, i) => item(SEQ_QUEDAS[i], vezes(v), v !== sqp.quedas[i])),
+        { alterado: sq.alcance !== sqp.alcance })
+      : linha('Anos fora da Série A', [], { nota: 'sem multiplicador', alterado: sq.alcance !== sqp.alcance });
+    sequencia = [titulos, quedas];
+  }
+
+  const est = cfg.estaduais;
+  const estaduais = est.ligado
+    ? linha('Estaduais', [item('por título', pts(est.pontosPorTitulo), est.pontosPorTitulo !== padrao.estaduais.pontosPorTitulo)],
+      { alterado: !padrao.estaduais.ligado })
+    : linha('Estaduais', [], { nota: 'não conta', alterado: padrao.estaduais.ligado });
+
+  const tor = cfg.torcida;
+  let torcida;
+  if (!tor.ligado) torcida = linha('Torcida', [], { nota: 'não conta', alterado: padrao.torcida.ligado });
+  else {
+    const rel = padrao.torcida.relevancia;
+    const diferentes = Object.keys(rel).filter((c) => tor.relevancia[c] !== rel[c]);
+    torcida = diferentes.length
+      ? linha('Torcida', diferentes.map((c) => item(c, vezes(tor.relevancia[c]), true)), { nota: 'relevância: as outras no padrão', alterado: !padrao.torcida.ligado })
+      : linha('Torcida', [], { nota: 'relevância padrão', alterado: !padrao.torcida.ligado });
+  }
+
+  return [
+    { grupo: 'Pontos por colocação', linhas: pontos },
+    { grupo: 'Peso e sequência', linhas: [peso, ...sequencia] },
+    { grupo: 'Extras', linhas: [estaduais, torcida] },
+  ];
+}
+
+// Nome mostrado na imagem: "(não salva)" não interessa a quem recebe.
+const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
+
+// linhas: o ranking compartilhado (calcularRanking); padrao: configPadrao(base).
+export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg }) {
+  const grupos = parametros(cfg, padrao, base);
+  const temAlteracao = grupos.some((g) => g.linhas.some((l) => l.alterado || l.itens.some((i) => i.alterado)))
+    || !igual(cfg.competicoes, padrao.competicoes);
+  return {
+    titulo: 'Minha fórmula',
+    nome: nomeNaImagem(nomeCfg),
+    conta: conta(cfg),
+    exemplo: exemploDaFormula(linhas),
+    parametros: grupos,
+    temAlteracao,
+  };
+}
