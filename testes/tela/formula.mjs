@@ -61,6 +61,8 @@ async function verificarPainel(browser, url) {
   await page.getByRole('button', { name: 'Só títulos', exact: true }).click();
   assert.equal(await page.getByLabel('2º ano sem subir ×').count(), 0, 'multiplicadores de queda escondidos');
   assert.equal(await page.getByLabel('Tricampeão ×').count(), 1);
+  assert.match(await painel(page).locator('[data-aviso="fora"]').innerText(), /fora da Série A.*sem multiplicador/,
+    'sem a sequência de quedas, cada ano fora ainda custa a queda');
 
   // Restaurar padrão.
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();

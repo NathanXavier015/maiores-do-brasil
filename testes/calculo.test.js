@@ -40,14 +40,29 @@ test('sequência desligada', () => {
   const cfg = configPadrao(base);
   cfg.sequencia.ligado = false;
   assert.equal(ev(cfg, (x) => x.clube === 'São Paulo' && x.comp === 'br' && x.ano === 2008 && x.tipo === 'campeao')[0].pontos, 36);
-  assert.equal(ev(cfg, (x) => x.clube === 'Cruzeiro' && x.tipo === 'fora').length, 0);
+  // Cada temporada fora da Série A continua custando a queda para a B × peso, com multiplicador 1.
+  const fora = ev(cfg, (x) => x.clube === 'Cruzeiro' && x.ano >= 2019 && x.comp === 'br' && x.pontos < 0)
+    .map((x) => [x.ano, x.tipo, x.base, x.peso, x.mult, x.pontos]);
+  assert.deepEqual(fora, [[2019, 'queda_b', -12, 3, 1, -36], [2020, 'fora', -12, 3, 1, -36], [2021, 'fora', -12, 3, 1, -36]]);
 });
 
 test('sequência só títulos', () => {
   const cfg = configPadrao(base);
   cfg.sequencia.alcance = 'titulos';
   assert.equal(ev(cfg, (x) => x.clube === 'São Paulo' && x.comp === 'br' && x.ano === 2008 && x.tipo === 'campeao')[0].pontos, 108);
-  assert.equal(ev(cfg, (x) => x.clube === 'Cruzeiro' && x.tipo === 'fora').length, 0);
+  const fora = ev(cfg, (x) => x.clube === 'Cruzeiro' && x.tipo === 'fora' && x.ano >= 2019);
+  assert.deepEqual(fora.map((x) => [x.ano, x.mult, x.passo, x.pontos]), [[2020, 1, 2, -36], [2021, 1, 3, -36]]);
+});
+
+test('sem bônus de sequência, toda temporada fora da Série A gera evento (base da queda para a B)', () => {
+  const ligado = configPadrao(base);
+  const desligado = configPadrao(base);
+  desligado.sequencia.ligado = false;
+  const chave = (e) => `${e.clube}|${e.ano}`;
+  const comSeq = ev(ligado, (x) => x.tipo === 'fora').map(chave).sort();
+  const semSeq = ev(desligado, (x) => x.tipo === 'fora');
+  assert.deepEqual(semSeq.map(chave).sort(), comSeq, 'mesmas temporadas fora');
+  for (const e of semSeq) assert.equal(e.pontos, -12 * e.peso);
 });
 
 test('peso desligado', () => {
@@ -166,6 +181,19 @@ test('queda para a Série C', () => {
   const c2 = gerarEventos(b, cfg).find((x) => x.tipo === 'queda_c');
   assert.equal(c2.mult, 1);
   assert.equal(c2.passo, 2);
+});
+
+test('sequência de quedas desligada (ou só títulos): fora e queda para a C valem base × peso, multiplicador 1', () => {
+  const b = fixture({ clubes: [['Alfa', 0, 0, 1]], br: ['2000;;;;;Alfa;;', '2001;;;;;;;Alfa', '2002;;;;;;Alfa;', '2003;;;;;;;Alfa'] });
+  const resumo = (ajuste) => {
+    const cfg = configPadrao(b);
+    ajuste(cfg);
+    return gerarEventos(b, cfg).map((x) => [x.ano, x.tipo, x.passo, x.mult, x.pontos]);
+  };
+  const esperado = [[2000, 'queda_b', 1, 1, -36], [2001, 'fora', 2, 1, -36], [2002, 'queda_c', 3, 1, -72], [2003, 'fora', 4, 1, -36]];
+  assert.deepEqual(resumo((c) => { c.sequencia.ligado = false; }), esperado);
+  assert.deepEqual(resumo((c) => { c.sequencia.alcance = 'titulos'; }), esperado);
+  assert.deepEqual(resumo(() => {}).map((x) => x[3]), [1, 2, 3, 4], 'com a sequência de quedas, multiplicadores 2/3/4');
 });
 
 test('sequência de títulos quebra quando falta o ano e ignora clubes fora de clubes.csv', () => {

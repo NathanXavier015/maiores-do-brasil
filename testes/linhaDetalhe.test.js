@@ -93,6 +93,13 @@ test('rebaixamento e temporada fora entram negativos com peso e sequência', () 
   assert.ok(d.conquistas.total < 0);
 });
 
+test('sem bônus de sequência, a temporada fora vale a queda × peso, sem multiplicador', () => {
+  const sem = configPadrao(base);
+  sem.sequencia.ligado = false;
+  const fora = detalharAno(base, sem, 'todas', {}, 'Athletico', 1994).conquistas.itens.find((e) => e.tipo === 'fora');
+  assert.deepEqual({ base: fora.base, peso: fora.peso, mult: fora.mult, pontos: fora.pontos }, { base: -12, peso: 3, mult: 1, pontos: -36 });
+});
+
 test('peso desligado: sem reajuste em nenhum ano', () => {
   const sem = configPadrao(base);
   sem.pesoHistorico.ligado = false;

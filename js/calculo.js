@@ -35,7 +35,7 @@ function passosDeTitulo(linhas) {
   return passo;
 }
 
-// Passo de cada clube nas temporadas de queda/fora da Série A (independe de gerar evento).
+// Passo de cada clube nas temporadas de queda/fora da Série A (independe de o multiplicador estar ligado).
 function passosDeQueda(linhas) {
   const passos = new Map();
   for (const l of [...linhas].sort((a, b) => a.ano - b.ano)) {
@@ -81,11 +81,10 @@ export function gerarEventos(base, cfg, opcoes = {}) {
       }
       if (comp === 'br') {
         for (const clube of l.quedaB) empilhar(clube, l.ano, 'queda_b', pontos.queda_b, 1, 1);
-        if (seqQuedas) {
-          for (const clube of l.fora) {
-            const passo = passoQueda(clube, l.ano);
-            empilhar(clube, l.ano, 'fora', pontos.queda_b, passo, multDeSequencia(seq.quedas, passo));
-          }
+        // Toda temporada fora da Série A custa a queda para a B; o multiplicador só vale com a sequência de quedas.
+        for (const clube of l.fora) {
+          const passo = passoQueda(clube, l.ano);
+          empilhar(clube, l.ano, 'fora', pontos.queda_b, passo, seqQuedas ? multDeSequencia(seq.quedas, passo) : 1);
         }
         for (const clube of l.quedaC) {
           const passo = passoQueda(clube, l.ano);
