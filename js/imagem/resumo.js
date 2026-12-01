@@ -85,6 +85,15 @@ export function linhasDoResumo(difs, max = 3) {
   return [...difs.slice(0, max - 1), `+${difs.length - max + 1} outras alterações`];
 }
 
+// Aviso de quem abre o link de um amigo: até `max` diferenças e "+N outras alterações" para o resto.
+export function resumoDoAmigo(difs, max = 3) {
+  const resto = difs.length - max;
+  return {
+    linhas: difs.slice(0, max),
+    mais: resto <= 0 ? '' : `+${resto} ${resto === 1 ? 'outra alteração' : 'outras alterações'}`,
+  };
+}
+
 export function resumoChaves(cfg) {
   return {
     peso: cfg.pesoHistorico.ligado,

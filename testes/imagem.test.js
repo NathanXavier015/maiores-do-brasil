@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { configPadrao } from '../js/config.js';
-import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, linhasDoResumo } from '../js/imagem/resumo.js';
+import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, linhasDoResumo, resumoDoAmigo } from '../js/imagem/resumo.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -122,4 +122,20 @@ test('linhasDoResumo: até 3 linhas; com mais, as 2 primeiras e "+N outras alter
   assert.deepEqual(linhasDoResumo(['a', 'b', 'c', 'd']), ['a', 'b', '+2 outras alterações']);
   assert.deepEqual(linhasDoResumo(['a', 'b', 'c', 'd', 'e', 'f']), ['a', 'b', '+4 outras alterações']);
   assert.deepEqual(linhasDoResumo(['a', 'b', 'c'], 2), ['a', '+2 outras alterações']);
+});
+
+test('resumoDoAmigo: até 3 diferenças e "+N" para o resto, no singular quando é uma só', () => {
+  assert.deepEqual(resumoDoAmigo([]), { linhas: [], mais: '' });
+  assert.deepEqual(resumoDoAmigo(['a', 'b', 'c']), { linhas: ['a', 'b', 'c'], mais: '' });
+  assert.deepEqual(resumoDoAmigo(['a', 'b', 'c', 'd']), { linhas: ['a', 'b', 'c'], mais: '+1 outra alteração' });
+  assert.deepEqual(resumoDoAmigo(['a', 'b', 'c', 'd', 'e']), { linhas: ['a', 'b', 'c'], mais: '+2 outras alterações' });
+});
+
+test('resumoDoAmigo com a fórmula de verdade: Brasileirão 20 pts e peso da época desligado', () => {
+  const padrao = configPadrao(base);
+  const cfg = structuredClone(padrao);
+  cfg.pontos.br.campeao = 20;
+  cfg.pesoHistorico.ligado = false;
+  assert.deepEqual(resumoDoAmigo(diferencasFormula(cfg, padrao, base)).linhas,
+    ['Campeão do Brasileirão: 20 pts (padrão 12)', 'Peso da época desligado']);
 });
