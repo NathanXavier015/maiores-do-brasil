@@ -21,8 +21,10 @@ const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua 
   + 'Escolha o período, veja quem liderou cada época e compare clubes na tabela ou nas linhas. '
   + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
 const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
-const AJUDA_TABELA = 'Toque no nome de um clube para destacá-lo. Passe o mouse numa célula para ver os pontos daquele ano '
-  + 'e clique (ou toque) para ver o que mudou; com a tabela focada, as setas ← → andam um ano, ↑ ↓ trocam o clube e Enter abre o detalhe.';
+// Ajuda da tabela: no toque (CSS "(hover: none)") só a parte de tocar; com mouse, mouse e teclado.
+const AJUDA_TABELA = '<span class="so-toque">Toque no nome de um clube para destacá-lo e toque numa célula para ver o que mudou naquele ano.</span>'
+  + '<span class="so-ponteiro">Clique no nome de um clube para destacá-lo. Passe o mouse numa célula para ver os pontos daquele ano '
+  + 'e clique para ver o que mudou; com a tabela focada, as setas ← → andam um ano, ↑ ↓ trocam o clube e Enter abre o detalhe.</span>';
 const CONVITE = { ponteiro: 'Clique para ver o que mudou', toque: 'Toque para ver o que mudou', teclado: 'Enter mostra o que mudou' };
 // Aparelho sem mouse (celular, tablet): os convites dizem "Toque".
 const semMouse = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;

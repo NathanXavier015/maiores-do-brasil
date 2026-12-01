@@ -48,16 +48,26 @@ async function verificarDesktop(browser, url) {
   assert.equal(await contexto(page, 'p1'), '42 mi de torcedores');
   assert.equal(await contexto(page, 'p3'), '17 mi de torcedores');
   await page.locator('.pill', { hasText: 'Todas' }).click();
-  assert.match(await contexto(page, 'p1'), /^\d+ títulos no recorte$/, 'títulos no recorte nas demais visões');
+  assert.match(await contexto(page, 'p1'), /^\d+ títulos nesta visão$/, 'títulos nesta visão nas demais visões');
 
-  // Linha da tabela: Enter abre o detalhamento e o foco fica na mesma linha.
-  await linhas(page).nth(1).focus();
+  // Linha da tabela: o botão com o nome do clube abre o detalhamento (Enter/Espaço) e o foco fica nele.
+  // aria-expanded fica no botão, nunca no <tr> (axe: aria-conditional-attr).
+  assert.equal(await page.locator('#ranking tr[aria-expanded]').count(), 0, 'sem aria-expanded em <tr>');
+  assert.equal(await page.locator('#ranking tr[tabindex]').count(), 0, 'linhas não são focáveis (o botão é)');
+  const botao = linhas(page).nth(1).locator('button.abrir');
+  assert.equal(await botao.getAttribute('aria-expanded'), 'false');
+  await botao.focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#ranking tr.det').count(), 1, 'detalhamento aberto com Enter');
-  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Enter');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Enter');
+  const aberto = linhas(page).nth(1).locator('button.abrir');
+  assert.equal(await aberto.getAttribute('aria-expanded'), 'true');
+  const controla = await aberto.getAttribute('aria-controls');
+  assert.equal(await page.locator(`#${controla}.det`).count(), 1, 'aria-controls aponta para o detalhamento');
   await page.keyboard.press(' ');
   assert.equal(await page.locator('#ranking tr.det').count(), 0, 'detalhamento fechado com Espaço');
-  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Espaço');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Espaço');
+  assert.equal(await linhas(page).nth(1).locator('button.abrir').getAttribute('aria-expanded'), 'false');
 
   await page.locator('.pill', { hasText: 'Blocos de 10 anos' }).click();
   assert.equal(await aviso.isVisible(), true, 'aviso de período nos blocos');

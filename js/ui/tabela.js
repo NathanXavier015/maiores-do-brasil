@@ -1,5 +1,5 @@
 // Tabela do ranking: escudo, variação em relação à fórmula padrão, colunas por competição e total.
-// Clicar (ou Enter/Espaço) numa linha abre o detalhamento com a conta de cada evento.
+// Clicar numa linha (ou no botão com o nome do clube, que leva aria-expanded) abre o detalhamento com a conta de cada evento.
 import { htmlEscudo, htmlSelo, escaparHtml } from '../escudos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
@@ -8,7 +8,7 @@ const SEM_ANO = new Set(['est', 'tor']);
 const SECUNDARIAS = new Set(['cb', 'sul', 'mun', 'est', 'tor']);
 const COLOCACOES = {
   campeao: 'Campeão', vice: 'Vice', terceiro: '3º lugar', quarto: '4º lugar', semifinal: 'Semifinal',
-  queda_b: 'Rebaixado', queda_c: 'Caiu para a Série C', fora: 'Seguiu na Série B',
+  queda_b: 'Rebaixamento', queda_c: 'Rebaixamento para a Série C', fora: 'Temporada fora da Série A',
 };
 const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
 
@@ -40,17 +40,18 @@ const classes = (...lista) => {
   return c ? ` class="${c}"` : '';
 };
 
-// Nome do multiplicador: "tri", "tetra+" nos títulos; "3º ano" nas temporadas fora da Série A.
+// Nome do multiplicador: "tri", "tetra+" nos títulos; "3ª temporada" nas temporadas fora da Série A.
 function nomeDoPasso(e) {
-  if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}º ano`;
+  if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}ª temporada`;
   return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
 }
 
-// "12 × peso 3 × tri ×3 = 108", sem os fatores iguais a 1.
-function conta(e) {
+// "12 × peso 3 × tri ×3 = 108", sem os fatores iguais a 1; sem nenhum fator, só o valor (nada de "2 = 2").
+export function conta(e) {
   const fatores = [formatarPontos(e.base)];
   if (e.peso !== 1) fatores.push(`peso ${formatarPontos(e.peso)}`);
   if (e.mult !== 1) fatores.push(`${nomeDoPasso(e)} ×${formatarPontos(e.mult)}`);
+  if (fatores.length === 1) return `<b>${formatarPontos(e.pontos)}</b>`;
   return `${fatores.join(' × ')} = <b>${formatarPontos(e.pontos)}</b>`;
 }
 
@@ -64,8 +65,10 @@ function detalhamento(linha, estado) {
   const quer = (k) => semAno && (visao.competicao === 'todas' || visao.competicao === k);
   let h = '';
   if (cfg.estaduais.ligado && quer('est')) {
+    const porTitulo = cfg.estaduais.pontosPorTitulo;
     h += item('est', null, `${clube.estaduais} ${clube.estaduais === 1 ? 'estadual' : 'estaduais'}`,
-      `${clube.estaduais} × ${formatarPontos(cfg.estaduais.pontosPorTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
+      porTitulo === 1 ? `<b>${formatarPontos(linha.porComp.est)}</b>`
+        : `${clube.estaduais} × ${formatarPontos(porTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
   }
   if (cfg.torcida.ligado && quer('tor')) {
     const r = cfg.torcida.relevancia[clube.nome];
@@ -75,7 +78,7 @@ function detalhamento(linha, estado) {
   }
   const eventos = [...linha.eventos].sort((a, b) => b.ano - a.ano);
   for (const e of eventos) h += item(e.comp, e.ano, `${e.ano} · ${COLOCACOES[e.tipo]}`, conta(e));
-  return `<div class="evs">${h || '<span>Nenhum ponto neste recorte.</span>'}</div>`;
+  return `<div class="evs">${h || '<span>Nenhum ponto nesta visão.</span>'}</div>`;
 }
 
 export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
@@ -95,9 +98,12 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
     const nome = escaparHtml(l.clube);
     const aberto = estado.abertoClube === l.clube;
     const meu = estado.meuTime === l.clube;
-    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}${meu ? ' meu' : ''}" tabindex="0" data-clube="${nome}" aria-expanded="${aberto}">`
+    const idDet = `det-${l.posicao}`;
+    h += `<tr class="row${l.posicao <= 4 ? ' top4' : ''}${meu ? ' meu' : ''}" data-clube="${nome}">`
       + `<td class="pos">${l.posicao}</td>`
-      + `<td class="l club"><div class="clube">${htmlEscudo(base.clubes.get(l.clube))}<span class="nome">${nome}</span>${meu ? '<span class="coracao" role="img" aria-label="Seu time do coração">♥</span>' : ''}${seta(d)}</div></td>`;
+      + `<td class="l club"><div class="clube">${htmlEscudo(base.clubes.get(l.clube))}`
+      + `<button type="button" class="abrir" data-abrir="${nome}" aria-expanded="${aberto}"${aberto ? ` aria-controls="${idDet}"` : ''}>`
+      + `<span class="nome">${nome}</span></button>${meu ? '<span class="coracao" role="img" aria-label="Seu time do coração">♥</span>' : ''}${seta(d)}</div></td>`;
     if (contagens) {
       const { titulos, vices, outras } = l.contagem;
       h += `<td>${titulos}</td><td class="hide-s">${vices}</td><td class="hide-s">${outras}</td>`;
@@ -107,17 +113,12 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
       h += `<td${classes(SECUNDARIAS.has(k) && 'hide-s', v < 0 && 'neg')}>${formatarPontos(v)}</td>`;
     }
     h += `<td class="tot${l.total < 0 ? ' neg' : ''}">${formatarPontos(l.total)}</td></tr>`;
-    if (aberto) h += `<tr class="det"><td colspan="${colunas}">${detalhamento(l, estado)}</td></tr>`;
+    if (aberto) h += `<tr class="det" id="${idDet}"><td colspan="${colunas}">${detalhamento(l, estado)}</td></tr>`;
   }
   el.innerHTML = `${h}</tbody></table>`;
 
   const abrir = (tr) => { if (tr) aoAbrir(tr.dataset.clube); };
+  // O botão do nome responde a Enter/Espaço por ser botão; o resto da linha abre com o mouse ou o toque.
   el.onclick = (e) => abrir(e.target.closest('tr.row'));
-  el.onkeydown = (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const tr = e.target.closest('tr.row');
-    if (!tr) return;
-    e.preventDefault();
-    abrir(tr);
-  };
+  el.onkeydown = null;
 }
