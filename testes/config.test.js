@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase } from '../js/dados.js';
-import { VERSAO_CONFIG, configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from '../js/config.js';
+import { VERSAO_CONFIG, configPadrao, mesclarConfig, codificarConfig, decodificarConfig, nomeAtualDoClube } from '../js/config.js';
 
 const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
@@ -113,4 +113,33 @@ test('multiplicadores de sequência têm sempre 3 números', () => {
     assert.deepEqual(m({ titulos: ruim, quedas: ruim }).titulos, [2, 3, 4]);
     assert.deepEqual(m({ titulos: ruim, quedas: ruim }).quedas, [2, 3, 4]);
   }
+});
+
+test('nome legado "Galo" vira Atlético-MG (nomeAtualDoClube)', () => {
+  assert.equal(nomeAtualDoClube('Galo'), 'Atlético-MG');
+  assert.equal(nomeAtualDoClube('Atlético-MG'), 'Atlético-MG');
+  assert.equal(nomeAtualDoClube('Flamengo'), 'Flamengo');
+  assert.equal(nomeAtualDoClube(null), null);
+  assert.equal(nomeAtualDoClube('toString'), 'toString');
+});
+
+test('mesclarConfig (fórmula salva em mdb-atual/mdb-salvas) aceita relevância keyed por "Galo"', () => {
+  const entrada = { torcida: { relevancia: { Galo: 3, Flamengo: 2 } } };
+  const c = mesclarConfig(entrada, base);
+  assert.equal(c.torcida.relevancia['Atlético-MG'], 3);
+  assert.equal(c.torcida.relevancia.Flamengo, 2);
+  assert.ok(!('Galo' in c.torcida.relevancia));
+  assert.deepEqual(entrada, { torcida: { relevancia: { Galo: 3, Flamengo: 2 } } }, 'não altera a entrada');
+});
+
+test('mesclarConfig: o nome novo prevalece sobre o legado quando os dois existem', () => {
+  const c = mesclarConfig({ torcida: { relevancia: { Galo: 3, 'Atlético-MG': 2 } } }, base);
+  assert.equal(c.torcida.relevancia['Atlético-MG'], 2);
+});
+
+test('decodificarConfig: link antigo (#f=) com relevancia {"Galo": n} vale para o Atlético-MG', () => {
+  const r = decodificarConfig(b64({ v: VERSAO_CONFIG, d: { torcida: { relevancia: { Galo: 3 } } } }), base);
+  assert.equal(r.ok, true);
+  assert.equal(r.cfg.torcida.relevancia['Atlético-MG'], 3);
+  assert.ok(!('Galo' in r.cfg.torcida.relevancia));
 });

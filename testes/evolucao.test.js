@@ -69,7 +69,7 @@ test('o último ano é o total da aba Ranking e a última linha da Linha do temp
 
 test('bate com o "Detalhe do ano" (detalharAno)', () => {
   const linha = calcularLinhaDoTempo(base, cfg);
-  for (const clube of ['Galo', 'Athletico', 'Cruzeiro', 'São Paulo']) {
+  for (const clube of ['Atlético-MG', 'Athletico', 'Cruzeiro', 'São Paulo']) {
     const serie = serieDePontos(base, cfg, clube, { linha });
     for (const ano of [1961, 1971, 1986, 1991, 2005, 2011, 2021, 2025]) {
       const p = serie.find((x) => x.ano === ano);
@@ -83,15 +83,15 @@ test('bate com o "Detalhe do ano" (detalharAno)', () => {
 });
 
 test('sem a linha (ou com a de outra fórmula), calcula a própria', () => {
-  const certa = serieDePontos(base, mexida, 'Galo');
-  const comOutra = serieDePontos(base, mexida, 'Galo', { linha: calcularLinhaDoTempo(base, cfg) });
+  const certa = serieDePontos(base, mexida, 'Atlético-MG');
+  const comOutra = serieDePontos(base, mexida, 'Atlético-MG', { linha: calcularLinhaDoTempo(base, cfg) });
   assert.deepEqual(comOutra, certa);
-  assert.equal(certa.at(-1).total, calcularRanking(base, mexida, TUDO).find((l) => l.clube === 'Galo').total);
+  assert.equal(certa.at(-1).total, calcularRanking(base, mexida, TUDO).find((l) => l.clube === 'Atlético-MG').total);
   assert.throws(() => serieDePontos(base, cfg, 'Clube Inexistente'), /não está na base/);
 });
 
-test('Galo: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 tem reajuste −12', () => {
-  const serie = serieDePontos(base, cfg, 'Galo');
+test('Atlético-MG: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 tem reajuste −12', () => {
+  const serie = serieDePontos(base, cfg, 'Atlético-MG');
   const ano = (a) => serie.find((p) => p.ano === a);
   assert.deepEqual([ano(1971).conquistas, ano(1971).quedas, ano(1971).reajuste], [36, 0, 0]);
   assert.deepEqual([ano(2005).conquistas, ano(2005).quedas, ano(2005).reajuste], [0, -36, 0]);
@@ -101,8 +101,8 @@ test('Galo: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 tem reaju
   assert.deepEqual(ano(1971).eventos.map((e) => e.rotulo), ['Campeão do Brasileirão']);
 });
 
-test('destaques do Galo: maior ganho, ano mais difícil e o saldo do peso histórico', () => {
-  const serie = serieDePontos(base, cfg, 'Galo');
+test('destaques do Atlético-MG: maior ganho, ano mais difícil e o saldo do peso histórico', () => {
+  const serie = serieDePontos(base, cfg, 'Atlético-MG');
   const [ganho, dificil, peso] = destaquesDaEvolucao(serie, { pesoLigado: true });
   const maior = Math.max(...serie.map((p) => p.variacao));
   assert.equal(ganho.tipo, 'ganho');
@@ -122,13 +122,13 @@ test('destaques do Galo: maior ganho, ano mais difícil e o saldo do peso histó
 });
 
 test('destaques respeitam a janela de anos', () => {
-  const serie = serieDePontos(base, cfg, 'Galo');
+  const serie = serieDePontos(base, cfg, 'Atlético-MG');
   const [ganho, dificil, peso] = destaquesDaEvolucao(serie, { de: 2001, ate: 2020, pesoLigado: true });
   assert.equal(ganho.ano, 2013);
   assert.equal(ganho.texto, 'Maior ganho: 2013 (+45, Libertadores)');
   assert.equal(dificil.ano, 2005);
   assert.equal(peso.valor, -12 - 6 - 6, '2011, 2012 e 2017');
-  // Só a década atual: Galo não perdeu pontos de 2021 a 2025, e o peso devolveu 12 (o rebaixamento de 2005).
+  // Só a década atual: Atlético-MG não perdeu pontos de 2021 a 2025, e o peso devolveu 12 (o rebaixamento de 2005).
   const [, semPerda, devolveu] = destaquesDaEvolucao(serie, { de: 2021, ate: 2025, pesoLigado: true });
   assert.equal(semPerda.tipo, 'dificil');
   assert.equal(semPerda.ano, null);
@@ -146,7 +146,7 @@ test('destaques: rebaixamento para a C, temporada fora, ganho só de reajuste e 
   assert.equal(soReajuste.texto, 'Maior ganho: 2014 (+24, reajuste do peso histórico)');
   const sem = configPadrao(base);
   sem.pesoHistorico.ligado = false;
-  const [, , peso] = destaquesDaEvolucao(serieDePontos(base, sem, 'Galo'), { pesoLigado: false });
+  const [, , peso] = destaquesDaEvolucao(serieDePontos(base, sem, 'Atlético-MG'), { pesoLigado: false });
   assert.equal(peso.valor, 0);
   assert.equal(peso.texto, 'Peso histórico desligado: os resultados antigos valem sempre o mesmo');
 });
@@ -188,7 +188,7 @@ test('pilhas do ano: positivas para cima, negativas para baixo', () => {
 });
 
 test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para leitor de tela', () => {
-  const serie = serieDePontos(base, cfg, 'Galo');
+  const serie = serieDePontos(base, cfg, 'Atlético-MG');
   const janela = serie.filter((p) => p.ano >= 2021);
   const g = geometriaEvolucao({ janela, largura: larguraEvolucao(800, janela.length) });
   const svg = svgEvolucao({ janela, g, anoMarcado: 2021 });
@@ -197,19 +197,19 @@ test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para lei
   assert.match(svg, /class="evo-ano-marcado"[^>]*>2021</);
   assert.doesNotMatch(svg, /NaN|undefined/);
   assert.equal(larguraEvolucao(300, 65), 12 + 62 + 65 * 9, 'estreito: mais largo que a caixa');
-  assert.equal(textoResumo('Galo', janela, { ano: 2021, valor: 59 }),
-    'Pontuação do Galo de 2021 a 2025: de 278 a 310 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
+  assert.equal(textoResumo('Atlético-MG', janela, { ano: 2021, valor: 59 }),
+    'Pontuação do Atlético-MG de 2021 a 2025: de 278 a 310 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
   const dica = htmlDica(serie.find((p) => p.ano === 1991), { total: 200 }, 'Cruzeiro', 'Clique para ver o que mudou');
   assert.match(dica, /<b>1991<\/b><span>120 pts<\/span>/);
   assert.match(dica, /\+4 \/ −12 no ano <span>\(saldo −8\)<\/span>/);
   assert.match(dica, /Reajuste do peso histórico<\/span><b>−12/);
   assert.match(dica, /Cruzeiro: 200 pts/);
-  assert.match(introEvolucao('Galo', 'Toque'), /^A linha é o total do Galo .*pontos na época.*Toque num ano para ver o que mudou\.$/);
+  assert.match(introEvolucao('Atlético-MG', 'Toque'), /^A linha é o total do Atlético-MG .*pontos na época.*Toque num ano para ver o que mudou\.$/);
 });
 
 test('cor visível do clube em cada tema', () => {
   const cor = (nome) => estiloCorVisivel(base.clubes.get(nome));
-  assert.equal(cor('Galo'), '--cv-claro:#111111;--cv-escuro:#FFFFFF', 'preto some no escuro: vira o branco');
+  assert.equal(cor('Atlético-MG'), '--cv-claro:#111111;--cv-escuro:#FFFFFF', 'preto some no escuro: vira o branco');
   assert.equal(cor('São Paulo'), '--cv-claro:#D7141A;--cv-escuro:#FFFFFF', 'branco some no claro: vira o vermelho');
   assert.equal(cor('Cruzeiro'), '--cv-claro:#0033A0;--cv-escuro:#597AC1', 'azul escuro some no escuro: clareado');
   assert.equal(cor('São Paulo').split(';')[1], '--cv-escuro:#FFFFFF');
@@ -231,10 +231,10 @@ test('ajustes da revisão: texto puro no resumo, dica agrupada como as barras, e
   assert.equal(textoVariacao(r), '+5');
   assert.doesNotMatch(htmlDica(r, null, null, ''), /Reajuste/);
   // Nota dos extras: só os que estão ligados.
-  assert.deepEqual(extrasDoClube(base, cfg, 'Galo'), { estaduais: 50, torcida: 5 });
+  assert.deepEqual(extrasDoClube(base, cfg, 'Atlético-MG'), { estaduais: 50, torcida: 5 });
   const soEstaduais = configPadrao(base);
   soEstaduais.torcida.ligado = false;
-  assert.deepEqual(extrasDoClube(base, soEstaduais, 'Galo'), { estaduais: 50, torcida: null });
+  assert.deepEqual(extrasDoClube(base, soEstaduais, 'Atlético-MG'), { estaduais: 50, torcida: null });
   assert.equal(textoNotaExtras({ estaduais: 50, torcida: 5 }, 1961), 'Estaduais (50 pts) e torcida (5 pts) não têm ano: já entram no total desde 1961.');
   assert.equal(textoNotaExtras({ estaduais: 50, torcida: null }, 1961), 'Estaduais (50 pts) não têm ano: já entram no total desde 1961.');
   assert.equal(textoNotaExtras({ estaduais: null, torcida: 5 }, 1961), 'Torcida (5 pts) não tem ano: já entra no total desde 1961.');

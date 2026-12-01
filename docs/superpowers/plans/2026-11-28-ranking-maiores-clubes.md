@@ -105,7 +105,7 @@ maiores-do-brasil/
 Regras do script (`python3 ferramentas/migrar_planilha.py <caminho.xlsx> dados/`), lendo com `openpyxl` e `data_only=True`:
 - **Abas:** Brasileirão, Libertadores, Copa do Brasil, Sul-americana e Mundial. Coluna B é o ano. No Brasileirão, C/E/G/I são campeão, vice, 3º e 4º, e K é a Série B. M ("Serie B²/C") e O ("Serie B³") vão juntas para `fora_da_serie_a`. `rebaixados_serie_c` fica vazio. Nas copas, C é o campeão, E o vice, e G e I são os semifinalistas, juntados com `/`. No Mundial, C é o campeão.
 - **Normalização:** "Gremio" vira "Grêmio". `-` e vazio viram célula vazia. Nomes com `/` são mantidos.
-- **`clubes.csv`:** os 13 clubes com os valores da tabela da seção 6 da spec, a coluna `escudo` vazia e sigla e cores do protótipo: Galo CAM #111111/#FFFFFF, Athletico CAP #C8102E/#111111, Botafogo BOT #111111/#FFFFFF, Corinthians COR #FFFFFF/#111111, Cruzeiro CRU #0033A0/#FFFFFF, Flamengo FLA #C8102E/#111111, Fluminense FLU #7A1E3A/#00704A, Grêmio GRE #0D80BF/#111111, Internacional INT #D7141A/#FFFFFF, Palmeiras PAL #006437/#FFFFFF, São Paulo SAO #FFFFFF/#D7141A, Santos SAN #FFFFFF/#111111, Vasco VAS #111111/#FFFFFF.
+- **`clubes.csv`:** os 13 clubes com os valores da tabela da seção 6 da spec, a coluna `escudo` vazia e sigla e cores do protótipo: Atlético-MG CAM #111111/#FFFFFF, Athletico CAP #C8102E/#111111, Botafogo BOT #111111/#FFFFFF, Corinthians COR #FFFFFF/#111111, Cruzeiro CRU #0033A0/#FFFFFF, Flamengo FLA #C8102E/#111111, Fluminense FLU #7A1E3A/#00704A, Grêmio GRE #0D80BF/#111111, Internacional INT #D7141A/#FFFFFF, Palmeiras PAL #006437/#FFFFFF, São Paulo SAO #FFFFFF/#D7141A, Santos SAN #FFFFFF/#111111, Vasco VAS #111111/#FFFFFF.
 - **Relatório:** gera `ferramentas/relatorio_migracao.md` com o total de cada clube na aba Times da planilha (linha "Total/competição", coluna "Total/decada"). Os totais com a fórmula padrão do app entram na Tarefa 5, que acrescenta a coluna ao relatório.
 
 - [ ] **Passo 1: Escrever os testes que falham** em `testes/migracao.test.js`, lendo os CSVs com `parseCSV`:
@@ -249,7 +249,7 @@ Regras, todas da seção 5 da spec. As que exigem algoritmo:
   - `contagem`: titulos conta campeao; vices conta vice; outras conta terceiro, quarto e semifinal.
 
 - [ ] **Passo 1: Escrever os testes que falham**, contra a base real:
-  - `totais padrão (golden)`: com `configPadrao` e `{competicao:"todas",modo:"tudo",periodo:0}`, os totais devem ser exatamente São Paulo 812, Flamengo 780, Palmeiras 695, Corinthians 605, Santos 504, Internacional 365, Grêmio 342, Galo 310, Cruzeiro 251, Fluminense 195, Botafogo 109, Vasco 17, Athletico −19. São os valores do protótipo aprovado. Se divergirem, investigue a migração antes de mexer no motor.
+  - `totais padrão (golden)`: com `configPadrao` e `{competicao:"todas",modo:"tudo",periodo:0}`, os totais devem ser exatamente São Paulo 812, Flamengo 780, Palmeiras 695, Corinthians 605, Santos 504, Internacional 365, Grêmio 342, Atlético-MG 310, Cruzeiro 251, Fluminense 195, Botafogo 109, Vasco 17, Athletico −19. São os valores do protótipo aprovado. Se divergirem, investigue a migração antes de mexer no motor.
   - `tri do São Paulo`: os eventos de campeão do Brasileirão do São Paulo têm 2006 com pontos 36, 2007 com 72 e passo 2, e 2008 com 108 e passo 3.
   - `Cruzeiro na Série B`: eventos 2019 `queda_b` −36, 2020 `fora` −72 com passo 2 e 2021 `fora` −108 com passo 3. Nenhum evento em 2022.
   - `sequência desligada`: o São Paulo 2008 vale 36 e o Cruzeiro não tem eventos `fora`.
@@ -257,7 +257,7 @@ Regras, todas da seção 5 da spec. As que exigem algoritmo:
   - `peso desligado`: a Libertadores 2025 do Flamengo vale 15.
   - `peso em tudo`: o vice do Palmeiras na Libertadores 2025 vale 10 × 3 = 30. Com alcance `titulos_quedas`, vale 10.
   - `competição desligada`: com `competicoes.mun=false`, a coluna `porComp.mun` é 0 para todos.
-  - `extras fora do período`: com `modo:"blocos"` e `periodo:0`, `porComp.est` e `porComp.tor` são 0. Com `modo:"tudo"` e `competicao:"est"`, o total do Galo é 50.
+  - `extras fora do período`: com `modo:"blocos"` e `periodo:0`, `porComp.est` e `porComp.tor` são 0. Com `modo:"tudo"` e `competicao:"est"`, o total do Atlético-MG é 50.
   - `década real`: com `modo:"decadas"` e `periodo:2021`, só entram eventos de 2021 a 2030.
   - `empate divide posição`: numa base de fixture com dois clubes de mesmo total, ambos ficam com posição 1 e o próximo com 3.
   - `clube novo sem resultados`: numa fixture com um 14º clube só em `clubes.csv`, ele aparece com total 0 e torcida × relevância quando a torcida está ligada.

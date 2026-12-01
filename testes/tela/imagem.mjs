@@ -285,7 +285,7 @@ async function verificarImagemAntiga(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   let liberar;
   const trava = new Promise((ok) => { liberar = ok; });
-  // O escudo do Galo (8º no padrão, fora do top 8 depois da mudança) só chega quando o teste deixar.
+  // O escudo do Atlético-MG (8º no padrão, fora do top 8 depois da mudança) só chega quando o teste deixar.
   await page.route('**/img/escudos/cam.svg', async (r) => { await trava; await r.continue(); });
   await page.addInitScript(() => {
     window.__compartilhado = null;
@@ -294,13 +294,13 @@ async function verificarImagemAntiga(browser, url) {
   });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  await botaoCompartilhar(page).click(); // começa a gerar com a fórmula padrão (presa no escudo do Galo)
+  await botaoCompartilhar(page).click(); // começa a gerar com a fórmula padrão (presa no escudo do Atlético-MG)
   await dialogo(page).waitFor();
   await page.keyboard.press('Escape');
   await dialogo(page).waitFor({ state: 'hidden' });
   await page.locator('#formula-corpo summary', { hasText: 'Torcida e relevância internacional' }).click();
   await page.locator('#formula-corpo input[data-caminho="torcida.relevancia"][data-chave="Cruzeiro"]').fill('20');
-  assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Galo', 'Galo sai do top 8');
+  assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Atlético-MG', 'Atlético-MG sai do top 8');
   await botaoCompartilhar(page).click();
   await esperarPrevia(page, 1080, 1350);
   liberar(); // agora a imagem antiga termina
@@ -372,9 +372,9 @@ async function verificarFormulaFalhaUmaVez(browser, url) {
   await contexto.close();
 }
 
-// Com time do coração (Galo), o exemplo da imagem da fórmula é dele; sem time, o do líder.
+// Com time do coração (Atlético-MG), o exemplo da imagem da fórmula é dele; sem time, o do líder.
 async function verificarExemploDoMeuTime(browser, url) {
-  for (const [time, esperado] of [['Galo', 'Galo'], [null, 'São Paulo']]) {
+  for (const [time, esperado] of [['Atlético-MG', 'Atlético-MG'], [null, 'São Paulo']]) {
     const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
     if (time) await page.addInitScript((t) => localStorage.setItem('mdb-time', JSON.stringify(t)), time);
     await page.route('**/js/imagem/formula.js', async (rota) => {
@@ -391,7 +391,7 @@ async function verificarExemploDoMeuTime(browser, url) {
     const ex = await page.evaluate(() => window.__exemplos.at(-1));
     assert.equal(ex.clube, esperado, `exemplo do ${esperado}`);
     assert.equal(ex.doMeuTime, Boolean(time));
-    if (time) assert.ok(ex.posicao > 1, `com a posição do Galo (${ex.posicao}º)`);
+    if (time) assert.ok(ex.posicao > 1, `com a posição do Atlético-MG (${ex.posicao}º)`);
     assert.deepEqual(erros, [], 'sem erros de console');
     await contexto.close();
   }

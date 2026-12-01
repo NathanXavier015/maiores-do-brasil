@@ -124,15 +124,15 @@ test('exemplo sem peso nem sequência mostra só os pontos; sem resultados, nada
 
 test('exemplo com time do coração: o resultado que mais valeu para ele, com a posição', () => {
   const linhas = calcularRanking(base, padrao, TUDO);
-  const galo = linhas.find((l) => l.clube === 'Galo');
+  const galo = linhas.find((l) => l.clube === 'Atlético-MG');
   const topo = Math.max(...galo.eventos.map((e) => e.pontos));
-  const ex = exemploDaFormula(linhas, 'Galo');
-  assert.equal(ex.clube, 'Galo');
+  const ex = exemploDaFormula(linhas, 'Atlético-MG');
+  assert.equal(ex.clube, 'Atlético-MG');
   assert.equal(ex.posicao, galo.posicao);
   assert.equal(ex.pontos, topo);
   assert.equal(ex.doMeuTime, true);
   assert.ok(galo.eventos.some((e) => e.ano === ex.ano && e.comp === ex.comp && e.tipo === ex.tipo && e.pontos === topo));
-  assert.equal(dadosDoCartaoFormula({ linhas, base, cfg: padrao, padrao, nomeCfg: 'x', meuTime: 'Galo' }).exemplo.clube, 'Galo');
+  assert.equal(dadosDoCartaoFormula({ linhas, base, cfg: padrao, padrao, nomeCfg: 'x', meuTime: 'Atlético-MG' }).exemplo.clube, 'Atlético-MG');
   // Sem time do coração, o líder (posição 1).
   const lider = exemploDaFormula(linhas);
   assert.deepEqual([lider.clube, lider.posicao, lider.doMeuTime], [linhas[0].clube, 1, false]);

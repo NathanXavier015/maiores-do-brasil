@@ -270,10 +270,10 @@ async function verificarLinhas(browser, url) {
 
   assert.match(await page.locator('#linha .lt-limite').innerText(), /Escolha até 5 clubes para comparar/, 'limite visível nas linhas');
   // Mais de 5: aviso, sem bloquear.
-  for (const c of ['Grêmio', 'Galo']) await page.locator(`#linha .lt-legenda button[data-clube="${c}"]`).click();
+  for (const c of ['Grêmio', 'Atlético-MG']) await page.locator(`#linha .lt-legenda button[data-clube="${c}"]`).click();
   assert.equal((await destacados(page)).length, 6, 'pode passar de 5');
   assert.match(await page.locator('#linha .lt-limite.lt-alerta').innerText(), /com 6 destacados/);
-  for (const c of ['Grêmio', 'Galo']) await page.locator(`#linha .lt-legenda button[data-clube="${c}"]`).click();
+  for (const c of ['Grêmio', 'Atlético-MG']) await page.locator(`#linha .lt-legenda button[data-clube="${c}"]`).click();
 
   // Mouse no meio: quadro com o ano e as posições dos destacados.
   assert.equal(await quadro(page).isVisible(), false, 'sem quadro antes de marcar um ano');
@@ -668,7 +668,7 @@ async function verificarDetalhe(browser, url) {
   assert.equal(await painel(page).isVisible(), false, 'painel fechado no início');
 
   // Dica do mouse com o convite.
-  const galo71 = tabela(page).locator('tr[data-clube="Galo"] td[data-ano="1971"]');
+  const galo71 = tabela(page).locator('tr[data-clube="Atlético-MG"] td[data-ano="1971"]');
   await galo71.scrollIntoViewIfNeeded();
   await galo71.hover();
   assert.match(await dica(page).innerText(), /Clique para ver o que mudou/, 'dica convida a clicar');
@@ -683,8 +683,8 @@ async function verificarDetalhe(browser, url) {
   await painel(page).waitFor();
   assert.equal(await painel(page).getAttribute('role'), 'region');
   const titulo = await page.locator(`#${await painel(page).getAttribute('aria-labelledby')}`).textContent();
-  assert.match(titulo, /^Detalhe do ano: Galo em 1971$/, 'título acessível do painel');
-  assert.match(titulo, /Galo em 1971/);
+  assert.match(titulo, /^Detalhe do ano: Atlético-MG em 1971$/, 'título acessível do painel');
+  assert.match(titulo, /Atlético-MG em 1971/);
   assert.equal(await focoNoPainel(page), true, 'foco vai para o painel');
   const texto = await painel(page).innerText();
   assert.match(texto, /Campeão do Brasileirão/);
@@ -705,19 +705,19 @@ async function verificarDetalhe(browser, url) {
   await page.locator('#linha .tp-caixa').focus();
   for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight'); // 1971 → 1991
   assert.equal((await anos(page)).grafico, '1991');
-  assert.match(await dica(page).innerText(), /^Galo — \d+º em 1991/, 'o teclado continua no clube clicado');
+  assert.match(await dica(page).innerText(), /^Atlético-MG — \d+º em 1991/, 'o teclado continua no clube clicado');
   const ordem = await tabela(page).locator('tbody tr').evaluateAll((trs) => trs.map((tr) => tr.dataset.clube));
   await page.keyboard.press('ArrowDown');
-  assert.match(await dica(page).innerText(), new RegExp(`^${ordem[ordem.indexOf('Galo') + 1]} — `), '↓ escolhe o clube de baixo');
+  assert.match(await dica(page).innerText(), new RegExp(`^${ordem[ordem.indexOf('Atlético-MG') + 1]} — `), '↓ escolhe o clube de baixo');
   await page.keyboard.press('ArrowUp');
-  assert.match(await dica(page).innerText(), /^Galo — \d+º em 1991/, '↑ volta ao Galo');
+  assert.match(await dica(page).innerText(), /^Atlético-MG — \d+º em 1991/, '↑ volta ao Atlético-MG');
   assert.match(await dica(page).innerText(), /Enter/, 'dica do teclado fala do Enter');
-  assert.match(await anuncioGrafico(page).textContent(), /Galo/, 'anuncia o clube escolhido');
+  assert.match(await anuncioGrafico(page).textContent(), /Atlético-MG/, 'anuncia o clube escolhido');
   await page.keyboard.press('Enter');
   await painel(page).waitFor();
   assert.equal(await focoNoPainel(page), true);
   const t91 = await painel(page).innerText();
-  assert.match(t91, /Galo em 1991/);
+  assert.match(t91, /Atlético-MG em 1991/);
   assert.match(t91, /Resultados de 1971 passaram para o bloco de peso 2/, 'virada de bloco explicada');
   assert.match(t91, /Campeão do Brasileirão 1971\s*36 → 24 pts\s*−12/);
   assert.match(t91, /3º lugar no Brasileirão/);
@@ -727,7 +727,7 @@ async function verificarDetalhe(browser, url) {
   assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco volta à tabela depois do Esc');
 
   // Primeiro ano mostrado com extras ligados: a nota dos extras aparece.
-  await tabela(page).locator('tr[data-clube="Galo"] td[data-ano="1961"]').click();
+  await tabela(page).locator('tr[data-clube="Atlético-MG"] td[data-ano="1961"]').click();
   await painel(page).waitFor();
   assert.match(await painel(page).innerText(), /Estaduais \(50 pts\) e torcida \([\d.,]+ pts\) não têm ano/);
   // Período que não tem o ano fecha o painel.

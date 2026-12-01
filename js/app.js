@@ -1,6 +1,6 @@
 // Estado da página, carga inicial da base e ligação entre cartões, abas, filtros, tabela, linha do tempo e painel da fórmula.
 import { carregarBase } from './dados.js';
-import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig } from './config.js';
+import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig, nomeAtualDoClube } from './config.js';
 import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS, CHAVE_TIME } from './armazenamento.js';
 import { calcularRanking } from './calculo.js';
 import { calcularLinhaDoTempo } from './linhaDoTempo.js';
@@ -441,7 +441,7 @@ function mostrarBaseComErro() {
 // O link (#f=...) prevalece sobre o que estava salvo neste navegador.
 function carregarInicial() {
   // Time salvo que não existe mais na base (ou armazenamento bloqueado): sem time, sem erro.
-  const time = ler(CHAVE_TIME);
+  const time = nomeAtualDoClube(ler(CHAVE_TIME));
   if (typeof time === 'string' && estado.base.clubes.has(time)) estado.meuTime = time;
   const link = /^#f=(.*)$/.exec(location.hash);
   if (link) {

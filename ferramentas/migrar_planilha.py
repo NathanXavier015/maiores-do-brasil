@@ -11,7 +11,7 @@ import openpyxl
 
 CLUBES = [
     # nome, sigla, estaduais, torcida_milhoes, relevancia, cor_primaria, cor_secundaria
-    ("Galo", "CAM", 50, 5, 1, "#111111", "#FFFFFF"),
+    ("Atlético-MG", "CAM", 50, 5, 1, "#111111", "#FFFFFF"),
     ("Athletico", "CAP", 26, 3, 1, "#C8102E", "#111111"),
     ("Botafogo", "BOT", 21, 2, 2, "#111111", "#FFFFFF"),
     ("Corinthians", "COR", 31, 30, 3, "#FFFFFF", "#111111"),
@@ -40,18 +40,21 @@ ESTADOS = {
 CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes", "relevancia_internacional",
               "cor_primaria", "cor_secundaria", "escudo", "estado"]
 
+# Nomes da planilha que viram o nome oficial do clube.
+NORMALIZACAO_NOMES = {"Gremio": "Grêmio", "Galo": "Atlético-MG"}
+
 # colunas (índice 0) de cada aba
 B, C, E, G, I, K, M, O = 1, 2, 4, 6, 8, 10, 12, 14
 
 
 def celula(v):
-    """Normaliza uma célula: vazio e '-' viram '', 'Gremio' vira 'Grêmio'."""
+    """Normaliza uma célula: vazio e '-' viram '', 'Gremio' vira 'Grêmio', 'Galo' vira 'Atlético-MG'."""
     if v is None:
         return ""
     s = str(v).strip()
     if s in ("", "-"):
         return ""
-    partes = [("Grêmio" if p.strip() == "Gremio" else p.strip()) for p in s.split("/")]
+    partes = [NORMALIZACAO_NOMES.get(p.strip(), p.strip()) for p in s.split("/")]
     return "/".join(p for p in partes if p)
 
 

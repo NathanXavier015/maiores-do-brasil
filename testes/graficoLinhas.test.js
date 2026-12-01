@@ -12,7 +12,7 @@ const base = montarBase(textos);
 const tudo = calcularLinhaDoTempo(base, configPadrao(base));
 const curto = calcularLinhaDoTempo(base, configPadrao(base), 'todas', { de: 2003, ate: 2015 });
 const medio = calcularLinhaDoTempo(base, configPadrao(base), 'todas', { de: 2003, ate: 2019 });
-const svg = (extra = {}) => svgGraficoLinhas({ linha: tudo, destaques: ['São Paulo', 'Galo'], base, anoMarcado: null, largura: 900, ...extra });
+const svg = (extra = {}) => svgGraficoLinhas({ linha: tudo, destaques: ['São Paulo', 'Atlético-MG'], base, anoMarcado: null, largura: 900, ...extra });
 const contar = (texto, re) => (texto.match(re) || []).length;
 const caminhos = (s) => [...s.matchAll(/<path [^>]*d="([^"]+)"[^>]*data-clube="([^"]+)"/g)].map((m) => ({ d: m[1], clube: m[2] }));
 
@@ -26,7 +26,7 @@ test('um caminho reto por clube, destacados por cima', () => {
   }
   assert.equal(contar(s, /class="gl-linha destaque"/g), 2);
   const ordem = cs.map((c) => c.clube);
-  assert.deepEqual(ordem.slice(-2).sort(), ['Galo', 'São Paulo'], 'destacados desenhados por último');
+  assert.deepEqual(ordem.slice(-2).sort(), ['Atlético-MG', 'São Paulo'], 'destacados desenhados por último');
   assert.ok(!s.includes('NaN'));
 });
 

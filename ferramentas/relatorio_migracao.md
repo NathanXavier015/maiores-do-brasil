@@ -4,7 +4,7 @@ Total de cada clube na aba Times da planilha (linha "Total/competição", coluna
 
 | Clube | Total na planilha | App, fórmula padrão |
 |---|---|---|
-| Galo | 309 | 310 |
+| Atlético-MG | 309 | 310 |
 | Athletico | -19 | -19 |
 | Botafogo | 108 | 109 |
 | Corinthians | 603 | 605 |

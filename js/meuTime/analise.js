@@ -69,7 +69,7 @@ function recordesDe(serie) {
 
 // Um passo da linha do tempo: o clube antes (ano anterior) e depois (ano N). Tudo "na época" (linha do tempo,
 // peso contado a partir de N): posições, totais e `eventos` do ano N (decisão do autor: o Brasileirão de 1971
-// do Galo vale 12 × peso 3 = 36, como era naquele ano, e não os 12 da fórmula de hoje).
+// do Atlético-MG vale 12 × peso 3 = 36, como era naquele ano, e não os 12 da fórmula de hoje).
 function passos(linha, clube, antesDoPrimeiro) {
   return linha.anos.map((ano, i) => {
     const antes = i > 0 ? linha.porAno[i - 1] : antesDoPrimeiro;

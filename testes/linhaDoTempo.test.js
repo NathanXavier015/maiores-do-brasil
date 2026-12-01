@@ -143,10 +143,10 @@ test('estaduais e torcida ligados ou desligados só na linha do tempo', () => {
   const desligada = configPadrao(base);
   desligada.estaduais.ligado = false;
   const com = calcularLinhaDoTempo(base, desligada, 'todas', { incluirEstaduais: true });
-  const galo = com.porAno[0].find((l) => l.clube === 'Galo');
+  const galo = com.porAno[0].find((l) => l.clube === 'Atlético-MG');
   assert.equal(galo.porComp.est, 50, 'estaduais entram mesmo com a fórmula desligada');
   // Valor fixo em todos os anos.
-  assert.ok(com.porAno.every((r) => r.find((l) => l.clube === 'Galo').porComp.est === 50));
+  assert.ok(com.porAno.every((r) => r.find((l) => l.clube === 'Atlético-MG').porComp.est === 50));
 });
 
 test('só dentro do período: sequência de títulos recomeça no início do período', () => {

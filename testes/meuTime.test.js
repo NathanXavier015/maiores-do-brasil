@@ -66,9 +66,9 @@ test('recordes no ranking', () => {
 });
 
 test('série de posições ano a ano (mini-gráfico)', () => {
-  const galo = analise('Galo');
+  const galo = analise('Atlético-MG');
   assert.equal(galo.serie.length, base.ultimoAno - base.primeiroAno + 1);
-  assert.deepEqual(galo.serie[0], { ano: base.primeiroAno, posicao: linha.porAno[0].find((l) => l.clube === 'Galo').posicao });
+  assert.deepEqual(galo.serie[0], { ano: base.primeiroAno, posicao: linha.porAno[0].find((l) => l.clube === 'Atlético-MG').posicao });
   assert.equal(galo.serie.at(-1).posicao, galo.atual.posicao, 'último ano = posição atual');
   assert.equal(Math.min(...galo.serie.map((s) => s.posicao)), galo.recordes.melhor.posicao);
   assert.equal(Math.max(...galo.serie.map((s) => s.posicao)), galo.recordes.pior.posicao);
@@ -167,14 +167,14 @@ test('era de ouro conta todos os anos com o mesmo peso (sem viés para as décad
 });
 
 test('rivais', () => {
-  const galo = analise('Galo');
+  const galo = analise('Atlético-MG');
   assert.equal(galo.rivais.estado.uf, 'MG');
-  assert.deepEqual(galo.rivais.estado.ranking.map((l) => l.clube).sort(), ['Cruzeiro', 'Galo']);
+  assert.deepEqual(galo.rivais.estado.ranking.map((l) => l.clube).sort(), ['Atlético-MG', 'Cruzeiro']);
   assert.equal(analise('Athletico').rivais.estado, null);
   const d = galo.rivais.direto;
   assert.ok(d.trocas > 0);
   assert.ok(d.anosAFrente + d.anosAtras <= linha.anos.length);
-  assert.notEqual(d.clube, 'Galo');
+  assert.notEqual(d.clube, 'Atlético-MG');
 });
 
 test('outras fórmulas', () => {
@@ -185,7 +185,7 @@ test('outras fórmulas', () => {
     assert.equal(a.formulas[0].posicao, a.atual.posicao);
     assert.equal(a.top3EmFormulas, a.formulas.filter((f) => f.posicao <= 3).length);
   }
-  const nomes = analise('Galo').formulas.map((f) => f.nome);
+  const nomes = analise('Atlético-MG').formulas.map((f) => f.nome);
   assert.deepEqual(nomes, ['Sua fórmula', 'Padrão do autor', 'Sem peso histórico', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
   // A fórmula do usuário não é alterada pelas variações.
   assert.deepEqual(cfg, configPadrao(base));
@@ -228,9 +228,9 @@ test('momentos decisivos e difíceis em pontos na época (como na linha do tempo
       assert.equal('pontos' in d, false, 'campo antigo saiu');
     }
   }
-  // Galo 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época (hoje, com peso 1, seriam 12).
-  const galo1971 = analise('Galo').momentos.find((m) => m.ano === 1971);
-  assert.ok(galo1971, 'Brasileirão de 1971 é momento decisivo do Galo');
+  // Atlético-MG 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época (hoje, com peso 1, seriam 12).
+  const galo1971 = analise('Atlético-MG').momentos.find((m) => m.ano === 1971);
+  assert.ok(galo1971, 'Brasileirão de 1971 é momento decisivo do Atlético-MG');
   assert.equal(galo1971.pontosNaEpoca, 36);
   // Athletico 1994 (2ª temporada fora): −12 × peso 3 × 2 = −72 na época (−48 na fórmula de hoje).
   const d1994 = analise('Athletico').dificeis.find((d) => d.ano === 1994);
@@ -238,8 +238,8 @@ test('momentos decisivos e difíceis em pontos na época (como na linha do tempo
 });
 
 test('a página rotula os momentos como "pts na época" e o resto como pontos de hoje', () => {
-  const html = paginaCom(cfg, 'Galo');
-  assert.match(html, /\+36 pts na época/, 'Galo 1971: +36 pts na época');
+  const html = paginaCom(cfg, 'Atlético-MG');
+  assert.match(html, /\+36 pts na época/, 'Atlético-MG 1971: +36 pts na época');
   const momentos = html.slice(html.indexOf('data-secao="momentos"'), html.indexOf('data-secao="galeria"'));
   assert.doesNotMatch(momentos.replace(/pts na época/g, ''), /\d pts</, 'todo número de pontos dos momentos diz "na época"');
   assert.match(momentos, /peso da época/i, 'a seção explica o peso da época');
@@ -252,7 +252,7 @@ test('linha do tempo desatualizada é recalculada', () => {
   const outra = configPadrao(base);
   outra.pontos.br.campeao = 50;
   const velha = calcularLinhaDoTempo(base, outra);
-  for (const clube of ['Galo', 'São Paulo']) {
+  for (const clube of ['Atlético-MG', 'São Paulo']) {
     assert.deepEqual(analisarTime(base, cfg, clube, { linha: velha }), analisarTime(base, cfg, clube));
   }
 });
@@ -303,7 +303,7 @@ const paginaCom = (c, clube) => {
 
 test('empates: acima e abaixo carregam a posição do ranking', () => {
   const c = cfgComEmpates();
-  const galo = analisarTime(base, c, 'Galo').atual;
+  const galo = analisarTime(base, c, 'Atlético-MG').atual;
   assert.equal(galo.posicao, 7);
   assert.equal(galo.acima.posicao, 5);
   assert.equal(galo.abaixo, null);
@@ -317,7 +317,7 @@ test('empates: acima e abaixo carregam a posição do ranking', () => {
 
 test('cabeçalho com empates imprime as posições reais', () => {
   const c = cfgComEmpates();
-  assert.match(paginaCom(c, 'Galo'), /para passar o Grêmio \(5º\)/);
+  assert.match(paginaCom(c, 'Atlético-MG'), /para passar o Grêmio \(5º\)/);
   assert.match(paginaCom(c, 'Grêmio'), /do Athletico \(7º\)/);
   assert.match(paginaCom(c, 'Internacional'), /do Flamengo \(5º\)/);
 });
@@ -354,7 +354,7 @@ test('frase de composição usa a contração certa', () => {
   const html = paginaCom(cfgComEmpates(), 'Grêmio');
   assert.match(html, /dos pontos que o Grêmio soma vêm do Mundial\./);
   assert.doesNotMatch(html, /vêm de [A-Z]/);
-  assert.doesNotMatch(paginaCom(cfg, 'Galo'), /vêm de [A-Z]/);
+  assert.doesNotMatch(paginaCom(cfg, 'Atlético-MG'), /vêm de [A-Z]/);
 });
 
 test('descrição das variantes cita a torcida quando ela está ligada', () => {
@@ -367,11 +367,11 @@ test('descrição das variantes cita a torcida quando ela está ligada', () => {
   sem.torcida.ligado = false;
   assert.doesNotMatch(descricaoFormula('Só nacionais', sem), /torcida/);
   assert.doesNotMatch(descricaoFormula('Só internacionais', sem), /torcida/);
-  assert.match(paginaCom(ligada, 'Galo'), /Só internacionais<\/b><small>[^<]*torcida/);
+  assert.match(paginaCom(ligada, 'Atlético-MG'), /Só internacionais<\/b><small>[^<]*torcida/);
 });
 
 test('seta da posição: lida como "de Xº para Yº"', () => {
-  const html = paginaCom(cfg, 'Galo');
+  const html = paginaCom(cfg, 'Atlético-MG');
   assert.match(html, /<span class="mt-seta" aria-hidden="true">→<\/span><span class="mt-sr">para<\/span>/);
   assert.doesNotMatch(html, /mt-seta" aria-label/);
 });

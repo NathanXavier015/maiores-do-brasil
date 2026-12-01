@@ -33,7 +33,7 @@ const pts = (v) => formatarPontos(v).replace(/^-/, '−');
 const comSinal = (v) => (v > 0 ? `+${pts(v)}` : pts(v));
 const plural = (n, um, varios) => `${formatarPontos(n)} ${n === 1 ? um : varios}`;
 const o = (clube) => `o ${esc(clube)}`;
-// Clubes da base são tratados no masculino ("o Galo", "do Vasco").
+// Clubes da base são tratados no masculino ("o Atlético-MG", "do Vasco").
 
 // "1971–1974, 1980 e 2003–2005": anos seguidos viram faixas.
 function faixasDeAnos(anos) {

@@ -65,7 +65,7 @@ O nome do tipo diz "delimitado por vírgulas", mas o site precisa de `;`. No Exc
 **brasileirao.csv** (cabeçalho e uma linha de 2020):
 ```
 ano;campeao;vice;terceiro;quarto;rebaixados_serie_b;rebaixados_serie_c;fora_da_serie_a
-2020;Flamengo;Internacional;Galo;São Paulo;Botafogo/Vasco;;Cruzeiro
+2020;Flamengo;Internacional;Atlético-MG;São Paulo;Botafogo/Vasco;;Cruzeiro
 ```
 
 **copa_do_brasil.csv**:
@@ -83,7 +83,7 @@ ano;campeao;vice;semifinalistas
 **sul_americana.csv**:
 ```
 ano;campeao;vice;semifinalistas
-1993;Botafogo;;Galo
+1993;Botafogo;;Atlético-MG
 ```
 
 **mundial.csv**:
@@ -125,8 +125,8 @@ Servem para o site saber em que divisão cada clube esteve. Escreva o clube **no
 Na planilha:
 ```
 2019;Flamengo;Santos;Palmeiras;Grêmio;Cruzeiro;;
-2020;Flamengo;Internacional;Galo;São Paulo;Botafogo/Vasco;;Cruzeiro
-2021;Galo;Flamengo;Palmeiras;;Grêmio;;Vasco/Cruzeiro
+2020;Flamengo;Internacional;Atlético-MG;São Paulo;Botafogo/Vasco;;Cruzeiro
+2021;Atlético-MG;Flamengo;Palmeiras;;Grêmio;;Vasco/Cruzeiro
 2022;Palmeiras;Internacional;Fluminense;Corinthians;;;
 ```
 (Em 2020 e 2021 aparecem também Vasco e outros clubes que seguiram o mesmo caminho.)

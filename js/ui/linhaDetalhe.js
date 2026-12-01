@@ -7,7 +7,7 @@ const esc = escaparHtml;
 const pts = (v) => formatarPontos(v).replace(/^-/, '−');
 const comSinal = (v) => (v > 0 ? `+${pts(v)}` : pts(v));
 const classeSinal = (v) => (v > 0 ? ' ltd-pos' : v < 0 ? ' ltd-neg' : '');
-const o = (clube) => `o ${esc(clube)}`; // clubes da base no masculino ("o Galo")
+const o = (clube) => `o ${esc(clube)}`; // clubes da base no masculino ("o Atlético-MG")
 const lista = (nomes) => {
   const itens = nomes.map(o);
   return itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;

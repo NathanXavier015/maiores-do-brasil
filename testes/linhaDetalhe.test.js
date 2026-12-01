@@ -40,7 +40,7 @@ test('antes e depois batem com a linha do tempo', () => {
   const linha = calcularLinhaDoTempo(base, cfg);
   for (const ano of [1962, 1986, 2025]) {
     const i = linha.anos.indexOf(ano);
-    for (const clube of ['Galo', 'Santos', 'Cruzeiro']) {
+    for (const clube of ['Atlético-MG', 'Santos', 'Cruzeiro']) {
       const d = detalharAno(base, cfg, 'todas', {}, clube, ano);
       const eu = (r) => r.find((l) => l.clube === clube);
       assert.deepEqual(d.depois, { posicao: eu(linha.porAno[i]).posicao, total: eu(linha.porAno[i]).total });
@@ -49,8 +49,8 @@ test('antes e depois batem com a linha do tempo', () => {
   }
 });
 
-test('Galo 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época', () => {
-  const d = detalharAno(base, cfg, 'todas', {}, 'Galo', 1971);
+test('Atlético-MG 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época', () => {
+  const d = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1971);
   const titulo = d.conquistas.itens.find((e) => e.comp === 'br' && e.tipo === 'campeao');
   assert.deepEqual({ base: titulo.base, peso: titulo.peso, mult: titulo.mult, pontos: titulo.pontos }, { base: 12, peso: 3, mult: 1, pontos: 36 });
   assert.equal(titulo.rotulo, 'Campeão do Brasileirão');
@@ -58,12 +58,12 @@ test('Galo 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na época', () 
   assert.deepEqual(d.reajuste.grupos, []);
   assert.equal(d.reajuste.total, 0);
   assert.equal(d.variacao, 36);
-  assert.ok(d.depois.posicao < d.antes.posicao, 'o Galo sobe');
+  assert.ok(d.depois.posicao < d.antes.posicao, 'o Atlético-MG sobe');
   assert.ok(d.passou.length > 0, 'e passa alguém');
 });
 
-test('Galo 1991: o título de 1971 passa para o bloco de peso 2 (−12)', () => {
-  const d = detalharAno(base, cfg, 'todas', {}, 'Galo', 1991);
+test('Atlético-MG 1991: o título de 1971 passa para o bloco de peso 2 (−12)', () => {
+  const d = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1991);
   assert.equal(d.reajuste.grupos.length, 1);
   const [g] = d.reajuste.grupos;
   assert.deepEqual({ ano: g.ano, idade: g.idade, pesoAntes: g.pesoAntes, pesoDepois: g.pesoDepois, pontos: g.pontos },
@@ -142,17 +142,17 @@ test('só dentro do período: o ano anterior ao início não conta nada e o reaj
 });
 
 test('extras aparecem só no primeiro ano mostrado e quando ligados', () => {
-  const primeiro = detalharAno(base, cfg, 'todas', {}, 'Galo', 1961);
+  const primeiro = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1961);
   assert.equal(primeiro.primeiroDoPeriodo, true);
   assert.deepEqual(primeiro.extras, { estaduais: 50, torcida: primeiro.extras.torcida });
   assert.ok(primeiro.extras.torcida > 0);
   assert.equal(primeiro.antes.total, primeiro.extras.estaduais + primeiro.extras.torcida, '1960: só os extras');
-  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Galo', 1962).extras, null, 'depois do primeiro ano, não');
-  const sem = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, 'Galo', 1961);
+  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1962).extras, null, 'depois do primeiro ano, não');
+  const sem = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, 'Atlético-MG', 1961);
   assert.equal(sem.extras, null, 'desligados, não');
-  const so = detalharAno(base, cfg, 'todas', { incluirTorcida: false }, 'Galo', 1961);
+  const so = detalharAno(base, cfg, 'todas', { incluirTorcida: false }, 'Atlético-MG', 1961);
   assert.deepEqual(so.extras, { estaduais: 50, torcida: null });
-  const lib = detalharAno(base, cfg, 'lib', {}, 'Galo', 1961);
+  const lib = detalharAno(base, cfg, 'lib', {}, 'Atlético-MG', 1961);
   assert.equal(lib.extras, null, 'filtro de uma competição: extras não entram');
 });
 
@@ -186,8 +186,8 @@ test('a decomposição fecha com outra competição e com a fórmula alterada', 
 });
 
 test('ano fora do período ou clube desconhecido: null', () => {
-  assert.equal(detalharAno(base, cfg, 'todas', { de: 2003, ate: 2019 }, 'Galo', 2020), null);
-  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Galo', 1950), null);
+  assert.equal(detalharAno(base, cfg, 'todas', { de: 2003, ate: 2019 }, 'Atlético-MG', 2020), null);
+  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1950), null);
   assert.equal(detalharAno(base, cfg, 'todas', {}, 'Ninguém', 2000), null);
 });
 

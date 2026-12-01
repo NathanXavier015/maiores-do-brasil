@@ -65,8 +65,21 @@ function mesclar(padrao, entrada, caminho, base) {
   return padrao;
 }
 
+// Nomes antigos de clubes (configs salvas, links compartilhados e time do coração de antes da troca).
+const NOMES_LEGADOS = { Galo: 'Atlético-MG' };
+export const nomeAtualDoClube = (nome) => (typeof nome === 'string' && Object.hasOwn(NOMES_LEGADOS, nome) ? NOMES_LEGADOS[nome] : nome);
+
+// Troca o nome legado pelo atual em torcida.relevancia (o nome novo, se já estiver lá, prevalece). Não altera a entrada.
+function migrarNomes(parcial) {
+  const rel = ehObjeto(parcial) && ehObjeto(parcial.torcida) ? parcial.torcida.relevancia : null;
+  if (!ehObjeto(rel)) return parcial;
+  const nova = {};
+  for (const [k, v] of Object.entries(rel)) if (nomeAtualDoClube(k) === k || !(nomeAtualDoClube(k) in rel)) nova[nomeAtualDoClube(k)] = v;
+  return { ...parcial, torcida: { ...parcial.torcida, relevancia: nova } };
+}
+
 export function mesclarConfig(parcial, base) {
-  return mesclar(configPadrao(base), parcial, '', base);
+  return mesclar(configPadrao(base), migrarNomes(parcial), '', base);
 }
 
 // Só os campos que diferem do padrão (objetos recursivamente; arrays inteiros).

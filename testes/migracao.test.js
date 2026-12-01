@@ -69,7 +69,7 @@ test('CSVs com BOM UTF-8, para o Excel abrir os acentos certos', () => {
 });
 
 test('clubes.csv real tem o estado de cada clube (§10c)', () => {
-  const esperado = { Galo: 'MG', Athletico: 'PR', Botafogo: 'RJ', Corinthians: 'SP', Cruzeiro: 'MG', Flamengo: 'RJ', Fluminense: 'RJ',
+  const esperado = { 'Atlético-MG': 'MG', Athletico: 'PR', Botafogo: 'RJ', Corinthians: 'SP', Cruzeiro: 'MG', Flamengo: 'RJ', Fluminense: 'RJ',
     'Grêmio': 'RS', Internacional: 'RS', Palmeiras: 'SP', 'São Paulo': 'SP', Santos: 'SP', Vasco: 'RJ' };
   const { cabecalho, linhas } = ler('clubes');
   assert.equal(cabecalho.at(-1), 'estado');

@@ -243,4 +243,24 @@ async function verificarBloqueadoComLink(browser, url) {
   await contexto.close();
 }
 
-await rodar('compartilhar', 8767, [verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado, verificarBloqueadoComLink]);
+// Compatibilidade: o clube antes se chamava "Galo". Link antigo e fórmula salva no navegador mantêm a relevância dele.
+async function verificarNomeLegado(browser, url) {
+  const campoRel = (page) => page.locator('input[data-caminho="torcida.relevancia"][data-chave="Atlético-MG"]');
+  const antigo = Buffer.from(JSON.stringify({ v: 1, d: { torcida: { relevancia: { Galo: 3 } } } })).toString('base64url');
+  const link = await novoContexto(browser);
+  await link.page.goto(`${url}#f=${antigo}`);
+  await linhas(link.page).first().waitFor();
+  assert.equal(await campoRel(link.page).inputValue(), '3', 'link antigo com "Galo" vale para o Atlético-MG');
+  assert.deepEqual(link.erros, [], 'sem erros de console');
+  await link.contexto.close();
+
+  const salva = await novoContexto(browser);
+  await salva.page.addInitScript(() => localStorage.setItem('mdb-atual', JSON.stringify({ nome: 'Minha', cfg: { torcida: { relevancia: { Galo: 3 } } } })));
+  await salva.page.goto(url);
+  await linhas(salva.page).first().waitFor();
+  assert.equal(await campoRel(salva.page).inputValue(), '3', 'fórmula salva com "Galo" vale para o Atlético-MG');
+  assert.deepEqual(salva.erros, [], 'sem erros de console');
+  await salva.contexto.close();
+}
+
+await rodar('compartilhar', 8767, [verificarNomeLegado, verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado, verificarBloqueadoComLink]);

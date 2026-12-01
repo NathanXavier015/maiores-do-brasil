@@ -27,22 +27,22 @@ async function verificarFluxo(browser, url) {
   assert.equal(await page.locator('#meu-time').isVisible(), false);
   assert.equal(await page.locator('tr.row.meu').count(), 0, 'sem realce');
 
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   assert.deepEqual(await nomesAbas(page), ['Ranking', 'Linha do tempo', 'Meu time']);
   assert.equal(await page.locator('#aba-meu-time').getAttribute('aria-selected'), 'true', 'vai para a aba na primeira escolha');
   await page.locator('#meu-time').waitFor();
-  assert.match(await page.locator('#meu-time h2').textContent(), /Galo/);
+  assert.match(await page.locator('#meu-time h2').textContent(), /Atlético-MG/);
   assert.equal(await page.locator('#meu-time h2 .escudo').count(), 1, 'escudo no título');
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.acao), 'meu-time', 'foco volta ao controle');
 
   await page.locator('#aba-ranking').click();
-  const galo = page.locator('#ranking tr.row[data-clube="Galo"]');
-  assert.ok((await galo.getAttribute('class')).includes('meu'), 'linha do Galo realçada');
+  const galo = page.locator('#ranking tr.row[data-clube="Atlético-MG"]');
+  assert.ok((await galo.getAttribute('class')).includes('meu'), 'linha do Atlético-MG realçada');
   assert.equal(await galo.locator('[aria-label="Seu time do coração"]').count(), 1, 'coração com aria-label');
   assert.equal(await page.locator('tr.row.meu').count(), 1);
 
   await page.locator('#aba-linha').click();
-  assert.equal(await page.locator('#linha button[data-tp-clube="Galo"][aria-pressed="true"]').count(), 1, 'Galo entra nos destaques padrão');
+  assert.equal(await page.locator('#linha button[data-tp-clube="Atlético-MG"][aria-pressed="true"]').count(), 1, 'Atlético-MG entra nos destaques padrão');
 
   await page.reload();
   await page.locator('#abas').waitFor();
@@ -87,13 +87,24 @@ async function verificarSalvoInexistente(browser, url) {
   await contexto.close();
 }
 
+// Quem tinha o time do coração salvo como "Galo" continua com ele, agora como Atlético-MG.
+async function verificarTimeLegado(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('mdb-time', JSON.stringify('Galo')));
+  await abrirPagina(page, url);
+  assert.deepEqual(await nomesAbas(page), ['Ranking', 'Linha do tempo', 'Meu time']);
+  assert.ok((await page.locator('#ranking tr.row[data-clube="Atlético-MG"]').getAttribute('class')).includes('meu'), 'linha realçada');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 async function verificarSemArmazenamento(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('bloqueado', 'SecurityError'); } });
   });
   await abrirPagina(page, url);
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   assert.deepEqual(await nomesAbas(page), ['Ranking', 'Linha do tempo', 'Meu time'], 'escolher funciona na sessão');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -110,7 +121,7 @@ function verificarCelular(largura) {
     assert.ok(await larguraPagina() <= largura, `diálogo sem rolagem lateral em ${largura}px`);
     const caixa = await dialogo(page).boundingBox();
     assert.ok(caixa.x >= 0 && caixa.x + caixa.width <= largura, 'diálogo cabe na tela');
-    await dialogo(page).locator('button[data-clube="Galo"]').click();
+    await dialogo(page).locator('button[data-clube="Atlético-MG"]').click();
     await page.locator('#meu-time').waitFor();
     assert.ok(await larguraPagina() <= largura, `aba Meu time sem rolagem lateral em ${largura}px`);
     await page.locator('#aba-ranking').click();
@@ -141,25 +152,25 @@ const semLixo = async (page) => {
 };
 const larguraPagina = (page) => page.evaluate(() => document.documentElement.scrollWidth);
 
-// A análise do Galo: posição igual à da tabela, seções na ordem, 7 fórmulas e recálculo ao vivo.
+// A análise do Atlético-MG: posição igual à da tabela, seções na ordem, 7 fórmulas e recálculo ao vivo.
 async function verificarAnalise(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await abrirPagina(page, url);
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
-  assert.deepEqual(await noMeuTime(page), await naTabela(page, 'Galo'), 'posição e pontos iguais aos da tabela');
+  assert.deepEqual(await noMeuTime(page), await naTabela(page, 'Atlético-MG'), 'posição e pontos iguais aos da tabela');
   assert.deepEqual(await titulosSecoes(page), SECOES, 'seções na ordem');
   assert.equal(await painelMt(page).locator('.mt-formulas li').count(), 7, '7 fórmulas');
-  assert.match(await painelMt(page).locator('.mt-formulas-frase').innerText(), /7 fórmulas o Galo fica no top 3/);
+  assert.match(await painelMt(page).locator('.mt-formulas-frase').innerText(), /7 fórmulas o Atlético-MG fica no top 3/);
   assert.equal(await painelMt(page).locator('.mt-faixa [data-marca="melhor"]').count(), 1, 'mini-gráfico marca a melhor posição');
   assert.equal(await painelMt(page).locator('.mt-faixa [data-marca="pior"]').count(), 1, 'e a pior');
   const fatias = await painelMt(page).locator('.mt-barra [data-comp]').evaluateAll((els) => els.reduce((s, e) => s + parseFloat(e.style.width), 0));
   assert.ok(Math.abs(fatias - 100) < 0.5, `barra de composição soma 100% (${fatias})`);
   assert.ok(await painelMt(page).locator('.mt-momento').count() >= 1, 'momentos listados');
   assert.match(await painelMt(page).locator('.mt-momento').first().innerText(), /\dº → \dº|\dº/);
-  // Momentos em pontos na época (peso daquele ano): o Brasileirão de 1971 do Galo vale 12 × peso 3 = 36.
+  // Momentos em pontos na época (peso daquele ano): o Brasileirão de 1971 do Atlético-MG vale 12 × peso 3 = 36.
   const m1971 = painelMt(page).locator('[data-secao="momentos"] .mt-momento', { hasText: '1971' });
-  assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Galo 1971: +36 pts na época');
+  assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Atlético-MG 1971: +36 pts na época');
   const numeros = await painelMt(page).locator('[data-secao="momentos"] .mt-mom-num small, [data-secao="dificeis"] .mt-mom-num small').allInnerTexts();
   for (const n of numeros) assert.match(n, /pts na época$/, `todo número dos momentos diz "na época" (${n})`);
   assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso histórico/, 'era de ouro sem peso histórico');
@@ -173,7 +184,7 @@ async function verificarAnalise(browser, url) {
   await page.waitForFunction((t) => document.querySelector('#meu-time [data-mt="total"]')?.textContent.trim() !== t, antes.total);
   const depois = await noMeuTime(page);
   assert.notEqual(depois.total, antes.total, 'pontos atualizam');
-  assert.deepEqual(depois, await naTabela(page, 'Galo'), 'e continuam iguais aos da tabela');
+  assert.deepEqual(depois, await naTabela(page, 'Atlético-MG'), 'e continuam iguais aos da tabela');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 }
@@ -200,7 +211,7 @@ async function verificarTemasELarguras(browser, url) {
   for (const [largura, colorScheme] of [[360, 'dark'], [390, 'light'], [1280, 'dark']]) {
     const { contexto, page, erros } = await abrir(browser, { width: largura, height: 800 }, { colorScheme });
     await abrirPagina(page, url);
-    for (const clube of ['Galo', 'São Paulo', 'Athletico']) {
+    for (const clube of ['Atlético-MG', 'São Paulo', 'Athletico']) {
       await escolher(page, clube);
       if (await page.locator('#aba-meu-time').getAttribute('aria-selected') !== 'true') await page.locator('#aba-meu-time').click();
       await painelMt(page).locator('[data-mt="posicao"]').waitFor();
@@ -227,7 +238,7 @@ async function verificarCompartilharNaAba(browser, url) {
   await page.locator('.pill[data-modo="blocos"]').click();
   await page.locator('select[data-periodo]').selectOption('1');
   await page.locator('.pill[data-comp="lib"]').click();
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
   await page.getByRole('button', { name: 'Compartilhar', exact: true }).click();
   await page.getByRole('dialog', { name: 'Compartilhar ranking' }).waitFor();
@@ -247,7 +258,7 @@ async function verificarFiltroIgnorado(browser, url) {
   assert.equal(geral, 'São Paulo');
   await page.locator('.pill[data-comp="lib"]').click();
   assert.notEqual(await primeiro(), 'São Paulo', 'Libertadores muda o líder no Ranking');
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
   assert.equal(await primeiro(), 'São Paulo', 'no Meu time os cartões mostram o ranking geral');
   assert.match(await page.locator('.card.p1 .big').innerText(), /812/);
@@ -275,7 +286,7 @@ const anoMarcado = (page) => evo(page).locator('.evo-ano-marcado').textContent()
 async function verificarEvolucao(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await abrirPagina(page, url);
-  await escolher(page, 'Galo');
+  await escolher(page, 'Atlético-MG');
   await caixaEvo(page).locator('svg').waitFor();
   assert.equal(await page.evaluate(() => document.querySelector('#meu-time .mt-cab').nextElementSibling.dataset.secao), 'evolucao',
     'logo depois do cabeçalho');
@@ -284,7 +295,7 @@ async function verificarEvolucao(browser, url) {
   assert.ok(anos >= 60, `um ano por opção (${anos})`);
   assert.equal(await evo(page).locator('g.evo-ano').count(), anos, 'um grupo por ano da base');
   assert.match(await evo(page).locator('.evo-intro').textContent(), /pontos na época.*Clique num ano para ver o que mudou/);
-  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Galo de 1961 a \d{4}: de 55 a [\d.]+ pts; maior ganho em 2021, \+59/);
+  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1961 a \d{4}: de 55 a [\d.]+ pts; maior ganho em 2021, \+59/);
   assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
   assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
     ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso histórico tirou 24 pts ao longo do período']);
@@ -317,7 +328,7 @@ async function verificarEvolucao(browser, url) {
   // Clique num ano: abre o "Detalhe do ano" com os mesmos números; Esc fecha e devolve o foco ao gráfico.
   await page.mouse.click(p1971.x, p1971.y);
   await painelEvo(page).waitFor();
-  assert.match(await painelEvo(page).locator('h3').textContent(), /Galo em 1971/);
+  assert.match(await painelEvo(page).locator('h3').textContent(), /Atlético-MG em 1971/);
   assert.equal((await painelEvo(page).locator('.ltd-parte h4 b').first().innerText()).trim(), '+36', 'conquistas de 1971: +36');
   assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+36 pts/);
   assert.equal(await painelEvo(page).getAttribute('aria-labelledby'), 'evo-detalhe-titulo');
@@ -344,7 +355,7 @@ async function verificarEvolucao(browser, url) {
   assert.equal(ultimo, String(1960 + anos));
   await page.keyboard.press('Enter');
   await painelEvo(page).waitFor();
-  assert.match(await painelEvo(page).locator('h3').textContent(), new RegExp(`Galo em ${ultimo}`));
+  assert.match(await painelEvo(page).locator('h3').textContent(), new RegExp(`Atlético-MG em ${ultimo}`));
   await painelEvo(page).getByRole('button', { name: 'Fechar o detalhe do ano' }).click();
   await painelEvo(page).waitFor({ state: 'hidden' });
   await dicaEvo(page).waitFor({ state: 'hidden' });
@@ -358,7 +369,7 @@ async function verificarEvolucao(browser, url) {
   // Destaque clicável: abre o ano do maior ganho.
   await evo(page).locator('.evo-destaques button[data-evo-ano="2021"]').click();
   await painelEvo(page).waitFor();
-  assert.match(await painelEvo(page).locator('h3').textContent(), /Galo em 2021/);
+  assert.match(await painelEvo(page).locator('h3').textContent(), /Atlético-MG em 2021/);
   assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+59 pts/);
   await page.keyboard.press('Escape');
 
@@ -431,7 +442,7 @@ function verificarEvolucaoSemSobra(largura) {
   return async (browser, url) => {
     const { contexto, page, erros } = await abrir(browser, { width: largura, height: 900 });
     await abrirPagina(page, url);
-    await escolher(page, 'Galo');
+    await escolher(page, 'Atlético-MG');
     await caixaEvo(page).locator('svg').waitFor();
     const medir = () => caixaEvo(page).evaluate((c) => ({ largura: c.scrollWidth, visivel: c.clientWidth, esquerda: c.scrollLeft }));
     let m = await medir();
@@ -450,7 +461,7 @@ function verificarEvolucaoSemSobra(largura) {
   };
 }
 
-await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarSemArmazenamento,
+await rodar('meutime', 8771, [verificarFluxo, verificarDialogo, verificarSalvoInexistente, verificarTimeLegado, verificarSemArmazenamento,
   verificarCelular(360), verificarAnalise, verificarVazios, verificarTemasELarguras, verificarCompartilharNaAba, verificarFiltroIgnorado,
   verificarEvolucao, verificarEvolucaoCelular(360, 'dark'), verificarEvolucaoCelular(390, 'light'),
   verificarEvolucaoSemSobra(1280), verificarEvolucaoSemSobra(900)]);

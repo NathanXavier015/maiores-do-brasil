@@ -12,7 +12,7 @@ const ev = (cfg, filtro) => gerarEventos(base, cfg).filter(filtro);
 const linha = (r, clube) => r.find((l) => l.clube === clube);
 
 test('totais padrão (golden)', () => {
-  const esperado = { 'São Paulo': 812, Flamengo: 780, Palmeiras: 695, Corinthians: 605, Santos: 504, Internacional: 365, Grêmio: 342, Galo: 310, Cruzeiro: 251, Fluminense: 195, Botafogo: 109, Vasco: 17, Athletico: -19 };
+  const esperado = { 'São Paulo': 812, Flamengo: 780, Palmeiras: 695, Corinthians: 605, Santos: 504, Internacional: 365, Grêmio: 342, 'Atlético-MG': 310, Cruzeiro: 251, Fluminense: 195, Botafogo: 109, Vasco: 17, Athletico: -19 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));
@@ -95,8 +95,8 @@ test('extras fora do período', () => {
   const r = calcularRanking(base, cfg, { competicao: 'todas', modo: 'blocos', periodo: 0 });
   assert.ok(r.every((l) => l.porComp.est === 0 && l.porComp.tor === 0));
   const e = calcularRanking(base, cfg, { competicao: 'est', modo: 'tudo', periodo: 0 });
-  assert.equal(linha(e, 'Galo').total, 50);
-  assert.equal(linha(e, 'Galo').porComp.br, 0);
+  assert.equal(linha(e, 'Atlético-MG').total, 50);
+  assert.equal(linha(e, 'Atlético-MG').porComp.br, 0);
 });
 
 test('década real', () => {
