@@ -12,7 +12,7 @@ python3 -m http.server
 
 Depois abra http://localhost:8000. (O site carrega os CSVs com `fetch`, então não funciona abrindo o `index.html` direto do disco.)
 
-A página `http://localhost:8000/conferencia.html` valida os arquivos de `dados/`.
+A página `http://localhost:8000/conferencia.html` valida os arquivos de `dados/`. A página `sobre.html` explica os dados e o método (clubes, o que conta em cada competição, a torcida do Datafolha de julho de 2026, a relevância internacional e o contato do autor).
 
 ## Testes
 
@@ -32,18 +32,21 @@ node testes/tela/conferencia.mjs
 node testes/tela/imagem.mjs
 node testes/tela/linha.mjs
 node testes/tela/meutime.mjs
+node testes/tela/lancamento.mjs
+node testes/tela/sobre.mjs
 ```
 
 ## Estrutura
 
-- `index.html`, `conferencia.html`: as duas páginas.
+- `index.html`, `sobre.html` (dados e método), `conferencia.html` (só para o autor) e `404.html`.
+- `favicon.svg`, `favicon.ico`, `manifest.webmanifest`, `img/compartilhar-og.png` (prévia do link) e `img/icone-*.png`: refeitos com `node ferramentas/gerar_imagens.mjs`.
 - `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`), `js/meuTime/` (análise do time do coração), `js/ui/` (componentes de tela) e `js/imagem/` (imagens de compartilhar, desenhadas em canvas: ranking e "Minha fórmula").
 - `css/`: estilos.
 - `dados/`: os CSVs editados pelo autor a cada ano.
 - `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`).
 - `fontes/`: fontes Barlow e Barlow Condensed.
 - `testes/`: testes automatizados e fixtures.
-- `ferramentas/`: script da migração inicial da planilha.
+- `ferramentas/`: script da migração inicial da planilha e o gerador das imagens fixas.
 - `docs/`: especificação e plano.
 
 ## Atualizar os dados

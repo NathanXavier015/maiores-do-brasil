@@ -22,7 +22,8 @@ import { renderEvolucao, lembrarRolagemEvolucao } from './ui/evolucao.js';
 import { escaparHtml } from './escudos.js';
 import { exemploComoFunciona } from './comoFunciona.js';
 
-const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
+const EMAIL = 'nathanxc015@gmail.com';
+const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Por favor, avise escrevendo para';
 
 const PADRAO = 'Fórmula do autor (padrão)';
 const NOME_COMPARTILHADA = 'Fórmula compartilhada';
@@ -446,7 +447,7 @@ function mostrarBaseComErro() {
   $('filtros').replaceChildren();
   $('legenda').hidden = true;
   $('formula').hidden = true;
-  $('ranking').innerHTML = `<p class="erro-base" role="alert">${MSG_BASE_COM_ERRO}</p>`;
+  $('ranking').innerHTML = `<p class="erro-base" role="alert">${MSG_BASE_COM_ERRO} <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`;
 }
 
 // O link (#f=...) prevalece sobre o que estava salvo neste navegador.

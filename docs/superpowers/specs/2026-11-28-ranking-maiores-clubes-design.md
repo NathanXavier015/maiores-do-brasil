@@ -320,6 +320,17 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 
 **Fora desta etapa:** imagem de compartilhar do "Meu time" (próxima candidata), comparação lado a lado com qualquer clube, notificações.
 
+## 10d. Lançamento (adicionada em 2026-12-01)
+
+- **Prévia do link:** Open Graph e Twitter card em `index.html` (imagem 1200×630 `img/compartilhar-og.png`, endereço absoluto), favicon SVG + `.ico`, apple-touch-icon, manifesto e theme-color claro/escuro. Todos os links compartilhados (com `#f=`) têm a mesma prévia.
+- **Primeira tela:** uma frase de abertura sob o título ("O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe.") com o link "Como funciona?"; subtítulo "Ranking de 1961 a 2025 · Em uso: <nome da fórmula>". A fórmula padrão se chama **"Fórmula do autor (padrão)"**. No celular, "Minhas fórmulas…" e "Salvar fórmula" ficam atrás de um botão ⋯.
+- **Como funciona** em linguagem simples, com o exemplo do resultado que mais valeu para o líder na fórmula do autor (`js/comoFunciona.js`).
+- **Termos únicos** em todas as telas, imagens e documentos: "Peso da época", "Bônus por sequência", "Rebaixamento (para a Série B/C)" e "Temporada fora da Série A". Os identificadores internos não mudam.
+- **Sobre os dados e o método** (`sobre.html`): o que é, os 13 clubes, o que conta em cada competição, como os pontos são contados (e por que há totais negativos), torcida (Datafolha 2026, método e tabela), relevância internacional (nota subjetiva de 1 a 3), estaduais e o contato do autor por e-mail (nathanxc015@gmail.com), que também aparece no rodapé e na mensagem de base com erro.
+- **4º cartão:** sem ninguém subindo em relação ao padrão, mostra o 4º colocado e a distância para o 3º.
+- **Tabela:** o nome do clube é um botão com `aria-expanded`/`aria-controls` (nada de `aria-expanded` em `<tr>`); contas sem multiplicador mostram só o valor.
+- **Tema escuro:** contorno claro sutil nos escudos. **404.html** em português.
+
 ## 11. Decidido pelo autor
 
 - Opção A (site estático + CSV), mínimo de dependências.

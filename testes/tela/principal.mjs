@@ -132,8 +132,10 @@ async function verificarBaseComErro(browser, url) {
   const { contexto: ctx, page } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/mundial.csv', (r) => r.fulfill({ status: 404, body: 'não encontrado' }));
   await page.goto(url);
-  const msg = page.getByText('A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.');
+  const msg = page.locator('.erro-base');
   await msg.waitFor({ timeout: 5000 });
+  assert.equal(await msg.innerText(), 'A base de dados tem problemas e o ranking não pôde ser calculado. Por favor, avise escrevendo para nathanxc015@gmail.com.');
+  assert.equal(await msg.locator('a').getAttribute('href'), 'mailto:nathanxc015@gmail.com', 'contato do autor');
   assert.equal(await linhas(page).count(), 0, 'sem tabela com base quebrada');
   assert.equal(await page.locator('#cartoes').isVisible(), false, 'cartões escondidos com base quebrada');
   await ctx.close();
