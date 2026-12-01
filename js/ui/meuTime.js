@@ -49,7 +49,7 @@ function faixasDeAnos(anos) {
   return partes.length < 2 ? partes.join('') : `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`;
 }
 
-const secao = (id, titulo, frase, corpo) => `<section class="mt-sec" data-secao="${id}">`
+const secao = (id, titulo, frase, corpo) => `<section class="mt-sec" data-secao="${id}" tabindex="-1">`
   + `<h3>${titulo}</h3>${frase ? `<p class="mt-frase">${frase}</p>` : ''}${corpo}</section>`;
 const vazio = (texto) => `<p class="mt-vazio">${texto}</p>`;
 const escudoDe = (base, nome, tamanho) => {
@@ -165,6 +165,24 @@ export function fraseMomento(m) {
 const NOTA_EPOCA = '<p class="mt-nota">Pontos na época: o que cada resultado valia no próprio ano, com o peso da época '
   + 'daquele momento (como na Linha do tempo).</p>';
 
+// Listas longas mostram os 3 primeiros e "Ver mais N" (o que a pessoa abriu continua aberto ao redesenhar).
+const MOSTRAR = 3;
+const listasAbertas = new Set();
+function listaRecolhivel(id, itens, n) {
+  if (n <= MOSTRAR) return `<ol class="mt-momentos">${itens}</ol>`;
+  const aberta = listasAbertas.has(id);
+  return `<ol class="mt-momentos${aberta ? '' : ' recolhida'}" id="mt-lista-${id}">${itens}</ol>`
+    + `<button type="button" class="btn mt-mais" data-mais="${id}" aria-expanded="${aberta}" aria-controls="mt-lista-${id}">`
+    + `${aberta ? 'Ver menos' : `Ver mais ${n - MOSTRAR}`}</button>`;
+}
+
+// Índice fixo no topo da aba: atalhos para cada seção (o atual fica marcado ao rolar).
+const INDICE = [['evolucao', 'Evolução'], ['recordes', 'Recordes'], ['momentos', 'Momentos'], ['galeria', 'Títulos'],
+  ['composicao', 'Pontos'], ['era', 'Era de ouro'], ['rivais', 'Rivais'], ['formulas', 'Fórmulas']];
+const htmlIndice = () => '<nav class="mt-indice" aria-label="Seções do Meu time"><div class="mt-indice-in">'
+  + INDICE.map(([id, nome]) => `<button type="button" class="mt-chip" data-ir="${id}">${nome}</button>`).join('')
+  + '</div></nav>';
+
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
   const lista = a.momentos;
@@ -174,7 +192,7 @@ function momentos(a, nome) {
     + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
     + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosNaEpoca)} pts na época</small></div></li>`).join('');
   return secao('momentos', 'Momentos decisivos', `Os anos em que ${o(nome)} mais ganhou no ranking com o que conquistou.`,
-    `<ol class="mt-momentos">${itens}</ol>${NOTA_EPOCA}`);
+    listaRecolhivel('momentos', itens, lista.length) + NOTA_EPOCA);
 }
 
 // 4. Momentos difíceis (até 3).
@@ -328,22 +346,84 @@ function formulas(a, nome, cfg) {
     + `<span class="mt-f-nome"><b>${esc(f.nome)}</b><small>${esc(descricaoFormula(f.nome, cfg))}</small></span>`
     + (f.posicao <= 3 ? '<span class="mt-top3">Top 3</span>' : '')
     + `<span class="mt-f-pts">${pts(f.total)} pts</span></li>`).join('');
-  return `<section class="mt-sec" data-secao="formulas"><h3>Em outras fórmulas</h3>`
+  return `<section class="mt-sec" data-secao="formulas" tabindex="-1"><h3>Em outras fórmulas</h3>`
     + `<p class="mt-formulas-frase"><span class="mt-num">${n}</span><span>${frase}</span></p>`
     + `<ol class="mt-formulas">${itens}</ol>`
     + '<p class="mt-nota">Cada variação parte da sua fórmula e muda só uma coisa (a padrão é a original do site).</p></section>';
 }
 
-// el: contêiner da aba; analise: analisarTime(...); base; estado: { cfg }.
+// Vendo a fórmula de um link: "esta fórmula" no lugar de "a sua fórmula" (com as contrações do português).
+const FORMULA_DO_AMIGO = [[/com a sua fórmula/g, 'com esta fórmula'], [/na sua fórmula/g, 'nesta fórmula'], [/da sua fórmula/g, 'desta fórmula']];
+export const textoDoAmigo = (html) => FORMULA_DO_AMIGO.reduce((h, [de, para]) => h.replace(de, para), html);
+
+// Seção atual: a última cujo topo já passou da faixa do índice.
+function marcarAtual(el) {
+  const nav = el.querySelector('.mt-indice');
+  if (!nav || el.hidden) return;
+  const limite = nav.getBoundingClientRect().bottom + 40;
+  let atual = null;
+  for (const [id] of INDICE) {
+    const sec = el.querySelector(`[data-secao="${id}"]`);
+    if (sec && sec.getBoundingClientRect().top <= limite) atual = id;
+  }
+  for (const b of nav.querySelectorAll('[data-ir]')) {
+    const ativo = b.dataset.ir === atual;
+    if (ativo === (b.getAttribute('aria-current') === 'true')) continue;
+    if (ativo) {
+      b.setAttribute('aria-current', 'true');
+      // Chip fora da faixa visível (celular): a faixa rola na horizontal até ele.
+      const faixa = nav.querySelector('.mt-indice-in');
+      const fb = faixa.getBoundingClientRect();
+      const bb = b.getBoundingClientRect();
+      if (bb.left < fb.left || bb.right > fb.right) faixa.scrollLeft += bb.left - fb.left - (fb.width - bb.width) / 2;
+    } else b.removeAttribute('aria-current');
+  }
+}
+
+let rolagemLigada = false;
+function ligarRolagem(el) {
+  if (rolagemLigada) return;
+  rolagemLigada = true;
+  let pedido = 0;
+  addEventListener('scroll', () => {
+    cancelAnimationFrame(pedido);
+    pedido = requestAnimationFrame(() => marcarAtual(el));
+  }, { passive: true });
+}
+
+function aoClicar(e) {
+  const el = e.currentTarget;
+  const ir = e.target.closest('[data-ir]');
+  if (ir) {
+    const sec = el.querySelector(`[data-secao="${ir.dataset.ir}"]`);
+    if (!sec) return;
+    const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'instant' });
+    sec.focus({ preventScroll: true });
+    return;
+  }
+  const mais = e.target.closest('[data-mais]');
+  if (mais) {
+    const id = mais.dataset.mais;
+    const aberta = !listasAbertas.has(id);
+    if (aberta) listasAbertas.add(id); else listasAbertas.delete(id);
+    el.querySelector(`#mt-lista-${id}`).classList.toggle('recolhida', !aberta);
+    mais.setAttribute('aria-expanded', String(aberta));
+    const n = el.querySelectorAll(`#mt-lista-${id} > li`).length;
+    mais.textContent = aberta ? 'Ver menos' : `Ver mais ${n - MOSTRAR}`;
+  }
+}
+
+// el: contêiner da aba; analise: analisarTime(...); base; estado: { cfg, deAmigo }.
 export function renderMeuTime(el, analise, base, estado) {
   const clube = base.clubes.get(analise.clube);
   const nome = analise.clube;
-  el.innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
-    + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: recordes e momentos com as posições e os pontos de cada época; `
-    + 'galeria e origem dos pontos com os pontos de hoje; a era de ouro conta todos os anos com o mesmo peso.</p>'
+  const html = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
+    + `<p class="mt-intro">Tudo sobre ${o(nome)} no ranking, com a sua fórmula.</p>`
+    + htmlIndice()
     + cabecalho(analise, base, clube)
     // Evolução da pontuação: preenchida por js/ui/evolucao.js (renderEvolucao), com estado próprio.
-    + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo"></section>'
+    + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo" tabindex="-1"></section>'
     + '<div class="mt-secoes">'
     + recordes(analise, nome, base.clubes.size)
     + momentos(analise, nome)
@@ -354,4 +434,9 @@ export function renderMeuTime(el, analise, base, estado) {
     + rivais(analise, base, nome)
     + formulas(analise, nome, estado.cfg)
     + '</div>';
+  el.innerHTML = estado.deAmigo ? textoDoAmigo(html) : html;
+  el.onclick = aoClicar;
+  if (typeof window === 'undefined') return; // testes sem navegador
+  ligarRolagem(el);
+  requestAnimationFrame(() => marcarAtual(el));
 }
