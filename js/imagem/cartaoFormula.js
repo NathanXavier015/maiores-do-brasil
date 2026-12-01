@@ -1,7 +1,7 @@
 // Imagem "Minha fórmula" (Canvas 2D), par da imagem do ranking: mesma identidade (verde, dourado, Barlow).
 // Conteúdo de dadosDoCartaoFormula (js/imagem/formula.js): a conta em palavras e fichas, um exemplo do ranking,
 // os parâmetros (alterados em dourado, com um ponto) e o rodapé. Nenhum texto passa da largura: encolhe e corta.
-import { FORMATOS, COR, COND, CORPO, ENDERECO_PADRAO, fonte, carregarFontes, carregarImagem, encaixar, escrever, retangulo, fundo, escudo, rodape, linhaMeta } from './cartao.js';
+import { FORMATOS, COR, COND, CORPO, ENDERECO_PADRAO, fonte, carregarFontes, carregarImagem, encaixar, escrever, retangulo, fundo, escudo, rodape, linhaMeta, rotuloFormula } from './cartao.js';
 import { enderecoDoSite } from './resumo.js';
 import { dadosDoCartaoFormula } from './formula.js';
 
@@ -13,7 +13,8 @@ const LAYOUTS = {
   post: { m: 56, pad: 22, marca: 40, titulo: 76, rotulo: 27, texto: 27, ficha: 31, detalhe: 26, exemplo: 40, valor: 28, rotuloParam: 26, vao: 12, extrasEmFichas: false, extrasLadoALado: true },
 };
 // Colunas da tabela de pontos: o índice do item em cada competição (Brasileirão: 1º..queda C; copas: campeão, vice, semi).
-const COLUNAS = ['Campeão', 'Vice', '3º/Semi', '4º', 'Rebaix. B', 'Rebaix. C'];
+// Colunas curtas para caber no post; os valores negativos de Série B/C são os rebaixamentos.
+const COLUNAS = ['Título', 'Vice', '3º/Semi', '4º', 'Série B', 'Série C'];
 
 const tam = (n, s) => Math.max(MIN, Math.round(n * s));
 
@@ -420,7 +421,7 @@ export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, l
   y += l.marca + 4;
   escrever(ctx, d.titulo.toUpperCase(), f.w / 2, y + l.titulo * 0.82, { peso: 800, max: l.titulo, min: 60, largura: f.w - 2 * l.m, alinhar: 'center' });
   y += l.titulo * 0.9 + (chave === 'story' ? 52 : 40);
-  linhaMeta(ctx, `Fórmula: ${d.nome || 'sem nome'}`, null, y, { w: f.w, m: l.m });
+  linhaMeta(ctx, rotuloFormula(d.nome || 'sem nome'), null, y, { w: f.w, m: l.m });
   y += chave === 'story' ? 44 : 30;
 
   // Rodapé fixo embaixo; o miolo encolhe (escala) até caber e o que sobrar vira respiro entre os painéis.

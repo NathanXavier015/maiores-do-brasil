@@ -39,7 +39,7 @@ test('parâmetros: pontos por competição e posição, peso por bloco, sequênc
   assert.deepEqual(linha(d, 'Peso da época').itens.map((i) => `${i.rotulo} ${i.valor}`),
     ['2016–2025 ×3', '2006–2015 ×3', '1996–2005 ×2', '1986–1995 ×2', '1976–1985 ×1', '1966–1975 ×1', '1956–1965 ×1']);
   assert.deepEqual(linha(d, 'Títulos seguidos').itens.map((i) => `${i.rotulo} ${i.valor}`), ['bi ×2', 'tri ×3', 'tetra+ ×4']);
-  assert.deepEqual(linha(d, 'Temporadas fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2ª ×2', '3ª ×3', '4ª+ ×4']);
+  assert.deepEqual(linha(d, 'Fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2ª ×2', '3ª ×3', '4ª+ ×4']);
   assert.deepEqual(linha(d, 'Estaduais').itens.map((i) => `${i.rotulo} ${i.valor}`), ['por título 1 pt']);
   assert.equal(linha(d, 'Torcida').nota, 'relevância padrão');
 });
@@ -92,7 +92,7 @@ test('extras desligados somem da conta; competição sem pontos alterados não �
 test('sequência só nos títulos: anos fora sem multiplicador', () => {
   const d = dados(comMudanca((c) => { c.sequencia.alcance = 'titulos'; }));
   assert.deepEqual(d.conta.fatores.map((f) => f.id), ['pontos', 'peso', 'sequencia']);
-  const fora = linha(d, 'Temporadas fora da Série A');
+  const fora = linha(d, 'Fora da Série A');
   assert.deepEqual(fora.itens, []);
   assert.match(fora.nota, /sem multiplicador/);
   assert.equal(fora.alterado, true);
@@ -154,10 +154,10 @@ test('time do coração sem resultado positivo na visão (ou desconhecido): volt
 test('ficha do peso e da sequência dizem o alcance', () => {
   const d = dados(padrao);
   const ficha = (id) => d.conta.fatores.find((f) => f.id === id).detalhe;
-  assert.match(ficha('peso'), /títulos e rebaixamentos/);
+  assert.match(ficha('peso'), /títulos e rebaix\./);
   assert.match(ficha('sequencia'), /rebaixamentos/);
   const tudo = dados(comMudanca((c) => { c.pesoHistorico.alcance = 'tudo'; c.sequencia.alcance = 'titulos'; }));
-  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'peso').detalhe, /títulos e rebaixamentos/);
+  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'peso').detalhe, /títulos e rebaix/);
   assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'sequencia').detalhe, /rebaixamentos/);
 });
 

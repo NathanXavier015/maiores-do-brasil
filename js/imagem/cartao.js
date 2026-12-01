@@ -407,7 +407,7 @@ const alturaFormula = (n, layout) => layout.padFormula * 2 + 106 + n * layout.li
 
 function blocoFormula(ctx, difs, chaves, y, layout) {
   const { w, m } = layout;
-  const linhasTexto = difs.length ? difs : ['Fórmula padrão do autor'];
+  const linhasTexto = difs.length ? difs : ['Fórmula do autor (padrão)'];
   const h = alturaFormula(linhasTexto.length, layout);
   ctx.fillStyle = COR.painel;
   retangulo(ctx, m, y, w - 2 * m, h, 24);
@@ -493,6 +493,8 @@ const LAYOUTS = {
 
 // Nome mostrado na imagem: "(não salva)" não interessa a quem recebe.
 export const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
+// "Fórmula: Minha fórmula 2", mas só "Fórmula do autor (padrão)" (sem repetir "Fórmula").
+export const rotuloFormula = (nome) => (/^fórmula\b/i.test(nome) ? nome : `Fórmula: ${nome}`);
 
 // Pílula com o recorte (se não for o padrão) e o nome da fórmula, centralizada na linha de base `y`.
 export function linhaMeta(ctx, texto, logo, y, layout) {
@@ -562,7 +564,7 @@ export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, vis
   marca(ctx, f.w, layout.topo, layout);
   escrever(ctx, LEGENDA, f.w / 2, yLegenda, { peso: 600, familia: CORPO, max: 36, min: 28, largura: f.w - 2 * layout.m - 20, alinhar: 'center' });
   const contexto = contextoDaVisao(visao, base);
-  linhaMeta(ctx, [contexto, `Fórmula: ${nomeNaImagem(nomeCfg)}`].filter(Boolean).join(' · '), logoComp, yMeta, layout);
+  linhaMeta(ctx, [contexto, rotuloFormula(nomeNaImagem(nomeCfg))].filter(Boolean).join(' · '), logoComp, yMeta, layout);
 
   podio(ctx, dados, mostrados.slice(0, 3), topoPodio, fimPodio, layout);
   if (resto.length) lista(ctx, dados, resto, yLista, layout);

@@ -70,12 +70,12 @@ function conta(cfg, visao) {
   const fatores = [{ id: 'pontos', texto: 'Pontos da colocação', detalhe: 'tabela abaixo' }];
   if (ph.ligado) {
     const recentes = `recentes ${vezes(ph.pesos[0])}`;
-    fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: ph.alcance === 'tudo' ? `anos ${recentes}` : `títulos e rebaixamentos: ${recentes}` });
+    fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: ph.alcance === 'tudo' ? `anos ${recentes}` : `${recentes}; títulos e rebaix.` });
   }
   if (sq.ligado) {
     const titulos = `bi ${vezes(sq.titulos[0])}, tri ${vezes(sq.titulos[1])}`;
     fatores.push({ id: 'sequencia', texto: 'Bônus por sequência',
-      detalhe: sq.alcance === 'titulos_quedas' ? `${titulos}; rebaixamentos também` : titulos });
+      detalhe: sq.alcance === 'titulos_quedas' ? `${titulos} + rebaixamentos` : titulos });
   }
   const extras = [];
   if (cfg.estaduais.ligado && extraNaVisao(visao, 'est')) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
@@ -114,9 +114,9 @@ function parametros(cfg, padrao, base) {
     const titulos = linha('Títulos seguidos', sq.titulos.map((v, i) => item(SEQ_TITULOS[i], vezes(v), v !== sqp.titulos[i])),
       { alterado: !sqp.ligado });
     const quedas = sq.alcance === 'titulos_quedas'
-      ? linha('Temporadas fora da Série A', sq.quedas.map((v, i) => item(SEQ_QUEDAS[i], vezes(v), v !== sqp.quedas[i])),
+      ? linha('Fora da Série A', sq.quedas.map((v, i) => item(SEQ_QUEDAS[i], vezes(v), v !== sqp.quedas[i])),
         { alterado: sq.alcance !== sqp.alcance })
-      : linha('Temporadas fora da Série A', [], { nota: 'sem multiplicador', alterado: sq.alcance !== sqp.alcance });
+      : linha('Fora da Série A', [], { nota: 'sem multiplicador', alterado: sq.alcance !== sqp.alcance });
     sequencia = [titulos, quedas];
   }
 
