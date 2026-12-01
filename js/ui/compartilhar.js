@@ -267,12 +267,12 @@ function aoClicar(e) {
   }
 }
 
-// ctx: { obterDados() → { linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, link } (uma vez por abertura), montarLink(), copiarLink() }
+// ctx: { obterDados() → { linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, meuTime, link } (uma vez por abertura), montarLink(), copiarLink() }
 export function abrirCompartilhar(ctx) {
   local.dlg ??= montarDialogo();
   local.ctx = ctx;
   const d = ctx.obterDados();
-  const assinatura = JSON.stringify([d.link, d.visao, d.nomeCfg]);
+  const assinatura = JSON.stringify([d.link, d.visao, d.nomeCfg, d.meuTime ?? null]);
   if (assinatura !== local.assinatura) {
     local.assinatura = assinatura;
     local.geracao++;

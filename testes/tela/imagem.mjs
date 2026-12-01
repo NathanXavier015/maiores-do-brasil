@@ -345,6 +345,31 @@ async function verificarImagemAntiga(browser, url) {
   await contexto.close();
 }
 
+// Com time do coração (Galo), o exemplo da imagem da fórmula é dele; sem time, o do líder.
+async function verificarExemploDoMeuTime(browser, url) {
+  for (const [time, esperado] of [['Galo', 'Galo'], [null, 'São Paulo']]) {
+    const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+    if (time) await page.addInitScript((t) => localStorage.setItem('mdb-time', JSON.stringify(t)), time);
+    await page.route('**/js/imagem/formula.js', async (rota) => {
+      const resposta = await rota.fetch();
+      const corpo = (await resposta.text()).replace(
+        'exemplo: exemploDaFormula(linhas, meuTime),',
+        'exemplo: ((ex) => ((window.__exemplos ||= []).push(ex), ex))(exemploDaFormula(linhas, meuTime)),');
+      await rota.fulfill({ response: resposta, body: corpo });
+    });
+    await page.goto(url);
+    await linhas(page).first().waitFor();
+    await botaoCompartilhar(page).click();
+    await esperarPrevia(page, 1080, 1350);
+    const ex = await page.evaluate(() => window.__exemplos.at(-1));
+    assert.equal(ex.clube, esperado, `exemplo do ${esperado}`);
+    assert.equal(ex.doMeuTime, Boolean(time));
+    if (time) assert.ok(ex.posicao > 1, `com a posição do Galo (${ex.posicao}º)`);
+    assert.deepEqual(erros, [], 'sem erros de console');
+    await contexto.close();
+  }
+}
+
 // Imagem da fórmula: cabe no formato (nada passa do rodapé) com a fórmula padrão, a alterada e uma bem carregada.
 async function verificarCartaoFormulaCabe(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
@@ -411,4 +436,4 @@ async function verificar360(browser, url) {
   await contexto.close();
 }
 
-await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificar360, verificarVisaoNaLinhaDoTempo]);
+await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificarExemploDoMeuTime, verificar360, verificarVisaoNaLinhaDoTempo]);

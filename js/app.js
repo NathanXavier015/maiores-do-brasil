@@ -417,6 +417,7 @@ function renderizar() {
           padrao,
           visao,
           nomeCfg: estado.nomeCfg,
+          meuTime: estado.meuTime, // o exemplo da imagem da fórmula usa o time do coração
           link: montarLink(),
         };
       },

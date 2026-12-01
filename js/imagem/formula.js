@@ -30,19 +30,26 @@ function nomeDoPasso(e) {
   return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
 }
 
-// O resultado que mais valeu para o líder do ranking, com a conta: "12 pts × peso 3 × tri ×3 = 108 pts".
-// Sem fatores além dos pontos da colocação, só "20 pts". null se o líder não tiver resultado positivo.
-export function exemploDaFormula(linhas) {
-  const lider = linhas[0];
-  if (!lider) return null;
-  const melhor = lider.eventos.filter((e) => e.pontos > 0)
-    .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null);
+// O resultado que mais valeu para um clube da visão (o maior positivo; empate: o mais recente), ou null.
+const melhorEvento = (linha) => linha?.eventos.filter((e) => e.pontos > 0)
+  .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null) ?? null;
+
+// O resultado que mais valeu para o time do coração (se houver e tiver resultado positivo na visão) ou, senão, para
+// o líder, com a conta: "12 pts × peso 3 × tri ×3 = 108 pts". Sem fatores além dos pontos da colocação, só "20 pts".
+// null se nenhum dos dois tiver resultado positivo.
+export function exemploDaFormula(linhas, meuTime = null) {
+  const doTime = meuTime ? linhas.find((l) => l.clube === meuTime) : null;
+  const melhorDoTime = melhorEvento(doTime);
+  const linha = melhorDoTime ? doTime : linhas[0];
+  const melhor = melhorDoTime ?? melhorEvento(linha);
   if (!melhor) return null;
   const fatores = [pts(melhor.base)];
   if (melhor.peso !== 1) fatores.push(`peso ${numero(melhor.peso)}`);
   if (melhor.mult !== 1) fatores.push(`${nomeDoPasso(melhor)} ${vezes(melhor.mult)}`);
   return {
-    clube: lider.clube,
+    clube: linha.clube,
+    posicao: linha.posicao,
+    doMeuTime: Boolean(melhorDoTime),
     comp: melhor.comp,
     ano: melhor.ano,
     tipo: melhor.tipo,
@@ -130,8 +137,8 @@ function parametros(cfg, padrao, base) {
 // Nome mostrado na imagem: "(não salva)" não interessa a quem recebe.
 const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
 
-// linhas: o ranking compartilhado (calcularRanking); padrao: configPadrao(base).
-export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg }) {
+// linhas: o ranking compartilhado (calcularRanking); padrao: configPadrao(base); meuTime: o time do coração ou null.
+export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime = null }) {
   const grupos = parametros(cfg, padrao, base);
   const temAlteracao = grupos.some((g) => g.linhas.some((l) => l.alterado || l.itens.some((i) => i.alterado)))
     || !igual(cfg.competicoes, padrao.competicoes);
@@ -139,7 +146,7 @@ export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg }) {
     titulo: 'Minha fórmula',
     nome: nomeNaImagem(nomeCfg),
     conta: conta(cfg),
-    exemplo: exemploDaFormula(linhas),
+    exemplo: exemploDaFormula(linhas, meuTime),
     parametros: grupos,
     temAlteracao,
   };

@@ -121,3 +121,32 @@ test('exemplo sem peso nem sequência mostra só os pontos; sem resultados, nada
   assert.equal(exemploDaFormula(calcularRanking(base, vazio, TUDO)), null);
   assert.equal(dados(vazio).exemplo, null);
 });
+
+test('exemplo com time do coração: o resultado que mais valeu para ele, com a posição', () => {
+  const linhas = calcularRanking(base, padrao, TUDO);
+  const galo = linhas.find((l) => l.clube === 'Galo');
+  const topo = Math.max(...galo.eventos.map((e) => e.pontos));
+  const ex = exemploDaFormula(linhas, 'Galo');
+  assert.equal(ex.clube, 'Galo');
+  assert.equal(ex.posicao, galo.posicao);
+  assert.equal(ex.pontos, topo);
+  assert.equal(ex.doMeuTime, true);
+  assert.ok(galo.eventos.some((e) => e.ano === ex.ano && e.comp === ex.comp && e.tipo === ex.tipo && e.pontos === topo));
+  assert.equal(dadosDoCartaoFormula({ linhas, base, cfg: padrao, padrao, nomeCfg: 'x', meuTime: 'Galo' }).exemplo.clube, 'Galo');
+  // Sem time do coração, o líder (posição 1).
+  const lider = exemploDaFormula(linhas);
+  assert.deepEqual([lider.clube, lider.posicao, lider.doMeuTime], [linhas[0].clube, 1, false]);
+});
+
+test('time do coração sem resultado positivo na visão (ou desconhecido): volta para o líder', () => {
+  // Só o Mundial conta: há clubes sem título mundial.
+  const so = comMudanca((c) => { for (const k of ['br', 'lib', 'cb', 'sul']) c.competicoes[k] = false; });
+  const linhas = calcularRanking(base, so, TUDO);
+  const semPositivo = linhas.find((l) => !l.eventos.some((e) => e.pontos > 0));
+  assert.ok(semPositivo, 'há um clube sem resultado positivo');
+  const ex = exemploDaFormula(linhas, semPositivo.clube);
+  assert.equal(ex.clube, exemploDaFormula(linhas).clube, 'o exemplo do líder');
+  assert.notEqual(ex.clube, semPositivo.clube);
+  assert.equal(ex.doMeuTime, false);
+  assert.equal(exemploDaFormula(linhas, 'Clube Inexistente').clube, exemploDaFormula(linhas).clube);
+});

@@ -185,7 +185,7 @@ function exemplo(ctx, ex, img, clube, x, y, largura, s, l, desenhar) {
   ctx.textAlign = 'left';
   ctx.fillStyle = COR.ouro;
   ctx.fillText(rotulo, xTexto, cy + tNome * 0.34);
-  escrever(ctx, `${ex.clube} (1º), ${ex.resultado}`, xTexto + wr, cy + tNome * 0.34, { peso: 600, familia: CORPO, max: tNome, min: MIN, largura: lt - wr });
+  escrever(ctx, `${ex.clube} (${ex.posicao}º), ${ex.resultado}`, xTexto + wr, cy + tNome * 0.34, { peso: 600, familia: CORPO, max: tNome, min: MIN, largura: lt - wr });
   let yy = y + pad + Math.max(2 * r, tNome * 1.25) + 10;
   ctx.font = fonte(800, q.tam);
   ctx.fillStyle = COR.texto;
@@ -381,14 +381,14 @@ function miolo(ctx, d, img, clube, x, y, largura, s, l, desenhar, vao) {
   return yy - y;
 }
 
-// dados: o mesmo retrato da imagem do ranking ({ linhas, base, cfg, padrao, nomeCfg, link }).
-export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, link, formato = 'story' }) {
+// dados: o mesmo retrato da imagem do ranking ({ linhas, base, cfg, padrao, nomeCfg, link, meuTime }).
+export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, link, meuTime = null, formato = 'story' }) {
   const chave = Object.hasOwn(FORMATOS, formato) ? formato : 'story';
   const f = FORMATOS[chave];
   let l = LAYOUTS[chave];
   const layout = { w: f.w, h: f.h, m: l.m, vaoRodape: chave === 'story' ? 44 : 40 };
   await carregarFontes();
-  const d = dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg });
+  const d = dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime });
   const clube = d.exemplo ? base.clubes.get(d.exemplo.clube) : null;
   const img = clube?.escudo ? await carregarImagem(`img/escudos/${encodeURI(clube.escudo)}`) : null;
 
