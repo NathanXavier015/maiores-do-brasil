@@ -1,6 +1,6 @@
 // Aba "Meu time": a análise do time do coração (spec, seção 10c) em cartões, mini-gráficos e frases de torcedor.
-// Cabeçalho, galeria, composição e era de ouro: pontos de hoje (fórmula atual, como na aba Ranking). Recordes e
-// momentos: "na época" (linha do tempo: posições, distâncias e os pontos de cada ano com o peso daquele ano).
+// Cabeçalho, galeria e composição: pontos de hoje (fórmula atual, como na aba Ranking). Era de ouro: a fórmula atual
+// contando todos os anos com o mesmo peso. Recordes e momentos: "na época" (linha do tempo: posições, distâncias e os pontos de cada ano com o peso daquele ano).
 import { htmlEscudo, htmlSelo, escaparHtml, SELOS } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 import { rotuloDecada } from '../periodos.js';
@@ -267,7 +267,7 @@ function decadas(a) {
   return `<h4>Pontos por década</h4><p class="mt-frase">${frase}</p><ul class="mt-decadas">${linhas}</ul>`;
 }
 
-// 7. Era de ouro: a janela de 10 anos com mais pontos, com os títulos dela.
+// 7. Era de ouro: a janela de 10 anos com mais pontos contando todos os anos com o mesmo peso, com os títulos dela.
 function eraDeOuro(a, nome) {
   const e = a.eraDeOuro;
   if (!e) return secao('era', 'Era de ouro', '', vazio(`O ${esc(nome)} ainda espera a sua era de ouro: nenhuma janela de 10 anos somou pontos.`));
@@ -275,10 +275,10 @@ function eraDeOuro(a, nome) {
     ? `<ul class="mt-era-titulos">${e.titulos.map((t) => `<li>${htmlSelo(t.comp)}<span>${NOME_COMP[t.comp]} ${t.ano}</span></li>`).join('')}</ul>`
     : vazio('Sem títulos nesses anos: os pontos vieram de vices e semifinais.');
   const frase = e.titulos.length
-    ? `Os 10 anos mais vitoriosos d${o(nome)}: ${plural(e.titulos.length, 'título', 'títulos')} e ${pts(e.pontos)} pts.`
-    : `Os 10 anos com mais pontos d${o(nome)}.`;
+    ? `Os 10 anos mais vitoriosos d${o(nome)}, contando todos os anos com o mesmo peso: ${plural(e.titulos.length, 'título', 'títulos')} e ${pts(e.pontos)} pts.`
+    : `Os 10 anos com mais pontos d${o(nome)}, contando todos os anos com o mesmo peso.`;
   return secao('era', 'Era de ouro', frase, `<div class="mt-era"><div class="mt-era-anos"><span class="mt-num">${e.de}–${e.ate}</span>`
-    + `<small>${comSinal(e.pontos)} pts hoje, na sua fórmula</small></div>${titulos}</div>`);
+    + `<small>${comSinal(e.pontos)} pts na sua fórmula, sem peso histórico</small></div>${titulos}</div>`);
 }
 
 // 8. Rivais: o rival direto (mais trocas de posição na época) e o mini-ranking do estado.
@@ -340,7 +340,7 @@ export function renderMeuTime(el, analise, base, estado) {
   const nome = analise.clube;
   el.innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
     + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: recordes e momentos com as posições e os pontos de cada época; `
-    + 'galeria, origem dos pontos e era de ouro com os pontos de hoje.</p>'
+    + 'galeria e origem dos pontos com os pontos de hoje; a era de ouro conta todos os anos com o mesmo peso.</p>'
     + cabecalho(analise, base, clube)
     // Evolução da pontuação: preenchida por js/ui/evolucao.js (renderEvolucao), com estado próprio.
     + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo"></section>'

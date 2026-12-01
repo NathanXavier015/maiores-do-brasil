@@ -162,7 +162,7 @@ async function verificarAnalise(browser, url) {
   assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Galo 1971: +36 pts na época');
   const numeros = await painelMt(page).locator('[data-secao="momentos"] .mt-mom-num small, [data-secao="dificeis"] .mt-mom-num small').allInnerTexts();
   for (const n of numeros) assert.match(n, /pts na época$/, `todo número dos momentos diz "na época" (${n})`);
-  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /pts hoje, na sua fórmula/, 'era de ouro em pontos de hoje');
+  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso histórico/, 'era de ouro sem peso histórico');
   await semLixo(page);
 
   // Campeão do Brasileirão = 50: a análise acompanha a tabela.

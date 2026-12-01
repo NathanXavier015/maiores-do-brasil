@@ -144,6 +144,28 @@ test('era de ouro', () => {
   for (const t of sp.eraDeOuro.titulos) assert.ok(t.ano >= sp.eraDeOuro.de && t.ano <= sp.eraDeOuro.ate);
 });
 
+test('era de ouro conta todos os anos com o mesmo peso (sem viés para as décadas recentes)', () => {
+  const santos = analise('Santos');
+  assert.equal(santos.eraDeOuro.de, 1961);
+  assert.equal(santos.eraDeOuro.ate, 1970);
+  // Pontos sem peso histórico (demais regras da fórmula iguais): os da janela com peso 1.
+  const semPeso = configPadrao(base);
+  semPeso.pesoHistorico.ligado = false;
+  const evs = calcularRanking(base, semPeso, { competicao: 'todas', modo: 'tudo', periodo: 0 })
+    .find((l) => l.clube === 'Santos').eventos.filter((e) => e.ano >= 1961 && e.ano <= 1970);
+  assert.equal(santos.eraDeOuro.pontos, evs.reduce((s, e) => s + e.pontos, 0));
+  const chaves = (lista) => lista.map((t) => `${t.ano} ${t.comp}`).sort();
+  assert.deepEqual(chaves(santos.eraDeOuro.titulos), chaves(evs.filter((e) => e.tipo === 'campeao')));
+  assert.ok(santos.eraDeOuro.titulos.length > 0);
+  // Com o peso histórico, São Paulo e Botafogo cairiam em janelas recentes (2003 e 2015); sem ele, os anos de glória.
+  assert.deepEqual([analise('São Paulo').eraDeOuro.de, analise('São Paulo').eraDeOuro.pontos], [1985, 161]);
+  assert.equal(analise('Botafogo').eraDeOuro.de, 1962);
+  // A sua fórmula continua valendo no resto (sequências etc.): sem pontos de Brasileirão, a janela muda de valor.
+  const semBr = configPadrao(base);
+  semBr.competicoes.br = false;
+  assert.notEqual(analisarTime(base, semBr, 'Santos').eraDeOuro.pontos, santos.eraDeOuro.pontos);
+});
+
 test('rivais', () => {
   const galo = analise('Galo');
   assert.equal(galo.rivais.estado.uf, 'MG');
@@ -222,7 +244,7 @@ test('a página rotula os momentos como "pts na época" e o resto como pontos de
   assert.doesNotMatch(momentos.replace(/pts na época/g, ''), /\d pts</, 'todo número de pontos dos momentos diz "na época"');
   assert.match(momentos, /peso da época/i, 'a seção explica o peso da época');
   const era = html.slice(html.indexOf('data-secao="era"'), html.indexOf('data-secao="rivais"'));
-  assert.match(era, /pts hoje/, 'era de ouro em pontos de hoje');
+  assert.match(era, /contando todos os anos com o mesmo peso/, 'era de ouro sem peso histórico');
   assert.doesNotMatch(html.slice(html.indexOf('data-secao="galeria"')), /na época/, 'galeria, composição e era não falam em época');
 });
 

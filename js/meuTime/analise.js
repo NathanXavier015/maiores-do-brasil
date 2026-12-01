@@ -172,7 +172,12 @@ function porDecadaDe(eventos, base) {
   return listarDecadas(base.primeiroAno, base.ultimoAno).reverse().map((decada) => ({ decada, pontos: soma.get(decada) ?? 0 }));
 }
 
-function eraDeOuroDe(eventos, base) {
+// Era de ouro: conta todos os anos com o mesmo peso (peso histórico desligado; o resto da fórmula igual),
+// para não puxar a janela para as décadas recentes. Pontos e títulos mostrados são dessa mesma contagem.
+function eraDeOuroDe(base, cfg, clube) {
+  const semPeso = mesclarConfig(cfg, base);
+  semPeso.pesoHistorico.ligado = false;
+  const eventos = calcularRanking(base, semPeso, TUDO).find((l) => l.clube === clube).eventos;
   let melhor = null;
   const ultimoInicio = Math.max(base.primeiroAno, base.ultimoAno - 9);
   for (let de = base.primeiroAno; de <= ultimoInicio; de++) {
@@ -259,7 +264,8 @@ function linhaConfere(linha, base, ranking) {
 
 // opcoes.linha: a linha do tempo da história toda (competição 'todas', pontos acumulados), se já calculada.
 // Momentos decisivos e difíceis são "na época" (linha do tempo: posições, distâncias e pontos do ano com o peso
-// daquele ano); atual, galeria, composição, por década e era de ouro descrevem o ranking de hoje (fórmula atual).
+// daquele ano); atual, galeria, composição e por década descrevem o ranking de hoje (fórmula atual); a era de ouro
+// usa a fórmula atual com todos os anos valendo o mesmo peso.
 export function analisarTime(base, cfg, clube, { linha } = {}) {
   const ranking = calcularRanking(base, cfg, TUDO);
   const meu = ranking.find((l) => l.clube === clube);
@@ -287,7 +293,7 @@ export function analisarTime(base, cfg, clube, { linha } = {}) {
     galeria: galeriaDe(base, clube, meu, cfg),
     composicao: composicaoDe(meu),
     porDecada: porDecadaDe(meu.eventos, base),
-    eraDeOuro: eraDeOuroDe(meu.eventos, base),
+    eraDeOuro: eraDeOuroDe(base, cfg, clube),
     rivais: { direto: rivalDireto(lt, clube, ranking), estado: rivaisDoEstado(base, clube, ranking) },
     formulas,
     top3EmFormulas: formulas.filter((f) => f.posicao <= 3).length,
