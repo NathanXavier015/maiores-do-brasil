@@ -1,11 +1,21 @@
 // Tabela do ranking: escudo, variação em relação à fórmula padrão, colunas por competição e total.
 // Clicar numa linha (ou no botão com o nome do clube, que leva aria-expanded) abre o detalhamento com a conta de cada evento.
-import { htmlEscudo, htmlSelo, escaparHtml } from '../escudos.js';
+import { htmlEscudo, htmlSelo, escaparHtml, SELOS, LOGOS_DISPONIVEIS } from '../escudos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const SEM_ANO = new Set(['est', 'tor']);
-// Colunas que somem no celular.
+// Colunas que somem no celular: lá elas viram uma coluna só, "Outros", para a conta da linha fechar com o total.
 const SECUNDARIAS = new Set(['cb', 'sul', 'mun', 'est', 'tor']);
+const NOME_NA_NOTA = { cb: 'Copa do Brasil', sul: 'Sul-Americana', mun: 'Mundial', est: 'estaduais', tor: 'torcida' };
+const juntar = (itens) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`);
+
+// Nota do celular: o que é cada sigla e o que entra em "Outros".
+export function notaDasColunas(cols) {
+  const principais = cols.filter((k) => !SECUNDARIAS.has(k)).map((k) => `${SELOS[k].sigla}: ${SELOS[k].nome}`);
+  const outras = cols.filter((k) => SECUNDARIAS.has(k)).map((k) => NOME_NA_NOTA[k]);
+  const partes = [...principais, ...(outras.length ? [`Outros: ${juntar(outras)}`] : [])];
+  return partes.length ? `${partes.join(' · ')}.` : '';
+}
 const COLOCACOES = {
   campeao: 'Campeão', vice: 'Vice', terceiro: '3º lugar', quarto: '4º lugar', semifinal: 'Semifinal',
   queda_b: 'Rebaixamento', queda_c: 'Rebaixamento para a Série C', fora: 'Temporada fora da Série A',
@@ -90,7 +100,15 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
 
   let h = '<table><thead><tr><th>#</th><th class="l">Clube</th>';
   if (contagens) h += '<th>Títulos</th><th class="hide-s">Vices</th><th class="hide-s">Outras</th>';
-  for (const k of cols) h += `<th${classes(SECUNDARIAS.has(k) && 'hide-s')}>${htmlSelo(k)}</th>`;
+  const secundarias = cols.filter((k) => SECUNDARIAS.has(k));
+  // Desktop: o logo de cada competição. Celular: a sigla em texto (BR, LIB) e "Outros" com a soma das demais.
+  for (const k of cols) {
+    const rotulo = Object.hasOwn(LOGOS_DISPONIVEIS, k)
+      ? `<span class="col-logo">${htmlSelo(k)}</span><span class="col-sigla" aria-hidden="true">${SELOS[k].sigla}</span>`
+      : htmlSelo(k); // estaduais e torcida já são uma sigla em texto
+    h += `<th${classes(SECUNDARIAS.has(k) && 'hide-s')} title="${SELOS[k].nome}">${rotulo}</th>`;
+  }
+  if (secundarias.length) h += `<th class="so-s" title="${juntar(secundarias.map((k) => NOME_NA_NOTA[k]))}">Outros</th>`;
   h += '<th>Total</th></tr></thead><tbody>';
 
   for (const l of linhas) {
@@ -112,10 +130,16 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
       const v = l.porComp[k];
       h += `<td${classes(SECUNDARIAS.has(k) && 'hide-s', v < 0 && 'neg')}>${formatarPontos(v)}</td>`;
     }
+    if (secundarias.length) {
+      const outros = secundarias.reduce((soma, k) => soma + l.porComp[k], 0);
+      h += `<td${classes('so-s', outros < 0 && 'neg')}>${formatarPontos(outros)}</td>`;
+    }
     h += `<td class="tot${l.total < 0 ? ' neg' : ''}">${formatarPontos(l.total)}</td></tr>`;
-    if (aberto) h += `<tr class="det" id="${idDet}"><td colspan="${colunas}">${detalhamento(l, estado)}</td></tr>`;
+    // colspan maior que o número de colunas visíveis é aceito: cobre também a coluna "Outros" do celular.
+    if (aberto) h += `<tr class="det" id="${idDet}"><td colspan="${colunas + 1}">${detalhamento(l, estado)}</td></tr>`;
   }
-  el.innerHTML = `${h}</tbody></table>`;
+  const nota = notaDasColunas(cols);
+  el.innerHTML = `${h}</tbody></table>${nota ? `<p class="nota-colunas">${nota}</p>` : ''}`;
 
   const abrir = (tr) => { if (tr) aoAbrir(tr.dataset.clube); };
   // O botão do nome responde a Enter/Espaço por ser botão; o resto da linha abre com o mouse ou o toque.

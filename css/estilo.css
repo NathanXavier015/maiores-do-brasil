@@ -759,3 +759,21 @@ svg.evo-t { flex: none; }
   .mt-formulas-frase .mt-num { font-size: 44px; }
   .mt-gal-linha { grid-template-columns: 64px minmax(0, 1fr); }
 }
+
+/* Tabela no celular: siglas em texto (BR, LIB), "Outros" com a soma das demais colunas e a nota que explica */
+.col-sigla, .so-s, .nota-colunas { display: none; }
+@media (max-width: 560px) {
+  th .col-logo { display: none; }
+  .col-sigla { display: inline; }
+  th.so-s, td.so-s { display: table-cell; }
+  .nota-colunas { display: block; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  th { font-size: 12px; color: var(--fg); }
+}
+@media (max-width: 400px) {
+  #ranking th { letter-spacing: .02em; padding: 8px 4px; }
+  #ranking td { padding: 8px 4px; }
+  #ranking td.club .escudo { width: 24px; height: auto; }
+  #ranking .delta.eq { display: none; }
+  #ranking td.tot { font-size: 20px; }
+  #ranking td.club .abrir { display: block; max-width: 30vw; } /* nome longo com seta: reticências em vez de empurrar o Total */
+}
