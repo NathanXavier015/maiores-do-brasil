@@ -39,7 +39,8 @@
     <div>
       <h1>Os maiores <em>do Brasil</em></h1>
       <p class="assinatura">por <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Nathan Xavier</a></p>
-      <p class="sub" id="subtitulo">Ranking histórico com a <b>sua</b> fórmula</p>
+      <p class="intro">O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe. <a href="#como-funciona">Como funciona?</a></p>
+      <p class="sub" id="subtitulo">Em uso: <span id="nome-cfg">Fórmula do autor (padrão)</span></p>
       <p class="atualizado" id="atualizado" hidden></p>
     </div>
     <div class="actions" id="acoes">
@@ -66,14 +67,18 @@
       <section id="meu-time" role="tabpanel" aria-labelledby="aba-meu-time" hidden></section>
       <div class="lt" id="linha" role="tabpanel" aria-labelledby="aba-linha" hidden></div>
 
-      <section class="how">
+      <section class="how" id="como-funciona" tabindex="-1">
         <h3>Como funciona</h3>
-        <p>Cada colocação vira pontos: <i>pontos da colocação × peso da época × bônus de sequência</i>. Depois somam-se estaduais (títulos × pontos por título) e torcida (milhões × relevância internacional do clube).</p>
+        <p>Cada resultado de um clube vira pontos: ser campeão, vice ou chegar à semifinal soma; ser rebaixado tira. Somando tudo, sai o ranking.</p>
+        <p class="exemplo" id="exemplo-conta">Exemplo: o São Paulo foi campeão do Brasileirão em 2008. Na fórmula do autor, esse título vale 12 pontos, vezes 3 do peso da época e vezes 3 do bônus por sequência (foi o tri): 12 × 3 × 3 = 108 pontos.</p>
         <ul>
-          <li><b>Peso da época:</b> blocos de 10 anos contados a partir da última temporada da base.</li>
-          <li><b>Sequência:</b> bi, tri e tetra seguidos valem mais. No rebaixamento, cada ano a mais fora da Série A sem subir também tira pontos (os da queda) e, com a sequência de quedas ligada, pesa mais.</li>
-          <li><b>Linha do tempo:</b> cada ano é calculado só com os dados até aquele ano, e os blocos do peso da época são contados a partir dele: mostra quem era o maior naquele momento.</li>
+          <li><b>Peso da época:</b> resultados recentes valem mais. O peso muda a cada 10 anos, contando da temporada mais recente para trás.</li>
+          <li><b>Bônus por sequência:</b> bi, tri e tetra seguidos valem mais. No rebaixamento é o contrário: cada temporada a mais fora da Série A tira mais pontos.</li>
+          <li><b>Estaduais e torcida:</b> entram à parte. Cada título estadual vale alguns pontos, e a torcida (em milhões) é multiplicada pela relevância internacional do clube.</li>
+          <li><b>Não concorda?</b> Mude qualquer valor em "Sua fórmula" e o ranking muda na hora. Depois é só compartilhar.</li>
+          <li><b>Linha do tempo:</b> mostra quem era o maior em cada ano, contando só os resultados até aquele ano.</li>
         </ul>
+        <p><a href="sobre.html">Sobre os dados e o método</a></p>
       </section>
     </main>
 
@@ -90,6 +95,7 @@
       <a class="rede" href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener" title="Instagram @nathanxavier015"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@nathanxavier015</span></a>
       <a class="rede" href="https://x.com/natsxc" target="_blank" rel="noopener" title="X @natsxc"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg><span>@natsxc</span></a>
     </div>
+    <p><a href="sobre.html">Sobre os dados e o método</a> · Viu um erro ou tem uma sugestão? Fale comigo pelo <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Instagram</a> ou pelo <a href="https://x.com/natsxc" target="_blank" rel="noopener">X</a>.</p>
     <p>Escudos e logos pertencem aos respectivos clubes e entidades. Projeto de fã, sem fins comerciais.</p>
   </footer>
 </div>

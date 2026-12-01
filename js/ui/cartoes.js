@@ -1,4 +1,5 @@
-// Cartões de destaque: pódio (ouro, prata, bronze) e quem mais subiu com a fórmula do usuário.
+// Cartões de destaque: pódio (ouro, prata, bronze) e quem mais subiu com a fórmula do usuário (ou, se ninguém subiu,
+// o 4º colocado e a distância para o 3º: a distância do líder já está no cartão do 2º).
 import { htmlEscudo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 
@@ -24,7 +25,7 @@ function cartao(classe, rotulo, linha, base, numero, contexto) {
 
 export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
-  const [a, b, c] = linhas;
+  const [a, b, c, d] = linhas;
   const vantagem = a && b ? a.total - b.total : 0;
 
   let subiu = null;
@@ -42,6 +43,6 @@ export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
     subiu
       ? cartao('mv', 'Quem mais subiu com a sua fórmula', subiu, base, `+${melhor}`,
         `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)
-      : cartao('mv', 'Distância do 1º para o 2º', a, base, `+${formatarPontos(vantagem)}`, 'pontos de vantagem do líder'),
+      : cartao('mv', '4º lugar', d, base, pts(d), d && c ? `${formatarPontos(c.total - d.total)} pts atrás do 3º` : ''),
   ].join('');
 }

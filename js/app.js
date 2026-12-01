@@ -20,6 +20,7 @@ import { analisarTime } from './meuTime/analise.js';
 import { serieDePontos, extrasDoClube } from './meuTime/evolucao.js';
 import { renderEvolucao, lembrarRolagemEvolucao } from './ui/evolucao.js';
 import { escaparHtml } from './escudos.js';
+import { exemploComoFunciona } from './comoFunciona.js';
 
 const MSG_BASE_COM_ERRO = 'A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.';
 
@@ -351,6 +352,15 @@ function visaoDaAba() {
   return estado.visao;
 }
 
+// Exemplo do "Como funciona" (fórmula do autor, não muda com a do leitor): uma vez por carga.
+let exemploPronto = false;
+function preencherExemplo() {
+  if (exemploPronto) return;
+  exemploPronto = true;
+  const exemplo = exemploComoFunciona(calcularRanking(estado.base, configPadrao(estado.base), { competicao: 'todas', modo: 'tudo', periodo: 0 }));
+  if (exemplo) $('exemplo-conta').textContent = exemplo;
+}
+
 function renderizar() {
   const foco = lembrarFoco();
   // Fórmula, competição ou aba mudaram: a corrida para (e é refeita com os dados novos, se mudaram) e as dicas fecham.
@@ -366,8 +376,9 @@ function renderizar() {
 
   $('atualizado').textContent = `Dados atualizados até a temporada ${base.ultimoAno}`;
   $('atualizado').hidden = false;
-  $('subtitulo').innerHTML = `Ranking histórico de ${base.primeiroAno} a ${base.ultimoAno} · com a <b>sua</b> fórmula · `
+  $('subtitulo').innerHTML = `Ranking de ${base.primeiroAno} a ${base.ultimoAno} · Em uso: `
     + `<span id="nome-cfg">${escaparHtml(estado.nomeCfg)}</span>`;
+  preencherExemplo();
   renderCartoes($('cartoes'), linhas, linhasPadrao, base, visao);
   renderAbas($('abas'), estado, (aba) => {
     estado.aba = aba;
@@ -469,6 +480,12 @@ function ligarAtalhoFormula() {
   document.querySelector('[data-acao="ajustar-formula"]')?.addEventListener('click', (e) => {
     e.preventDefault();
     $('formula').scrollIntoView({ block: 'start' });
+  });
+  // "Como funciona?" (abertura) idem: rola e leva o foco à explicação sem mexer no hash.
+  document.querySelector('a[href="#como-funciona"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    $('como-funciona').scrollIntoView({ block: 'start' });
+    $('como-funciona').focus({ preventScroll: true });
   });
 }
 

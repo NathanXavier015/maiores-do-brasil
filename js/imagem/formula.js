@@ -32,7 +32,7 @@ function nomeDoPasso(e) {
 }
 
 // O resultado que mais valeu para um clube da visão (o maior positivo; empate: o mais recente), ou null.
-const melhorEvento = (linha) => linha?.eventos.filter((e) => e.pontos > 0)
+export const melhorEvento = (linha) => linha?.eventos.filter((e) => e.pontos > 0)
   .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null) ?? null;
 
 // O resultado que mais valeu para o time do coração (se houver e tiver resultado positivo na visão) ou, senão, para
