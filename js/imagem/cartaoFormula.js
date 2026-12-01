@@ -142,7 +142,8 @@ function secaoConta(ctx, d, img, clube, x, y, largura, s, l, desenhar) {
   if (d.exemplo) yy += 8 + exemplo(ctx, d.exemplo, img, clube, xi, yy + 8, li, s, l, desenhar) + 4;
   yy += 10;
   if (!d.conta.extras.length) {
-    yy += paragrafo(ctx, 'Total do clube = soma de todos os resultados (estaduais e torcida não contam).', xi, yy, li, t, desenhar);
+    const motivo = d.conta.extrasForaDoRecorte ? 'estaduais e torcida ficam fora deste recorte' : 'estaduais e torcida não contam';
+    yy += paragrafo(ctx, `Total do clube = soma de todos os resultados (${motivo}).`, xi, yy, li, t, desenhar);
   } else if (l.extrasEmFichas) {
     yy += paragrafo(ctx, 'O total do clube no ranking soma:', xi, yy, li, t, desenhar) + 8;
     yy += fichas(ctx, [{ texto: 'Todos os resultados', detalhe: 'a conta acima' }, ...d.conta.extras], '+', xi, yy, li, s, l, desenhar, true) + 6;
@@ -269,9 +270,12 @@ function linhaParametro(ctx, ln, x, y, largura, s, l, desenhar, fracaoRotulo = 0
   const li = largura - colRotulo;
   const itens = ln.itens.map((i) => ({ ...i, rotulo: blocoCurto(i.rotulo) }));
   const medir = (it) => {
+    if (it.resto) {
+      ctx.font = fonte(700, tVal);
+      return { ...it, wl: 0, wv: 0, w: Math.min(li, ctx.measureText(it.rotulo).width + (it.alterado ? 18 : 0)) };
+    }
     ctx.font = fonte(400, tLab, CORPO);
     const wl = ctx.measureText(it.rotulo).width;
-    if (it.resto) return { ...it, wl, wv: 0, w: Math.min(li, wl) };
     ctx.font = fonte(700, tVal);
     const wv = ctx.measureText(it.valor).width;
     return { ...it, wl, wv, w: Math.min(li, wl + 8 + wv + (it.alterado ? 18 : 0)) };
@@ -291,7 +295,8 @@ function linhaParametro(ctx, ln, x, y, largura, s, l, desenhar, fracaoRotulo = 0
   let { fs: fileiras, u: usado } = distribuir(pares);
   // Itens demais: mostra os que cabem em MAX_FILEIRAS e "+N" no fim.
   for (let n = itens.length - 1; fileiras.length > maxFileiras && n >= 0; n--) {
-    pares = [...itens.slice(0, n).map(medir), medir({ rotulo: `+${itens.length - n}`, resto: true })];
+    // "+N" em dourado com o ponto se algum item escondido foi alterado (a marca nunca some).
+    pares = [...itens.slice(0, n).map(medir), medir({ rotulo: `+${itens.length - n}`, resto: true, alterado: itens.slice(n).some((i) => i.alterado) })];
     ({ fs: fileiras, u: usado } = distribuir(pares));
   }
   // A nota vai depois dos pares (na última fileira se couber) ou sozinha; uma nota só informativa (não alterada,
@@ -312,7 +317,11 @@ function linhaParametro(ctx, ln, x, y, largura, s, l, desenhar, fracaoRotulo = 0
     let xx = x + colRotulo;
     for (const p of f) {
       if (p.resto) {
-        escrever(ctx, p.rotulo, xx, base, { peso: 700, max: tVal, min: MIN, cor: COR.ouro });
+        ctx.font = fonte(700, tVal);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = p.alterado ? COR.ouro : COR.suave;
+        ctx.fillText(p.rotulo, xx, base);
+        if (p.alterado) ponto(ctx, xx + ctx.measureText(p.rotulo).width + 9, base - tVal * 0.62, 5.5);
         xx += p.w + vao;
         continue;
       }
@@ -382,13 +391,13 @@ function miolo(ctx, d, img, clube, x, y, largura, s, l, desenhar, vao) {
 }
 
 // dados: o mesmo retrato da imagem do ranking ({ linhas, base, cfg, padrao, nomeCfg, link, meuTime }).
-export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, link, meuTime = null, formato = 'story' }) {
+export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, link, meuTime = null, visao = null, formato = 'story' }) {
   const chave = Object.hasOwn(FORMATOS, formato) ? formato : 'story';
   const f = FORMATOS[chave];
   let l = LAYOUTS[chave];
   const layout = { w: f.w, h: f.h, m: l.m, vaoRodape: chave === 'story' ? 44 : 40 };
   await carregarFontes();
-  const d = dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime });
+  const d = dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime, visao });
   const clube = d.exemplo ? base.clubes.get(d.exemplo.clube) : null;
   const img = clube?.escudo ? await carregarImagem(`img/escudos/${encodeURI(clube.escudo)}`) : null;
 

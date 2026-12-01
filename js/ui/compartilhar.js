@@ -6,9 +6,11 @@ import { gerarImagemFormula } from '../imagem/cartaoFormula.js';
 
 export const NOME_ARQUIVO = 'meu-ranking-maiores-do-brasil.png';
 export const NOME_ARQUIVO_FORMULA = 'minha-formula-maiores-do-brasil.png';
-export const MSG_BAIXADA_E_COPIADO = 'Imagens baixadas e link copiado. Agora é só anexar no WhatsApp ou nas redes.';
-const MSG_BAIXADA_SEM_LINK = 'Imagens baixadas. Não foi possível copiar o link sozinho: copie do campo abaixo.';
-const MSG_BAIXADA = 'Imagens baixadas.';
+// Com a imagem da fórmula indisponível, só o ranking é baixado: mensagens no singular.
+const msgBaixada = (par) => (par.formula ? 'Imagens baixadas' : 'Imagem baixada');
+const msgBaixadaECopiado = (par) => `${msgBaixada(par)} e link copiado. Agora é só anexar no WhatsApp ou nas redes.`;
+const msgBaixadaSemLink = (par) => `${msgBaixada(par)}. Não foi possível copiar o link sozinho: copie do campo abaixo.`;
+const MSG_FORMULA_BAIXADA = 'Imagem da fórmula baixada.';
 const MSG_FALTA_FORMULA = 'Ranking enviado. Agora compartilhe a imagem da fórmula.';
 const MSG_GERANDO = 'Gerando imagens…';
 const MSG_ERRO = 'Não foi possível gerar as imagens. Use "Copiar link".';
@@ -117,7 +119,8 @@ function gerar(formato) {
       return par;
     }).catch(() => null).then((par) => {
       // Falhou: sai do cache para a próxima abertura tentar de novo.
-      if (!par && atual() && local.cache.get(formato) === p) local.cache.delete(formato);
+      // Falhou, ou só a fórmula falhou (o ranking segue sozinho): sai do cache para a próxima abertura tentar de novo.
+      if ((!par || !par.formula) && atual() && local.cache.get(formato) === p) local.cache.delete(formato);
       return par;
     });
     local.cache.set(formato, p);
@@ -189,8 +192,8 @@ function baixarECopiar(par, link) {
   baixarTodas(par);
   let copia;
   try { copia = navigator.clipboard.writeText(link); } catch { copia = Promise.reject(new Error('sem área de transferência')); }
-  copia.then(() => status(MSG_BAIXADA_E_COPIADO), () => {
-    status(MSG_BAIXADA_SEM_LINK);
+  copia.then(() => status(msgBaixadaECopiado(par)), () => {
+    status(msgBaixadaSemLink(par));
     mostrarLinkManual(link);
   });
 }
@@ -238,11 +241,15 @@ function compartilharFormula() {
   const par = local.prontas.get(local.formato);
   if (!par?.formula) return;
   const link = local.ctx.montarLink();
-  if (!podeCompartilhar([par.formula.file])) {
+  const baixarFormula = () => {
     baixar(par.formula.blob, NOME_ARQUIVO_FORMULA);
+    status(MSG_FORMULA_BAIXADA);
+  };
+  if (!podeCompartilhar([par.formula.file])) {
+    baixarFormula();
     return;
   }
-  compartilhar([par.formula.file], link, () => baixar(par.formula.blob, NOME_ARQUIVO_FORMULA));
+  compartilhar([par.formula.file], link, baixarFormula);
 }
 
 function aoClicar(e) {
@@ -259,7 +266,7 @@ function aoClicar(e) {
   else if (b.dataset.acao === 'compartilhar-formula') compartilharFormula();
   else if (b.dataset.acao === 'baixar-imagem') {
     const par = local.prontas.get(local.formato);
-    if (par) { baixarTodas(par); status(MSG_BAIXADA); }
+    if (par) { baixarTodas(par); status(`${msgBaixada(par)}.`); }
   } else if (b.dataset.acao === 'copiar-link') {
     // Fecha e segue o fluxo de sempre ("Link copiado" ou o campo do link no cabeçalho), ainda dentro do clique.
     fechar();

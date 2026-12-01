@@ -345,6 +345,33 @@ async function verificarImagemAntiga(browser, url) {
   await contexto.close();
 }
 
+// Se só a imagem da fórmula falhar: o ranking vai sozinho ("Imagem baixada.") e a próxima abertura tenta de novo.
+async function verificarFormulaFalhaUmaVez(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.route('**/js/imagem/cartaoFormula.js', async (rota) => {
+    const resposta = await rota.fetch();
+    const corpo = (await resposta.text()).replace('export async function gerarImagemFormula({',
+      'export async function gerarImagemFormula(...a) { if ((window.__falhas ??= 1) > 0) { window.__falhas--; throw new Error("falha simulada"); } return gerarDeVerdade(...a); }\nasync function gerarDeVerdade({');
+    await rota.fulfill({ response: resposta, body: corpo });
+  });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await botaoCompartilhar(page).click();
+  await previa(page, 'ranking').waitFor();
+  await botaoImagens(page).and(page.locator(':enabled')).waitFor();
+  assert.equal(await dialogo(page).locator('canvas.dlg-canvas').count(), 1, 'só a prévia do ranking');
+  const [download] = await Promise.all([page.waitForEvent('download'), dialogo(page).getByRole('button', { name: 'Baixar imagens' }).click()]);
+  assert.equal(download.suggestedFilename(), 'meu-ranking-maiores-do-brasil.png');
+  await statusDlg(page).getByText('Imagem baixada.', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await dialogo(page).waitFor({ state: 'hidden' });
+  await botaoCompartilhar(page).click();
+  await esperarPrevia(page, 1080, 1350);
+  await verificarPrevias(page, 1080, 1350);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
 // Com time do coração (Galo), o exemplo da imagem da fórmula é dele; sem time, o do líder.
 async function verificarExemploDoMeuTime(browser, url) {
   for (const [time, esperado] of [['Galo', 'Galo'], [null, 'São Paulo']]) {
@@ -436,4 +463,4 @@ async function verificar360(browser, url) {
   await contexto.close();
 }
 
-await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificarExemploDoMeuTime, verificar360, verificarVisaoNaLinhaDoTempo]);
+await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificarExemploDoMeuTime, verificarFormulaFalhaUmaVez, verificar360, verificarVisaoNaLinhaDoTempo]);

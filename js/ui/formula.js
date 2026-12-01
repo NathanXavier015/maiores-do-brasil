@@ -64,7 +64,7 @@ function montarHtml(cfg, base, abertas) {
   const sq = cfg.sequencia;
   const multQuedas = sq.ligado && sq.alcance === 'titulos_quedas';
   const avisoFora = `<p class="hint" data-aviso="fora">Cada ano a mais fora da Série A, sem subir, também tira os pontos da queda para a Série B${
-    multQuedas ? ', multiplicados pelo ano da sequência.' : ' (× peso), sem multiplicador.'}</p>`;
+    multQuedas ? ', multiplicados pelo ano da sequência.' : `${cfg.pesoHistorico.ligado ? ' (× peso)' : ''}, sem multiplicador.`}</p>`;
   const sequencia = chave('sequencia', 'ligado', 'Bonificar sequências') + avisoFora + (sq.ligado
     ? segmentos('sequencia', 'alcance', 'Alcance da sequência', [['titulos', 'Só títulos'], ['titulos_quedas', 'Títulos e rebaixamentos']])
       + `<div class="grid2">${subtitulo('Títulos seguidos')}${MULT_TITULOS.map((r, i) => num('sequencia.titulos', i, r)).join('')}`

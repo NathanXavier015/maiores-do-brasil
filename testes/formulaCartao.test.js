@@ -150,3 +150,24 @@ test('time do coração sem resultado positivo na visão (ou desconhecido): volt
   assert.equal(ex.doMeuTime, false);
   assert.equal(exemploDaFormula(linhas, 'Clube Inexistente').clube, exemploDaFormula(linhas).clube);
 });
+
+test('ficha do peso e da sequência dizem o alcance', () => {
+  const d = dados(padrao);
+  const ficha = (id) => d.conta.fatores.find((f) => f.id === id).detalhe;
+  assert.match(ficha('peso'), /títulos e quedas/);
+  assert.match(ficha('sequencia'), /quedas/);
+  const tudo = dados(comMudanca((c) => { c.pesoHistorico.alcance = 'tudo'; c.sequencia.alcance = 'titulos'; }));
+  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'peso').detalhe, /títulos e quedas/);
+  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'sequencia').detalhe, /quedas/);
+});
+
+test('recorte por período ou competição: o total não soma estaduais e torcida', () => {
+  const comVisao = (visao) => dadosDoCartaoFormula({ linhas: calcularRanking(base, padrao, visao), base, cfg: padrao, padrao, nomeCfg: 'x', visao });
+  assert.equal(comVisao(TUDO).conta.extras.length, 2);
+  assert.equal(comVisao(TUDO).conta.extrasForaDoRecorte, false);
+  for (const visao of [{ competicao: 'todas', modo: 'blocos', periodo: 0 }, { competicao: 'lib', modo: 'tudo', periodo: 0 }]) {
+    const d = comVisao(visao);
+    assert.deepEqual(d.conta.extras, [], JSON.stringify(visao));
+    assert.equal(d.conta.extrasForaDoRecorte, true);
+  }
+});

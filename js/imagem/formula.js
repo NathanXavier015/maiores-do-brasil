@@ -4,6 +4,7 @@ import { SELOS } from '../escudos.js';
 import { rotuloBloco } from '../periodos.js';
 import { rotuloEvento } from '../rotulos.js';
 import { numero } from './resumo.js';
+import { nomeNaImagem } from './cartao.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const POSICOES = {
@@ -59,23 +60,32 @@ export function exemploDaFormula(linhas, meuTime = null) {
   };
 }
 
-function conta(cfg) {
+// Os extras entram no total como em calcularRanking: só na história toda, com todas as competições (ou a do extra).
+const extraNaVisao = (visao, id) => !visao || (visao.modo === 'tudo' && (visao.competicao === 'todas' || visao.competicao === id));
+
+function conta(cfg, visao) {
   const ph = cfg.pesoHistorico;
   const sq = cfg.sequencia;
-  // Cada ficha leva uma explicação curta, para quem não é de matemática.
+  // Cada ficha leva uma explicação curta, para quem não é de matemática, dizendo onde o fator vale (alcance).
   const fatores = [{ id: 'pontos', texto: 'Pontos da colocação', detalhe: 'tabela abaixo' }];
   if (ph.ligado) {
-    const p = ph.pesos;
-    fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: `anos recentes ${vezes(p[0])}` });
+    const recentes = `recentes ${vezes(ph.pesos[0])}`;
+    fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: ph.alcance === 'tudo' ? `anos ${recentes}` : `títulos e quedas: ${recentes}` });
   }
-  if (sq.ligado) fatores.push({ id: 'sequencia', texto: 'Bônus de sequência', detalhe: `bi ${vezes(sq.titulos[0])}, tri ${vezes(sq.titulos[1])}` });
+  if (sq.ligado) {
+    const titulos = `bi ${vezes(sq.titulos[0])}, tri ${vezes(sq.titulos[1])}`;
+    fatores.push({ id: 'sequencia', texto: 'Bônus de sequência',
+      detalhe: sq.alcance === 'titulos_quedas' ? `${titulos}; quedas também` : titulos });
+  }
   const extras = [];
-  if (cfg.estaduais.ligado) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
-  if (cfg.torcida.ligado) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: 'milhões × relevância' });
+  if (cfg.estaduais.ligado && extraNaVisao(visao, 'est')) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
+  if (cfg.torcida.ligado && extraNaVisao(visao, 'tor')) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: 'milhões × relevância' });
+  // Ligados na fórmula, mas fora do ranking compartilhado (período ou uma competição só).
+  const extrasForaDoRecorte = !extras.length && (cfg.estaduais.ligado || cfg.torcida.ligado);
   const notas = [];
   if (!ph.ligado) notas.push('Todos os anos valem igual');
   if (!sq.ligado) notas.push('Títulos seguidos valem o mesmo que um título');
-  return { fatores, extras, notas };
+  return { fatores, extras, extrasForaDoRecorte, notas };
 }
 
 function parametros(cfg, padrao, base) {
@@ -134,18 +144,15 @@ function parametros(cfg, padrao, base) {
   ];
 }
 
-// Nome mostrado na imagem: "(não salva)" não interessa a quem recebe.
-const nomeNaImagem = (nome) => String(nome || '').replace(/ \(não salva\)$/, '');
-
-// linhas: o ranking compartilhado (calcularRanking); padrao: configPadrao(base); meuTime: o time do coração ou null.
-export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime = null }) {
+// linhas: o ranking compartilhado (calcularRanking) na `visao`; padrao: configPadrao(base); meuTime: o time do coração ou null.
+export function dadosDoCartaoFormula({ linhas, base, cfg, padrao, nomeCfg, meuTime = null, visao = null }) {
   const grupos = parametros(cfg, padrao, base);
   const temAlteracao = grupos.some((g) => g.linhas.some((l) => l.alterado || l.itens.some((i) => i.alterado)))
     || !igual(cfg.competicoes, padrao.competicoes);
   return {
     titulo: 'Minha fórmula',
     nome: nomeNaImagem(nomeCfg),
-    conta: conta(cfg),
+    conta: conta(cfg, visao),
     exemplo: exemploDaFormula(linhas, meuTime),
     parametros: grupos,
     temAlteracao,
