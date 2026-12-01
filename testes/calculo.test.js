@@ -12,7 +12,8 @@ const ev = (cfg, filtro) => gerarEventos(base, cfg).filter(filtro);
 const linha = (r, clube) => r.find((l) => l.clube === clube);
 
 test('totais padrão (golden)', () => {
-  const esperado = { 'São Paulo': 812, Flamengo: 780, Palmeiras: 695, Corinthians: 605, Santos: 504, Internacional: 365, Grêmio: 342, 'Atlético-MG': 310, Cruzeiro: 251, Fluminense: 195, Botafogo: 109, Vasco: 17, Athletico: -19 };
+  // Torcida do Datafolha de julho de 2026 (antes, estimativas do autor de 2019–20: São Paulo 812, Flamengo 780, Palmeiras 695…).
+  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 697, Corinthians: 599, Santos: 495, Internacional: 359, Grêmio: 336, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 197, Botafogo: 109, Vasco: 14, Athletico: -20 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));

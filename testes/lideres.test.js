@@ -20,10 +20,10 @@ test('texto de cada trecho', () => {
 test('faixa com um trecho por liderança, proporcional aos anos, e fatos', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base), 'todas', { de: 2013, desde: 2013 });
   const h = htmlLideres({ linha: lt, base, largura: 800 });
-  assert.equal(contar(h, /<li class="ld-seg[^"]*"/g), 4);
-  assert.match(h, /data-dica="Flamengo liderou de 2013 a 2016"/);
-  assert.match(h, /style="flex-grow:4;/);
-  assert.match(h, /data-dica="Corinthians liderou em 2017"/);
+  assert.equal(contar(h, /<li class="ld-seg[^"]*"/g), 3);
+  assert.match(h, /data-dica="Flamengo liderou de 2013 a 2017"/);
+  assert.match(h, /style="flex-grow:5;/);
+  assert.match(h, /data-dica="Cruzeiro liderou em 2018"/);
   assert.equal(contar(h, /<li class="ld-fato">/g), 3);
   assert.match(h, /Flamengo liderou 2019–2025/);
   assert.ok(!h.includes('NaN'));

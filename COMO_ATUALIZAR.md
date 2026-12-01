@@ -142,13 +142,22 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
    - `nome`: o nome como será escrito em todos os outros arquivos;
    - `sigla`: 3 letras maiúsculas, sem repetir a de outro clube (ex.: `CRU`);
    - `estaduais`: quantidade de títulos estaduais;
-   - `torcida_milhoes`: tamanho da torcida, em milhões;
+   - `torcida_milhoes`: tamanho da torcida, em milhões inteiros (veja "Como atualizar a torcida");
    - `relevancia_internacional`: número de 1 a 3 (veja os clubes já cadastrados para comparar);
    - `cor_primaria` e `cor_secundaria`: cores em formato `#RRGGBB`, como `#0033A0`;
    - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores;
    - `estado`: sigla do estado do clube, com 2 letras maiúsculas (ex.: `MG`, `SP`, `RJ`). Pode ficar **vazio**, mas então o clube não aparece no mini-ranking "No seu estado" da aba Meu time.
 3. Salve como CSV mantendo o `;` e envie (passos 3, 4 e 5 do roteiro).
 4. Se tiver o arquivo do escudo, veja a próxima seção.
+
+## Como atualizar a torcida quando sair uma pesquisa nova
+
+Hoje a coluna `torcida_milhoes` de `clubes.csv` vem da **pesquisa Datafolha de julho de 2026** (time de preferência, em todo o país). Quando sair uma pesquisa nacional nova:
+
+1. Anote o percentual de cada um dos clubes de `clubes.csv` na pesquisa.
+2. Para cada clube, faça a conta **percentual × população do Brasil**, em milhões, e arredonde para o número inteiro mais próximo. Com o Censo 2022 do IBGE (203,1 milhões): 22% → 0,22 × 203,1 = 44,7 → **45**; 1% → 2,03 → **2**. Se o IBGE divulgar uma população mais nova, use-a.
+3. Escreva os números na coluna `torcida_milhoes` e envie o arquivo como no roteiro (passos 3 a 6).
+4. Atualize a seção "Torcida" de `sobre.html` (nome da pesquisa, data, número de entrevistas, margem de erro, links e a tabela "Torcida usada no site"). Se tiver ajuda de quem programa, peça também para atualizar `TORCIDA_DATAFOLHA_2026` em `ferramentas/migrar_planilha.py` e os totais esperados nos testes.
 
 ## Como adicionar um escudo
 

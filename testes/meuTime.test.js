@@ -22,25 +22,25 @@ const analise = (clube) => {
 test('posição atual, de cima e de baixo', () => {
   const sp = analise('São Paulo');
   assert.equal(sp.atual.posicao, 1);
-  assert.equal(sp.atual.total, 812);
+  assert.equal(sp.atual.total, 797);
   assert.equal(sp.atual.acima, null);
   assert.equal(sp.atual.abaixo.clube, 'Flamengo');
-  assert.equal(sp.atual.abaixo.vantagem, 32);
+  assert.equal(sp.atual.abaixo.vantagem, 8);
   assert.equal(sp.atual.equivalentes, null);
 
   const fla = analise('Flamengo');
   assert.equal(fla.atual.posicao, 2);
   assert.equal(fla.atual.acima.clube, 'São Paulo');
-  assert.equal(fla.atual.acima.distancia, 32);
+  assert.equal(fla.atual.acima.distancia, 8);
   assert.equal(fla.atual.abaixo.clube, 'Palmeiras');
-  // Libertadores hoje: 15 × peso 3 = 45 pts; 32 / 45 arredondado para cima = 1.
+  // Libertadores hoje: 15 × peso 3 = 45 pts; 8 / 45 arredondado para cima = 1.
   assert.deepEqual(fla.atual.equivalentes, { titulosLibertadores: 1 });
 
   const cap = analise('Athletico');
   assert.equal(cap.atual.posicao, 13);
   assert.equal(cap.atual.abaixo, null);
   assert.equal(cap.atual.acima.clube, 'Vasco');
-  assert.equal(cap.atual.acima.distancia, 36);
+  assert.equal(cap.atual.acima.distancia, 34);
 });
 
 test('equivalentes somem sem Libertadores', () => {
@@ -119,7 +119,7 @@ test('galeria de títulos', () => {
   for (const ano of [2006, 2007, 2008]) assert.ok(sp.galeria.br.titulos.includes(ano));
   assert.ok(sp.galeria.br.sequencias.some((s) => s.de === 2006 && s.ate === 2008));
   assert.equal(sp.galeria.estaduais.titulos, 22);
-  assert.equal(sp.galeria.torcida.milhoes, 17);
+  assert.equal(sp.galeria.torcida.milhoes, 12);
 });
 
 test('composição e décadas', () => {
@@ -258,11 +258,11 @@ test('linha do tempo desatualizada é recalculada', () => {
 });
 
 test('equivalentes sem erro de arredondamento', () => {
-  // Libertadores 0,6 × peso 3: a conta dá 4,000000000000002 para o Athletico, que precisa ser 4.
+  // Libertadores 0,1 × peso 3: a conta dá 14,000000000000007 para o Athletico, que precisa ser 14.
   const c = configPadrao(base);
-  c.pontos.lib.campeao = 0.6;
+  c.pontos.lib.campeao = 0.1;
   c.pesoHistorico.pesos[0] = 3;
-  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 4);
+  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 14);
 });
 
 test('valores fixos: São Paulo 1992 e variações de fórmula', () => {

@@ -107,7 +107,7 @@ Rebaixamentos têm valor negativo. O usuário também pode **desligar uma compet
 ### 5.6 Torcida e relevância internacional
 
 - Liga/desliga. Pontos = torcida (milhões) × relevância internacional do clube.
-- A torcida é dado da base (mantido pelo autor). A relevância internacional é **configurável por clube** pelo usuário, com padrão = valor da planilha.
+- A torcida é dado da base (mantido pelo autor; desde 2026-12, da pesquisa Datafolha de julho de 2026, veja §6). A relevância internacional é **configurável por clube** pelo usuário, com padrão = valor da planilha.
 - Sem ano: mesmo tratamento dos estaduais nos rankings por período.
 
 ## 6. Valores padrão
@@ -132,23 +132,25 @@ Reproduzem a planilha, exceto onde indicado.
 | Relevância internacional | por clube, conforme planilha |
 | Competições | todas ligadas |
 
-Dados por clube vindos da planilha:
+Dados por clube: estaduais e relevância vindos da planilha; torcida da **pesquisa Datafolha de julho de 2026** (*pedido do autor, 2026-12-01*; substitui as estimativas do autor de 2019–2020): percentual de preferência × população do Censo 2022 do IBGE (203,1 milhões), arredondado para milhões inteiros. Pesquisa nacional com 2.004 entrevistas (16 anos ou mais, 139 municípios, campo em 22–23/07/2026, divulgada em 01/08/2026), margem de erro de 2 pontos percentuais. No script de migração, `TORCIDA_DATAFOLHA_2026`.
 
-| Clube | Estaduais | Torcida (mi) | Relevância |
-|---|---|---|---|
-| Atlético-MG | 50 | 5 | 1 |
-| Athletico | 26 | 3 | 1 |
-| Botafogo | 21 | 2 | 2 |
-| Corinthians | 31 | 30 | 3 |
-| Cruzeiro | 38 | 9 | 2 |
-| Flamengo | 39 | 42 | 3 |
-| Fluminense | 33 | 2 | 1 |
-| Grêmio | 43 | 9 | 2 |
-| Internacional | 46 | 7 | 2 |
-| Palmeiras | 26 | 13 | 2 |
-| São Paulo | 22 | 17 | 3 |
-| Santos | 22 | 7 | 3 |
-| Vasco | 24 | 9 | 1 |
+| Clube | Estaduais | Torcida (mi) | Datafolha 2026 | Relevância |
+|---|---|---|---|---|
+| Atlético-MG | 50 | 4 | 2% | 1 |
+| Athletico | 26 | 2 | 1% | 1 |
+| Botafogo | 21 | 2 | 1% | 2 |
+| Corinthians | 31 | 28 | 14% | 3 |
+| Cruzeiro | 38 | 8 | 4% | 2 |
+| Flamengo | 39 | 45 | 22% | 3 |
+| Fluminense | 33 | 4 | 2% | 1 |
+| Grêmio | 43 | 6 | 3% | 2 |
+| Internacional | 46 | 4 | 2% | 2 |
+| Palmeiras | 26 | 14 | 7% | 2 |
+| São Paulo | 22 | 12 | 6% | 3 |
+| Santos | 22 | 4 | 2% | 3 |
+| Vasco | 24 | 6 | 3% | 1 |
+
+Ranking padrão (história toda) com a torcida do Datafolha: São Paulo 797, Flamengo 789, Palmeiras 697, Corinthians 599, Santos 495, Internacional 359, Grêmio 336, Atlético-MG 309, Cruzeiro 249, Fluminense 197, Botafogo 109, Vasco 14, Athletico −20 (antes, com as estimativas de 2019–2020: 812, 780, 695, 605, 504, 365, 342, 310, 251, 195, 109, 17, −19; a ordem não mudou).
 
 **Diferenças conhecidas em relação à planilha** (o ranking padrão não será idêntico, e isso é esperado):
 - A planilha usa épocas por competição (ex.: peso 2 começa em 1986 no Brasileirão, 1989 na Libertadores, 1992 no Mundial) e peso 3 a partir de 2006. O app usa blocos de 10 anos comuns a todas as competições.

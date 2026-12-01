@@ -97,7 +97,7 @@ test('Atlético-MG: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 t
   assert.deepEqual([ano(2005).conquistas, ano(2005).quedas, ano(2005).reajuste], [0, -36, 0]);
   assert.equal(ano(2005).eventos[0].tipo, 'queda_b');
   assert.deepEqual([ano(1991).conquistas, ano(1991).reajuste, ano(1991).variacao], [4, -12, -8]);
-  assert.equal(ano(1961).antes, 55, 'antes de 1961: só estaduais (50) e torcida (5)');
+  assert.equal(ano(1961).antes, 54, 'antes de 1961: só estaduais (50) e torcida (4)');
   assert.deepEqual(ano(1971).eventos.map((e) => e.rotulo), ['Campeão do Brasileirão']);
 });
 
@@ -198,9 +198,9 @@ test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para lei
   assert.doesNotMatch(svg, /NaN|undefined/);
   assert.equal(larguraEvolucao(300, 65), 12 + 62 + 65 * 9, 'estreito: mais largo que a caixa');
   assert.equal(textoResumo('Atlético-MG', janela, { ano: 2021, valor: 59 }),
-    'Pontuação do Atlético-MG de 2021 a 2025: de 278 a 310 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
+    'Pontuação do Atlético-MG de 2021 a 2025: de 277 a 309 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
   const dica = htmlDica(serie.find((p) => p.ano === 1991), { total: 200 }, 'Cruzeiro', 'Clique para ver o que mudou');
-  assert.match(dica, /<b>1991<\/b><span>120 pts<\/span>/);
+  assert.match(dica, /<b>1991<\/b><span>119 pts<\/span>/);
   assert.match(dica, /\+4 \/ −12 no ano <span>\(saldo −8\)<\/span>/);
   assert.match(dica, /Reajuste do peso da época<\/span><b>−12/);
   assert.match(dica, /Cruzeiro: 200 pts/);
@@ -231,7 +231,7 @@ test('ajustes da revisão: texto puro no resumo, dica agrupada como as barras, e
   assert.equal(textoVariacao(r), '+5');
   assert.doesNotMatch(htmlDica(r, null, null, ''), /Reajuste/);
   // Nota dos extras: só os que estão ligados.
-  assert.deepEqual(extrasDoClube(base, cfg, 'Atlético-MG'), { estaduais: 50, torcida: 5 });
+  assert.deepEqual(extrasDoClube(base, cfg, 'Atlético-MG'), { estaduais: 50, torcida: 4 });
   const soEstaduais = configPadrao(base);
   soEstaduais.torcida.ligado = false;
   assert.deepEqual(extrasDoClube(base, soEstaduais, 'Atlético-MG'), { estaduais: 50, torcida: null });

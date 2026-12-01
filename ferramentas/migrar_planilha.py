@@ -10,21 +10,40 @@ import sys
 import openpyxl
 
 CLUBES = [
-    # nome, sigla, estaduais, torcida_milhoes, relevancia, cor_primaria, cor_secundaria
-    ("Atlético-MG", "CAM", 50, 5, 1, "#111111", "#FFFFFF"),
-    ("Athletico", "CAP", 26, 3, 1, "#C8102E", "#111111"),
-    ("Botafogo", "BOT", 21, 2, 2, "#111111", "#FFFFFF"),
-    ("Corinthians", "COR", 31, 30, 3, "#FFFFFF", "#111111"),
-    ("Cruzeiro", "CRU", 38, 9, 2, "#0033A0", "#FFFFFF"),
-    ("Flamengo", "FLA", 39, 42, 3, "#C8102E", "#111111"),
-    ("Fluminense", "FLU", 33, 2, 1, "#7A1E3A", "#00704A"),
-    ("Grêmio", "GRE", 43, 9, 2, "#0D80BF", "#111111"),
-    ("Internacional", "INT", 46, 7, 2, "#D7141A", "#FFFFFF"),
-    ("Palmeiras", "PAL", 26, 13, 2, "#006437", "#FFFFFF"),
-    ("São Paulo", "SAO", 22, 17, 3, "#FFFFFF", "#D7141A"),
-    ("Santos", "SAN", 22, 7, 3, "#FFFFFF", "#111111"),
-    ("Vasco", "VAS", 24, 9, 1, "#111111", "#FFFFFF"),
+    # nome, sigla, estaduais, relevancia, cor_primaria, cor_secundaria (a torcida vem de TORCIDA_DATAFOLHA_2026)
+    ("Atlético-MG", "CAM", 50, 1, "#111111", "#FFFFFF"),
+    ("Athletico", "CAP", 26, 1, "#C8102E", "#111111"),
+    ("Botafogo", "BOT", 21, 2, "#111111", "#FFFFFF"),
+    ("Corinthians", "COR", 31, 3, "#FFFFFF", "#111111"),
+    ("Cruzeiro", "CRU", 38, 2, "#0033A0", "#FFFFFF"),
+    ("Flamengo", "FLA", 39, 3, "#C8102E", "#111111"),
+    ("Fluminense", "FLU", 33, 1, "#7A1E3A", "#00704A"),
+    ("Grêmio", "GRE", 43, 2, "#0D80BF", "#111111"),
+    ("Internacional", "INT", 46, 2, "#D7141A", "#FFFFFF"),
+    ("Palmeiras", "PAL", 26, 2, "#006437", "#FFFFFF"),
+    ("São Paulo", "SAO", 22, 3, "#FFFFFF", "#D7141A"),
+    ("Santos", "SAN", 22, 3, "#FFFFFF", "#111111"),
+    ("Vasco", "VAS", 24, 1, "#111111", "#FFFFFF"),
 ]
+# Torcida em milhões, por sigla: pesquisa Datafolha nacional de julho de 2026 sobre o time de preferência (2.004
+# entrevistas, 16 anos ou mais, 139 municípios, campo em 22 e 23/07/2026, divulgada em 01/08/2026, margem de erro de
+# 2 pontos percentuais). Percentual × população do Censo 2022 do IBGE (203,1 milhões), arredondado para inteiro.
+# Não vem mais da planilha (as estimativas antigas do autor eram de 2019–2020).
+TORCIDA_DATAFOLHA_2026 = {
+    "FLA": 45,  # 22%
+    "COR": 28,  # 14%
+    "PAL": 14,  # 7%
+    "SAO": 12,  # 6%
+    "CRU": 8,   # 4%
+    "VAS": 6,   # 3%
+    "GRE": 6,   # 3%
+    "CAM": 4,   # 2%
+    "INT": 4,   # 2%
+    "SAN": 4,   # 2%
+    "FLU": 4,   # 2%
+    "BOT": 2,   # 1%
+    "CAP": 2,   # 1%
+}
 # Arquivo do escudo em img/escudos/, por sigla (sigla minúscula + extensão).
 ESCUDOS = {
     "BOT": "bot.svg", "CAM": "cam.svg", "CAP": "cap.svg", "COR": "cor.png", "CRU": "cru.svg",
@@ -95,7 +114,8 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     wb = openpyxl.load_workbook(xlsx, data_only=True)
 
-    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + (ESCUDOS[c[1]], ESTADOS[c[1]]) for c in CLUBES])
+    escrever(pasta, "clubes.csv", CAB_CLUBES,
+             [(n, sg, est, TORCIDA_DATAFOLHA_2026[sg], rel, c1, c2, ESCUDOS[sg], ESTADOS[sg]) for n, sg, est, rel, c1, c2 in CLUBES])
 
     escrever(pasta, "brasileirao.csv",
              ["ano", "campeao", "vice", "terceiro", "quarto",

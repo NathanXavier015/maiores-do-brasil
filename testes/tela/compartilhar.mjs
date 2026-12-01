@@ -34,7 +34,7 @@ async function verificarLink(browser, url) {
   assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
 
   await campoBR(page).fill('50');
-  assert.equal(await totalSP(page), '1.686');
+  assert.equal(await totalSP(page), '1.671');
   assert.equal(await nomeCfg(page), 'Minha fórmula (não salva)', 'editar muda o nome');
   assert.equal(page.url(), url, 'a URL não muda ao editar');
 
@@ -48,7 +48,7 @@ async function verificarLink(browser, url) {
   const outro = await novoContexto(browser);
   await outro.page.goto(link);
   await linhas(outro.page).first().waitFor();
-  assert.equal(await totalSP(outro.page), '1.686', 'mesmo total do São Paulo no link');
+  assert.equal(await totalSP(outro.page), '1.671', 'mesmo total do São Paulo no link');
   await outro.page.getByText('Você está vendo a fórmula de um amigo').waitFor();
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
   await outro.page.getByRole('button', { name: 'Usar como minha' }).click();
@@ -57,13 +57,13 @@ async function verificarLink(browser, url) {
   await outro.page.reload();
   await linhas(outro.page).first().waitFor();
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada', 'depois de recarregar, continua a fórmula adotada');
-  assert.equal(await totalSP(outro.page), '1.686');
+  assert.equal(await totalSP(outro.page), '1.671');
   assert.equal(await outro.page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'sem faixa ao recarregar');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula do autor (padrão)' });
-  assert.equal(await totalSP(outro.page), '812');
+  assert.equal(await totalSP(outro.page), '797');
   assert.equal(await nomeCfg(outro.page), 'Fórmula do autor (padrão)');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula compartilhada' });
-  assert.equal(await totalSP(outro.page), '1.686', 'salva como Fórmula compartilhada');
+  assert.equal(await totalSP(outro.page), '1.671', 'salva como Fórmula compartilhada');
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
   await campoBR(outro.page).fill('40');
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada (alterada)');
@@ -173,7 +173,7 @@ async function verificarIncompleto(browser, url) {
   await page.goto(`${url}#f=abc`);
   await linhas(page).first().waitFor();
   await aviso(page).getByText('Este link de fórmula está incompleto. Mostrando a fórmula padrão.').waitFor();
-  assert.equal(await totalSP(page), '812');
+  assert.equal(await totalSP(page), '797');
   assert.equal(await page.getByText('Você está vendo a fórmula de um amigo').count(), 0);
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -206,7 +206,7 @@ async function verificarSalvar(browser, url) {
   assert.equal(await nomeCfg(page), 'Campeão vale mais');
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
   assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
-  assert.equal(await totalSP(page), '812');
+  assert.equal(await totalSP(page), '797');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 }
@@ -218,9 +218,9 @@ async function verificarBloqueado(browser, url) {
   });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await totalSP(page), '812', 'ranking aparece sem armazenamento');
+  assert.equal(await totalSP(page), '797', 'ranking aparece sem armazenamento');
   await campoBR(page).fill('50');
-  assert.equal(await totalSP(page), '1.686');
+  assert.equal(await totalSP(page), '1.671');
   await page.getByRole('button', { name: 'Salvar fórmula' }).click();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await aviso(page).getByText('Este navegador não permite salvar. Use o link de compartilhar como backup.').waitFor();

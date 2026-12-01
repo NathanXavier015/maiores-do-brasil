@@ -17,7 +17,7 @@ async function verificarDesktop(browser, url) {
   await linhas(page).first().waitFor();
   assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '812');
+  assert.equal(await totalDa(page, 0), '797');
   assert.equal(await nomeDa(page, 1), 'Flamengo');
   assert.equal(await page.locator('.card').count(), 4, 'quatro cartões');
   assert.match(await page.locator('h1').innerText(), /OS MAIORES DO BRASIL/i);
@@ -45,8 +45,8 @@ async function verificarDesktop(browser, url) {
   assert.equal(await contexto(page, 'p1'), '50 títulos estaduais');
   assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
   await page.locator('.pill', { hasText: 'Torcida' }).click();
-  assert.equal(await contexto(page, 'p1'), '42 mi de torcedores');
-  assert.equal(await contexto(page, 'p3'), '17 mi de torcedores');
+  assert.equal(await contexto(page, 'p1'), '45 mi de torcedores');
+  assert.equal(await contexto(page, 'p3'), '12 mi de torcedores');
   await page.locator('.pill', { hasText: 'Todas' }).click();
   assert.match(await contexto(page, 'p1'), /^\d+ títulos nesta visão$/, 'títulos nesta visão nas demais visões');
 
@@ -153,7 +153,7 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   assert.equal(await linhas(page).count(), 13, '13 linhas, sem Bahia');
   assert.equal(await page.locator('#ranking tr.row[data-clube="Bahia"]').count(), 0);
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '812', 'totais não mudam');
+  assert.equal(await totalDa(page, 0), '797', 'totais não mudam');
   assert.equal(await page.locator('.erro-base').count(), 0, 'sem mensagem de base com problema');
   assert.deepEqual(erros, [], 'sem erros de console');
   await ctx.close();

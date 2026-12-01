@@ -154,11 +154,11 @@ async function verificarTabela(browser, url) {
   assert.equal(await chaveTor.isChecked(), false, 'só dentro do período desliga a torcida');
   assert.notDeepEqual(await celulas(page), comEstaduais, 'contagem só no período muda as posições');
   assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
-  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2004.
+  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2005.
   await chaveEst.click();
   await chaveTor.click();
   assert.equal(await chaveEst.isChecked(), true);
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2005', 'São Paulo liderou de 2006 a 2019']);
   await chaveTor.click();
   // Voltar aos pontos acumulados devolve o que a fórmula diz (ligados).
   await page.locator('#linha [data-contagem="acumulada"]').click();
@@ -692,7 +692,8 @@ async function verificarDetalhe(browser, url) {
   assert.match(texto, /Conquistas de 1971/i);
   assert.match(texto, /Reajuste do peso da época/i);
   assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
-  assert.match(texto, /Subiu \d+ posiç(ão|ões): passou o /, 'quem passou');
+  // Com a torcida do Datafolha 2026, o Atlético-MG começa 1971 empatado em 9º (com Internacional e São Paulo).
+  assert.match(texto, /Estava empatado em 9º com [^;]+; subiu para 6º[\s\S]*passou o /, 'quem passou');
   assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
 
   // Fechar devolve o foco à tabela.
