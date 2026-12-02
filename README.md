@@ -34,20 +34,26 @@ node testes/tela/linha.mjs
 node testes/tela/meutime.mjs
 node testes/tela/lancamento.mjs
 node testes/tela/sobre.mjs
+node testes/tela/navegacao.mjs
 ```
 
 ## Estrutura
 
 - `index.html`, `sobre.html` (dados e método), `conferencia.html` (só para o autor) e `404.html`.
 - `favicon.svg`, `favicon.ico`, `manifest.webmanifest`, `img/compartilhar-og.png` (prévia do link) e `img/icone-*.png`: refeitos com `node ferramentas/gerar_imagens.mjs`.
-- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `armazenamento.js`, `escudos.js`, `app.js`), `js/meuTime/` (análise do time do coração), `js/ui/` (componentes de tela) e `js/imagem/` (imagens de compartilhar, desenhadas em canvas: ranking e "Minha fórmula").
+- `js/`: lógica (`csv.js`, `dados.js`, `calculo.js`, `periodos.js`, `config.js`, `link.js` (aba e link no endereço), `armazenamento.js`, `escudos.js`, `app.js`), `js/meuTime/` (análise do time do coração), `js/ui/` (componentes de tela) e `js/imagem/` (imagens de compartilhar, desenhadas em canvas: ranking e "Minha fórmula").
 - `css/`: estilos.
 - `dados/`: os CSVs editados pelo autor a cada ano.
-- `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`).
+- `img/escudos/`, `img/competicoes/`: imagens opcionais (veja `COMO_ATUALIZAR.md`). As subpastas `p/` têm as versões leves (WebP) mostradas pequenas na página, feitas com `node ferramentas/gerar_miniaturas.mjs`; as imagens de compartilhar usam os originais.
 - `fontes/`: fontes Barlow e Barlow Condensed.
 - `testes/`: testes automatizados e fixtures.
 - `ferramentas/`: script da migração inicial da planilha e o gerador das imagens fixas.
 - `docs/`: especificação e plano.
+
+## Carga e endereço
+
+- A primeira tela baixa só os módulos listados em `<link rel="modulepreload">` no `index.html` (e os 6 CSV, com `preload`); Linha do tempo, Meu time, imagens de compartilhar e o exemplo do "Como funciona" chegam por `import()` na primeira vez que são usados. Ao importar um módulo novo na primeira tela, acrescente-o à lista: `testes/tela/navegacao.mjs` confere que as duas batem.
+- Endereço: `#linha-do-tempo` e `#meu-time` abrem a aba (cada troca de aba entra no histórico; o Ranking fica sem hash). O link de compartilhar é `#f=<fórmula>` e, desde a versão 2 do link, `&v=2&visao=<competição.modo[.período]>&aba=<aba>` quando não são os padrões; links só com `#f=` continuam abrindo na visão completa.
 
 ## Atualizar os dados
 

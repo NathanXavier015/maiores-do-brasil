@@ -166,14 +166,16 @@ Hoje a coluna `torcida_milhoes` de `clubes.csv` vem da **pesquisa Datafolha de j
 3. No GitHub, abra a pasta `img`, depois `escudos`. Clique em **Add file → Upload files**, arraste a imagem e clique em **Commit changes**.
 4. Abra o `clubes.csv` e, na linha do clube, escreva o nome do arquivo na coluna `escudo` (exemplo: `cru.svg`). Salve e envie como no roteiro.
 5. Espere cerca de 1 minuto e confira no site. Clube sem nome de arquivo na coluna `escudo` continua com o escudo desenhado pelo site.
+6. **Trocou o PNG do Corinthians ou do Santos?** A tabela usa uma cópia leve deles (`img/escudos/p/cor.webp` e `san.webp`). Apague a cópia leve do clube na pasta `img/escudos/p` e a linha dele em `ESCUDOS_LEVES`, no `js/escudos.js` (o site passa a usar o arquivo novo), ou peça a quem programa para rodar `node ferramentas/gerar_miniaturas.mjs`.
 
 ## Como adicionar o logo de uma competição
 
-Brasileirão (`br`), Mundial (`mun`), Estaduais (`est`) e Torcida (`tor`) usam um selo colorido desenhado pelo site; Libertadores, Copa do Brasil e Sul-Americana já têm logo. Para trocar ou incluir um logo:
+Brasileirão, Libertadores, Copa do Brasil, Sul-Americana e Mundial já têm logo; Estaduais (`est`) e Torcida (`tor`) usam um selo colorido desenhado pelo site. Para trocar ou incluir um logo:
 
 1. Envie a imagem (SVG ou PNG) para a pasta `img/competicoes`, como nos escudos.
 2. Em `js/escudos.js`, acrescente a competição em `LOGOS_DISPONIVEIS`, que é um mapa da chave da competição para o nome do arquivo: `{ lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' }`. A chave é uma de `br`, `lib`, `cb`, `sul`, `mun`, `est`, `tor`.
 3. O logo aparece com 18 px de altura (e no máximo 40 px de largura). Competição fora do mapa continua com o selo colorido.
+4. A página mostra uma cópia leve de cada logo (`img/competicoes/p/*.webp`, listada em `LOGOS_LEVES`); as imagens de compartilhar usam o original. Ao trocar um logo, apague a linha da competição em `LOGOS_LEVES` (a página passa a usar o original) ou peça para rodar `node ferramentas/gerar_miniaturas.mjs`.
 
 ---
 
