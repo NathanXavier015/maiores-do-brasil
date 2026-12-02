@@ -573,6 +573,8 @@ function renderizar() {
   renderFaixa();
   // O link leva a fórmula, a visão (competição e período) e a aba: quem abre vê o mesmo que a imagem mostra.
   const montarLink = () => `${location.origin}${location.pathname}${montarHash({ formula: codificarConfig(estado.cfg, estado.base), visao: estado.visao, aba: estado.aba })}`;
+  // No celular, quem ainda está na fórmula padrão vê "Ajustar fórmula" em destaque; depois de mudar algo, o destaque vai para "Compartilhar".
+  $('acoes').classList.toggle('formula-padrao', !estado.deAmigo && estado.nomeCfg === 'Fórmula do autor (padrão)');
   renderAcoes($('acoes-fx'), {
     nomes: Object.keys(salvas()),
     salvaAtual: estado.salvaAtual,

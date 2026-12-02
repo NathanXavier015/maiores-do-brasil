@@ -154,6 +154,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
   aside.panel { position: static; max-height: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mob-cfg { display: inline-flex; }
+  /* Na fórmula padrão, o convite é montar o seu; "Compartilhar" fica em destaque quando houver algo seu para mostrar. */
+  .formula-padrao .mob-cfg { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .formula-padrao .btn.primary[data-acao="compartilhar"] { background: var(--surface); color: var(--fg); border-color: var(--line); }
 }
 @media (max-width: 560px) {
   .hide-s { display: none; }
@@ -241,6 +244,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
 .dlg-sec .btn { flex: 1 1 0; min-width: 0; }
 .dlg .btn:disabled { opacity: .5; cursor: progress; }
 .dlg-status:empty { display: none; }
+.dlg-app { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; font-size: 14px; }
 .dlg-status { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; font-weight: 600; font-size: 14px; }
 .dlg-link { margin-top: 10px; }
 

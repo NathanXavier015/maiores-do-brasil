@@ -19,7 +19,7 @@ async function verificarCabecalho(browser, url) {
   await linhas(page).first().waitFor();
   const raiz = new URL('./', url).href;
 
-  assert.equal(await meta(page, 'property', 'og:title'), 'Os maiores do Brasil');
+  assert.equal(await meta(page, 'property', 'og:title'), 'Quem é o maior clube do Brasil? Monte o seu ranking');
   assert.equal(await meta(page, 'property', 'og:type'), 'website');
   assert.equal(await meta(page, 'property', 'og:locale'), 'pt_BR');
   assert.equal(await meta(page, 'property', 'og:url'), SITE);
