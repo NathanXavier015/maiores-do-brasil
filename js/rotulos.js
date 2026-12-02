@@ -20,10 +20,12 @@ export function rotuloEvento(e) {
 }
 
 // Título no card do Meu time: em anos seguidos vira "Bicampeão", "Tricampeão"… (passo da sequência de títulos;
-// dois títulos no mesmo ano têm o mesmo passo). Acima do hepta, só "Campeão".
+// dois títulos no mesmo ano têm o mesmo passo). Acima do hepta, só "Campeão". No Mundial, como o torcedor fala:
+// "Campeão Mundial", "Bicampeão Mundial".
 const SEQUENCIA = { 2: 'Bi', 3: 'Tri', 4: 'Tetra', 5: 'Penta', 6: 'Hexa', 7: 'Hepta' };
 export function rotuloConquista(e) {
-  const r = rotuloEvento(e);
-  const prefixo = e.tipo === 'campeao' ? SEQUENCIA[e.passo] : null;
+  if (e.tipo !== 'campeao') return rotuloEvento(e);
+  const r = e.comp === 'mun' ? 'Campeão Mundial' : rotuloEvento(e);
+  const prefixo = SEQUENCIA[e.passo];
   return prefixo ? r.replace(/^Campeão/, `${prefixo}campeão`) : r;
 }

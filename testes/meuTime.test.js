@@ -123,7 +123,7 @@ test('momentos decisivos só com títulos e vices, em todos os clubes e fórmula
   }
   // Título no mesmo ano de um 4º lugar: o momento fala só do título.
   const sp1993 = analise('São Paulo').momentos.find((m) => m.ano === 1993);
-  assert.deepEqual(sp1993.conquistas, ['Bicampeão da Libertadores', 'Bicampeão do Mundial']);
+  assert.deepEqual(sp1993.conquistas, ['Bicampeão da Libertadores', 'Bicampeão Mundial']);
   // Título que não mudou a posição também é momento (Athletico 2001: seguiu em 13º).
   assert.ok(analise('Athletico').momentos.some((m) => m.ano === 2001));
 });
@@ -309,7 +309,7 @@ test('valores fixos: São Paulo 1992 e variações de fórmula', () => {
   const m1992 = analise('São Paulo').momentos.find((m) => m.ano === 1992);
   assert.equal(m1992.de, 6);
   assert.equal(m1992.para, 3);
-  assert.deepEqual(m1992.conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+  assert.deepEqual(m1992.conquistas, ['Campeão da Libertadores', 'Campeão Mundial']);
 
   const soTitulos = configPadrao(base);
   Object.assign(soTitulos.pontos.br, { vice: 0, terceiro: 0, quarto: 0 });
@@ -458,9 +458,9 @@ test('cards dos momentos mostram todas as pontuações do ano', () => {
 // Títulos em anos seguidos aparecem como bi, tri, tetra… no título do card (dois títulos no mesmo ano não são bi).
 test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
   const sp = analise('São Paulo').momentos;
-  assert.deepEqual(sp.find((m) => m.ano === 1992).conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+  assert.deepEqual(sp.find((m) => m.ano === 1992).conquistas, ['Campeão da Libertadores', 'Campeão Mundial']);
   const s63 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1963);
-  assert.deepEqual(s63.conquistas, ['Tricampeão do Brasileirão', 'Bicampeão da Libertadores', 'Bicampeão do Mundial']);
+  assert.deepEqual(s63.conquistas, ['Tricampeão do Brasileirão', 'Bicampeão da Libertadores', 'Bicampeão Mundial']);
   const s65 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1965);
   assert.deepEqual(s65.conquistas, ['Pentacampeão do Brasileirão']);
   const pal = analisarTime(base, cfg, 'Palmeiras').momentos.find((m) => m.ano === 1967);
