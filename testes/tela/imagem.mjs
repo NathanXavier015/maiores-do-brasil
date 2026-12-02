@@ -128,7 +128,7 @@ async function verificarCompartilharArquivo(browser, url) {
     ['image/png', 'meu-ranking-maiores-do-brasil.png'], ['image/png', 'minha-formula-maiores-do-brasil.png']]);
   for (const a of c.arquivos) assert.ok(a.tamanho > 10000, `PNG com conteúdo (${a.nome}: ${a.tamanho} bytes)`);
   assert.equal(c.titulo, 'Os maiores do Brasil');
-  assert.match(c.texto, /^Esse foi o meu ranking final e minhas configurações\. Monte o seu: http:\/\/localhost:\d+\/index\.html#f=[A-Za-z0-9_-]*$/);
+  assert.match(c.texto, /^Meu ranking dos maiores clubes do Brasil\. Monte o seu: http:\/\/localhost:\d+\/index\.html#f=[A-Za-z0-9_-]*$/);
   assert.ok(await dialogo(page).getByRole('button', { name: 'Compartilhar fórmula' }).isHidden(), 'sem o segundo botão');
   assert.deepEqual(erros, [], 'sem erros de console');
   assert.deepEqual(externos, [], 'nenhum pedido a outros servidores');
@@ -285,23 +285,25 @@ async function verificarImagemAntiga(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   let liberar;
   const trava = new Promise((ok) => { liberar = ok; });
-  // O escudo do Atlético-MG (8º no padrão, fora do top 8 depois da mudança) só chega quando o teste deixar.
-  await page.route('**/img/escudos/cam.svg', async (r) => { await trava; await r.continue(); });
+  // A imagem antiga é da visão Libertadores, cujo logo (só a imagem de compartilhar usa o original) chega quando o teste deixar;
+  // a nova, da visão completa com a fórmula mudada, não precisa dele.
+  await page.route('**/img/competicoes/lib.svg', async (r) => { await trava; await r.continue(); });
   await page.addInitScript(() => {
     window.__compartilhado = null;
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__compartilhado = { file: d.files[0], texto: d.text }; } });
   });
-  // O escudo preso também está na tabela: o evento load só viria depois de liberar.
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await linhas(page).first().waitFor();
-  await botaoCompartilhar(page).click(); // começa a gerar com a fórmula padrão (presa no escudo do Atlético-MG)
+  await page.locator('.pill', { hasText: 'Libertadores' }).click();
+  await botaoCompartilhar(page).click(); // começa a gerar a imagem da Libertadores (presa no logo)
   await dialogo(page).waitFor();
   await page.keyboard.press('Escape');
   await dialogo(page).waitFor({ state: 'hidden' });
+  await page.locator('.pill', { hasText: 'Todas' }).click();
   // Campeão Brasileiro a 25: Cruzeiro e Grêmio passam o Atlético-MG.
   await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').fill('25');
-  assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Atlético-MG', 'Atlético-MG sai do top 8');
+  assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Atlético-MG', 'a fórmula mudou o ranking (Atlético-MG cai para 9º)');
   await botaoCompartilhar(page).click();
   await esperarPrevia(page, 1080, 1350);
   liberar(); // agora a imagem antiga termina
@@ -464,4 +466,20 @@ async function verificar360(browser, url) {
   await contexto.close();
 }
 
-await rodar('imagem', 8769, [verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificarExemploDoMeuTime, verificarFormulaFalhaUmaVez, verificar360, verificarVisaoNaLinhaDoTempo]);
+// No navegador interno do Instagram, o diálogo avisa que salvar pode falhar e ensina a abrir no navegador; num navegador comum, nada.
+async function verificarAvisoDeApp(browser, url) {
+  const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0.0';
+  for (const [opcoes, esperado] of [[{ userAgent: ua }, true], [{}, false]]) {
+    const { contexto, page, erros } = await abrir(browser, { width: 390, height: 844 }, opcoes);
+    await page.goto(url);
+    await linhas(page).first().waitFor();
+    await botaoCompartilhar(page).click();
+    const aviso = dialogo(page).locator('.dlg-app');
+    assert.equal(await aviso.isVisible(), esperado, `aviso de app ${esperado ? 'visível' : 'escondido'}`);
+    if (esperado) assert.match(await aviso.innerText(), /navegador do Instagram.*Abrir no navegador/s);
+    assert.deepEqual(erros, [], 'sem erros de console');
+    await contexto.close();
+  }
+}
+
+await rodar('imagem', 8769, [verificarAvisoDeApp, verificarDialogo, verificarCompartilharArquivo, verificarUmArquivoPorVez, verificarDesistir, verificarAlternativa, verificarAlternativaSemCopia, verificarEscudoFalho, verificarImagemAntiga, verificarCartaoFormulaCabe, verificarExemploDoMeuTime, verificarFormulaFalhaUmaVez, verificar360, verificarVisaoNaLinhaDoTempo]);

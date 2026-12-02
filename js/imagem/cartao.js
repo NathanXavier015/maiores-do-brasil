@@ -1,9 +1,9 @@
 // Imagem de compartilhar (Canvas 2D): marca, pódio, lista, "Minha fórmula" e endereço do site.
-// Formatos: story 1080×1920 (top 10) e post 1080×1350 (top 8).
+// Formatos: story 1080×1920 e post 1080×1350, os dois com todos os clubes (pódio + lista em duas colunas).
 import { LOGOS_DISPONIVEIS } from '../escudos.js';
 import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, numero, linhasDoResumo } from './resumo.js';
 
-export const FORMATOS = { story: { w: 1080, h: 1920, lista: 10 }, post: { w: 1080, h: 1350, lista: 8 } };
+export const FORMATOS = { story: { w: 1080, h: 1920, lista: 13 }, post: { w: 1080, h: 1350, lista: 13 } };
 export const MAX_DIFERENCAS = 3;
 
 export const COR = {
@@ -18,7 +18,9 @@ export const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
 export const CORPO = '"Barlow", system-ui, sans-serif';
 export const ENDERECO_PADRAO = 'nathanxavier015.github.io/maiores-do-brasil';
 const ASSINATURA = 'por @nathanxavier015';
-const LEGENDA = 'Esse foi o meu ranking final e minhas configurações';
+// Legenda: quem recebe a imagem sem conhecer o site entende do que se trata.
+export const legendaDaImagem = (visao, base) => (visao.competicao === 'todas' && visao.modo === 'tudo' && base.primeiroAno
+  ? `Meu ranking histórico, de ${base.primeiroAno} a ${base.ultimoAno}` : 'Meu ranking');
 // Contorno do escudo provisório (mesmo desenho de htmlEscudo), em viewBox 40×46.
 const ESCUDO = 'M20 2 L37 7 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V7 Z';
 const FAIXA_ESCUDO = 'M3 30 C8 31 32 31 37 30 C35 35 29 40 20 44 C11 40 5 35 3 30Z';
@@ -346,32 +348,44 @@ function podio(ctx, dados, top3, topo, fim, layout) {
   }
 }
 
+// Lista do 4º em diante, em duas colunas (4º a 8º à esquerda, 9º a 13º à direita), para caber o ranking inteiro.
+const linhasPorColuna = (n) => Math.ceil(n / 2);
+const alturaLista = (n, layout) => (n ? linhasPorColuna(n) * (layout.linha + layout.vaoLinha) - layout.vaoLinha : 0);
+
 function lista(ctx, dados, linhas, y, layout) {
   const { w, m } = layout;
   const h = layout.linha;
+  const vaoColuna = 16;
+  const larg = (w - 2 * m - vaoColuna) / 2;
+  const porColuna = linhasPorColuna(linhas.length);
   linhas.forEach((l, i) => {
-    const top = y + i * (h + layout.vaoLinha);
-    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.10)';
-    retangulo(ctx, m, top, w - 2 * m, h, 16);
+    const coluna = Math.floor(i / porColuna);
+    const fileira = i % porColuna;
+    const x0 = m + coluna * (larg + vaoColuna);
+    const top = y + fileira * (h + layout.vaoLinha);
+    ctx.fillStyle = fileira % 2 ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.10)';
+    retangulo(ctx, x0, top, larg, h, 16);
     ctx.fill();
     const meio = top + h / 2;
     const base = meio + layout.nomeLista * 0.36;
-    escrever(ctx, `${l.posicao}º`, m + 56, base, { peso: 700, max: layout.nomeLista + 4, min: 28, cor: COR.suave, alinhar: 'center', largura: 80 });
+    escrever(ctx, `${l.posicao}º`, x0 + 34, base, { peso: 700, max: layout.nomeLista, min: 26, cor: COR.suave, alinhar: 'center', largura: 52 });
     const clube = dados.base.clubes.get(l.clube);
     const r = h * 0.4;
-    const cx = m + 132;
+    const cx = x0 + 68 + r;
     ctx.beginPath();
     ctx.arc(cx, meio, r, 0, Math.PI * 2);
     ctx.fillStyle = '#FBFCFA';
     ctx.fill();
     escudo(ctx, clube, dados.imagens.get(l.clube), cx - r * 0.68, meio - r * 0.68, r * 1.36, r * 1.36);
 
-    const xTotal = w - m - 26;
-    const xVar = w - m - 180;
-    numeroTabular(ctx, numero(l.total), xTotal, meio + layout.totalLista * 0.36, layout.totalLista, 150, l.total < 0 ? COR.desce : COR.texto);
-    if (dados.mostrarVariacao) variacao(ctx, dados.variacao(l), xVar, meio + 12, 34);
-    const xNome = cx + r + 24;
-    escrever(ctx, l.clube, xNome, base, { peso: 600, familia: CORPO, max: layout.nomeLista, min: 28, largura: xVar - 80 - xNome });
+    const xTotal = x0 + larg - 18;
+    const larguraTotal = 92;
+    numeroTabular(ctx, numero(l.total), xTotal, meio + layout.totalLista * 0.36, layout.totalLista, larguraTotal, l.total < 0 ? COR.desce : COR.texto);
+    const xVar = xTotal - larguraTotal - 12;
+    if (dados.mostrarVariacao) variacao(ctx, dados.variacao(l), xVar, meio + 10, 30);
+    const xNome = cx + r + 14;
+    const fimNome = dados.mostrarVariacao ? xVar - 62 : xTotal - larguraTotal - 12;
+    escrever(ctx, l.clube, xNome, base, { peso: 700, max: layout.nomeLista, min: 26, largura: fimNome - xNome });
   });
 }
 
@@ -481,13 +495,13 @@ const LAYOUTS = {
     m: 64, marca: 132, marcaEmDuasLinhas: true, topo: 100, vaoLegenda: 58, vaoMeta: 60,
     raio1: 100, raio2: 80, podioDx: 330, colunaPodio: 300, degraus: [254, 222, 200],
     total1: 100, total2: 78, nome1: 50, nome2: 42,
-    linha: 68, vaoLinha: 8, nomeLista: 36, totalLista: 50, padFormula: 24, linhaFormula: 44, vaoRodape: 44,
+    linha: 72, vaoLinha: 8, nomeLista: 36, totalLista: 44, padFormula: 24, linhaFormula: 44, vaoRodape: 44,
   },
   post: {
     m: 56, marca: 90, marcaEmDuasLinhas: false, topo: 60, vaoLegenda: 46, vaoMeta: 50,
     raio1: 70, raio2: 58, podioDx: 322, colunaPodio: 290, degraus: [190, 168, 156],
     total1: 74, total2: 60, nome1: 40, nome2: 34,
-    linha: 54, vaoLinha: 5, nomeLista: 32, totalLista: 42, padFormula: 16, linhaFormula: 38, vaoRodape: 40,
+    linha: 54, vaoLinha: 5, nomeLista: 32, totalLista: 38, padFormula: 16, linhaFormula: 38, vaoRodape: 40,
   },
 };
 
@@ -555,14 +569,14 @@ export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, vis
   const hFormula = alturaFormula(Math.max(1, difs.length), layout);
   const yFormula = yRodape - 30 - 22 - hFormula;
   const resto = mostrados.slice(3);
-  const hLista = resto.length ? resto.length * (layout.linha + layout.vaoLinha) - layout.vaoLinha : 0;
+  const hLista = alturaLista(resto.length, layout);
   const yLista = yFormula - 24 - hLista;
   const fimPodio = yLista - 20;
   const topoPodio = fimCabecalho + 14;
 
   fundo(ctx, f.w, f.h, (topoPodio + fimPodio) / 2);
   marca(ctx, f.w, layout.topo, layout);
-  escrever(ctx, LEGENDA, f.w / 2, yLegenda, { peso: 600, familia: CORPO, max: 36, min: 28, largura: f.w - 2 * layout.m - 20, alinhar: 'center' });
+  escrever(ctx, legendaDaImagem(visao, base), f.w / 2, yLegenda, { peso: 600, familia: CORPO, max: 36, min: 28, largura: f.w - 2 * layout.m - 20, alinhar: 'center' });
   const contexto = contextoDaVisao(visao, base);
   linhaMeta(ctx, [contexto, rotuloFormula(nomeNaImagem(nomeCfg))].filter(Boolean).join(' · '), logoComp, yMeta, layout);
 

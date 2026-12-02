@@ -148,6 +148,15 @@ async function verificarCelular(browser, url) {
   await page.locator('#ranking tr.row[data-clube="São Paulo"]').click();
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largura <= 390, `sem rolagem horizontal no celular (scrollWidth ${largura})`);
+  // Destaque: "Ajustar fórmula" na fórmula padrão; "Compartilhar" depois de mudar algo.
+  const fundoDe = (loc) => loc.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const compartilhar = page.getByRole('button', { name: 'Compartilhar', exact: true });
+  const escuro = await fundoDe(atalho);
+  assert.notEqual(escuro, await fundoDe(compartilhar), 'na fórmula padrão, só "Ajustar fórmula" em destaque');
+  await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').fill('20');
+  await page.waitForFunction(() => !document.getElementById('acoes').classList.contains('formula-padrao'));
+  assert.equal(await fundoDe(compartilhar), escuro, 'depois de mudar a fórmula, "Compartilhar" em destaque');
+  assert.notEqual(await fundoDe(atalho), escuro, '"Ajustar fórmula" volta ao normal');
   await page.screenshot({ path: '/tmp/formula-celular.png', fullPage: true });
   assert.deepEqual(erros, [], 'sem erros de console no celular');
   await contexto.close();

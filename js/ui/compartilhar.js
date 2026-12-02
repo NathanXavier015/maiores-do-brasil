@@ -23,11 +23,20 @@ const MSG_FALTA_FORMULA = 'Ranking enviado. Agora compartilhe a imagem da fórmu
 const MSG_GERANDO = 'Gerando imagens…';
 const MSG_ERRO = 'Não foi possível gerar as imagens. Use "Copiar link".';
 const ROTULOS = { ranking: 'Ranking', formula: 'Fórmula' };
+
+// Navegador interno de app (quem chega por um link no Instagram, Facebook ou TikTok): ali, baixar e compartilhar
+// imagens costuma não funcionar. Devolve o nome do app, ou '' num navegador comum.
+const APPS = [[/Instagram/, 'Instagram'], [/FBAN|FBAV|FB_IAB|FBIOS/, 'Facebook'], [/musical_ly|BytedanceWebview|TikTok/i, 'TikTok'], [/LinkedInApp/, 'LinkedIn']];
+export function navegadorDeApp(ua = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
+  return APPS.find(([re]) => re.test(ua || ''))?.[1] || '';
+}
+export const avisoDeApp = (app) => `Você está no navegador do ${app}, que pode não salvar nem compartilhar as imagens. `
+  + 'Se não funcionar, toque no menu (⋯) e escolha "Abrir no navegador".';
 const TITULO = 'Os maiores do Brasil';
 const FORMATOS = [['story', 'Story (1080×1920)'], ['post', 'Post (1080×1350)']];
 const TELA_ESTREITA = '(max-width: 700px)';
 
-export const mensagemDeCompartilhar = (link) => `Esse foi o meu ranking final e minhas configurações. Monte o seu: ${link}`;
+export const mensagemDeCompartilhar = (link) => `Meu ranking dos maiores clubes do Brasil. Monte o seu: ${link}`;
 
 const local = {
   dlg: null,
@@ -52,6 +61,7 @@ function montarDialogo() {
     + '<div class="seg" role="group" aria-label="Formato da imagem">'
     + FORMATOS.map(([k, nome]) => `<button type="button" data-formato="${k}" aria-pressed="false">${nome}</button>`).join('')
     + '</div>'
+    + '<p class="dlg-app" hidden></p>'
     + `<div class="dlg-previa"><p class="dlg-gerando">${MSG_GERANDO}</p></div>`
     + '<button type="button" class="btn primary dlg-principal" data-acao="compartilhar-imagem">Compartilhar imagens</button>'
     + '<button type="button" class="btn primary dlg-principal" data-acao="compartilhar-formula" hidden>Compartilhar fórmula</button>'
@@ -300,6 +310,9 @@ export function abrirCompartilhar(ctx) {
   status('');
   $('.dlg-link').hidden = true;
   $('[data-acao="compartilhar-formula"]').hidden = true;
+  const app = navegadorDeApp();
+  $('.dlg-app').hidden = !app;
+  $('.dlg-app').textContent = app ? avisoDeApp(app) : '';
   if (typeof local.dlg.showModal === 'function') local.dlg.showModal();
   else local.dlg.setAttribute('open', '');
   local.dlg.querySelector(`[data-formato="${local.formato}"]`).focus();
