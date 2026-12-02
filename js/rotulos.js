@@ -18,3 +18,12 @@ export function rotuloEvento(e) {
   const torneio = EDICOES[e.comp]?.[e.ano]?.[e.edicao ?? 0];
   return torneio ? `${ROTULO[e.tipo](e.comp)} (${torneio})` : ROTULO[e.tipo](e.comp);
 }
+
+// Título no card do Meu time: em anos seguidos vira "Bicampeão", "Tricampeão"… (passo da sequência de títulos;
+// dois títulos no mesmo ano têm o mesmo passo). Acima do hepta, só "Campeão".
+const SEQUENCIA = { 2: 'Bi', 3: 'Tri', 4: 'Tetra', 5: 'Penta', 6: 'Hexa', 7: 'Hepta' };
+export function rotuloConquista(e) {
+  const r = rotuloEvento(e);
+  const prefixo = e.tipo === 'campeao' ? SEQUENCIA[e.passo] : null;
+  return prefixo ? r.replace(/^Campeão/, `${prefixo}campeão`) : r;
+}

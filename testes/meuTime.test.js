@@ -117,13 +117,13 @@ test('momentos decisivos só com títulos e vices, em todos os clubes e fórmula
       assert.equal(momentos.length, 5, `${clube}: todos os clubes têm ao menos 5 anos com título ou vice`);
       for (const m of momentos) {
         assert.ok(m.conquistas.length > 0, `${clube} ${m.ano}`);
-        for (const t of m.conquistas) assert.match(t, /^(Campeão|Vice) /, `${clube} ${m.ano}: ${t}`);
+        for (const t of m.conquistas) assert.match(t, /^((Bi|Tri|Tetra|Penta|Hexa|Hepta)?[Cc]ampeão|Vice) /, `${clube} ${m.ano}: ${t}`);
       }
     }
   }
   // Título no mesmo ano de um 4º lugar: o momento fala só do título.
   const sp1993 = analise('São Paulo').momentos.find((m) => m.ano === 1993);
-  assert.deepEqual(sp1993.conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+  assert.deepEqual(sp1993.conquistas, ['Bicampeão da Libertadores', 'Bicampeão do Mundial']);
   // Título que não mudou a posição também é momento (Athletico 2001: seguiu em 13º).
   assert.ok(analise('Athletico').momentos.some((m) => m.ano === 2001));
 });
@@ -453,4 +453,18 @@ test('cards dos momentos mostram todas as pontuações do ano', () => {
   assert.deepEqual(g1997.pontuacoes.map((x) => [x.rotulo, x.pontos]), [['Campeão da Sul-Americana', 18], ['4º lugar no Brasileirão', 4]]);
   const h = paginaCom(cfg, 'Atlético-MG');
   assert.match(h, /<ul class="mt-mom-pontos"[^>]*><li><span>Campeão da Sul-Americana<\/span><b>\+18<\/b><\/li><li><span>4º lugar no Brasileirão<\/span><b>\+4<\/b><\/li><\/ul>/);
+});
+
+// Títulos em anos seguidos aparecem como bi, tri, tetra… no título do card (dois títulos no mesmo ano não são bi).
+test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
+  const sp = analise('São Paulo').momentos;
+  assert.deepEqual(sp.find((m) => m.ano === 1992).conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+  const s63 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1963);
+  assert.deepEqual(s63.conquistas, ['Tricampeão do Brasileirão', 'Bicampeão da Libertadores', 'Bicampeão do Mundial']);
+  const s65 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1965);
+  assert.deepEqual(s65.conquistas, ['Pentacampeão do Brasileirão']);
+  const pal = analisarTime(base, cfg, 'Palmeiras').momentos.find((m) => m.ano === 1967);
+  assert.deepEqual(pal.conquistas, ['Campeão do Brasileirão (Taça Brasil)', 'Campeão do Brasileirão (Robertão)']);
+  // A lista de pontos do card continua com o nome simples.
+  assert.ok(s63.pontuacoes.some((x) => x.rotulo === 'Campeão do Brasileirão'));
 });
