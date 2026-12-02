@@ -3,7 +3,7 @@ import { calcularRanking } from '../calculo.js';
 import { calcularLinhaDoTempo } from '../linhaDoTempo.js';
 import { configPadrao, mesclarConfig } from '../config.js';
 import { decadaDe, listarDecadas } from '../periodos.js';
-import { rotuloEvento } from '../rotulos.js';
+import { rotuloEvento, rotuloConquista } from '../rotulos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const PARTES = [...COMPETICOES, 'est', 'tor'];
@@ -106,7 +106,7 @@ function momentosDe(lista, clube) {
     const reducao = distanciaAntes - distanciaDepois;
     momentos.push({
       ano: p.ano,
-      conquistas: principais.map((e) => rotuloEvento(e)),
+      conquistas: principais.map((e) => rotuloConquista(e)),
       comps: unicos(principais.map((e) => e.comp)),
       pontosNaEpoca: somaPontos(p.eventos),
       pontuacoes: pontuacoesDe(p.eventos),
