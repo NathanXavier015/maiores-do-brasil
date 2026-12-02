@@ -35,7 +35,10 @@ test('cabeçalho com a sigla em texto (celular) e a coluna "Outros"', () => {
 
 test('no celular a conta fecha: BR + LIB + Outros = Total, em cada linha', () => {
   const cfg = configPadrao(base);
-  cfg.estaduais.pontosPorTitulo = 0.5; // decimais também fecham
+  // Decimais que, arredondados coluna a coluna, deixariam a soma 0,1 longe do total (ex.: Flamengo).
+  cfg.estaduais.pontosPorTitulo = 0.15;
+  cfg.pontos.br.campeao = 12.05;
+  cfg.pontos.lib.campeao = 15.05;
   const { html, linhas } = tabela(cfg);
   const filas = html.split('<tr class="row').slice(1);
   assert.equal(filas.length, linhas.length);
@@ -45,7 +48,7 @@ test('no celular a conta fecha: BR + LIB + Outros = Total, em cada linha', () =>
       .map(([, c = '', v]) => ({ c, v: numero(v) }));
     const total = visiveis.find((x) => x.c.includes('tot')).v;
     const soma = visiveis.filter((x) => !x.c.includes('tot')).reduce((s, x) => s + x.v, 0);
-    assert.ok(Math.abs(soma - total) < 0.25, `${soma} ≈ ${total}`);
+    assert.equal(Math.round(soma * 10), Math.round(total * 10), `${soma} = ${total}`);
   }
 });
 

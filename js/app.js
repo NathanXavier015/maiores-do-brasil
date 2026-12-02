@@ -155,7 +155,11 @@ function alternarClube(clube) {
 
 function aoVoltar(e) {
   if (!estado.base) return;
-  const { aba } = lerHash(location.hash);
+  const { aba, formula } = lerHash(location.hash);
+  // Link novo colado na mesma aba (entrada sem estado nosso): abre como link, do começo.
+  if (formula !== null && e.state === null) { location.reload(); return; }
+  // Entrada antiga com o #f= de um link já adotado ou deixado: o endereço volta a ter só a aba.
+  if (formula !== null && !estado.deAmigo) history.replaceState(e.state, '', urlCom(montarHash({ aba: aba ?? 'ranking' })));
   estado.aba = aba ?? 'ranking';
   const aberto = e.state?.aberto;
   estado.abertoClube = typeof aberto === 'string' && estado.base.clubes.has(aberto) ? aberto : null;
@@ -317,7 +321,7 @@ function renderLinha() {
     anoSobMouse: estado.anoSobMouse,
     quadroFixo: estado.quadroFixo,
     deAmigo: estado.deAmigo,
-    detalhe: estado.detalhe && { ...estado.detalhe, dados: detalheAtual(opcoes) },
+    detalhe: estado.detalhe && { ...estado.detalhe, dados: detalheAtual(opcoes), deAmigo: estado.deAmigo },
     opcoes: { ...opcoes, contagem: estado.lt.contagem, visao: estado.lt.visao },
   }, estado.base, aoMudarLinha);
 }
@@ -419,6 +423,7 @@ function renderEvolucaoAtual() {
     detalhe: mt.detalhe === null ? null : detalheDoMeuTime(mt.detalhe),
     sugestoes: { rival: rivais.direto?.clube ?? null, acima: vizinho?.clube ?? null, rotuloAcima: hoje.acima ? 'logo acima' : 'logo abaixo' },
     pesoLigado: cfg.pesoHistorico.ligado,
+    deAmigo: estado.deAmigo,
     extras: memoExtras(),
   }, base, aoMudarEvolucao);
 }
@@ -605,6 +610,7 @@ function renderizar() {
 function mostrarBaseComErro() {
   document.body.classList.remove('carregando');
   $('atualizado').hidden = true;
+  $('acoes-fx').replaceChildren();
   $('cartoes').hidden = true;
   $('abas').replaceChildren();
   $('filtros').replaceChildren();
@@ -738,7 +744,7 @@ async function iniciar() {
     ligarEscolhaDeTime();
     ligarPreCarga();
     ligarMini();
-    document.body.classList.remove('carregando');
+    document.body.classList.remove('carregando', 'carga-falhou'); // chegou depois do aviso de demora: some o aviso
     renderizar();
     sincronizarEndereco();
   } catch {

@@ -801,7 +801,7 @@ body.carregando #filtros { min-height: 161px; }
 .fa-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* Mini-ranking do celular: fixo no topo enquanto o painel da fórmula está na tela */
-.mini { position: fixed; z-index: 30; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top, 0px) + 6px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.mini { position: fixed; z-index: 30; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top, 0px) + 6px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--surface); background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .mini[hidden] { display: none; }
 .mini-in { max-width: 640px; margin: 0 auto; }
 .mini-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -823,7 +823,7 @@ body.carregando #filtros { min-height: 161px; }
 @media (min-width: 981px) { .mini { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .mini.mudou .mini-lista { animation: none; } }
 /* Com a barra na tela, o campo focado no painel não para atrás dela */
-html.com-mini #formula input, html.com-mini #formula summary, html.com-mini #formula button { scroll-margin-top: 110px; }
+html.com-mini #formula input, html.com-mini #formula summary, html.com-mini #formula button { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 110px); }
 
 /* Tabela no celular: siglas em texto (BR, LIB), "Outros" com a soma das demais colunas e a nota que explica */
 .col-sigla, .so-s, .nota-colunas { display: none; }
@@ -856,3 +856,7 @@ html.com-mini #formula input, html.com-mini #formula summary, html.com-mini #for
   #ranking td.tot { font-size: 20px; }
   #ranking td.club .abrir { display: block; max-width: 30vw; } /* nome longo com seta: reticências em vez de empurrar o Total */
 }
+/* Código do site não chegou: o aviso fica em vermelho e os esqueletos param de prometer conteúdo */
+body.carga-falhou .atualizado { color: var(--neg); background: var(--surface); border: 1px solid var(--neg); }
+body.carga-falhou .esq-linhas, body.carga-falhou .card.esq { opacity: .4; }
+.sem-js { margin: 16px; }

@@ -31,7 +31,7 @@
 <link rel="preload" href="fontes/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
-<!-- Primeira tela: os módulos e os dados baixam em paralelo, sem esperar a cascata de imports (testes/tela/carga.mjs confere a lista). -->
+<!-- Primeira tela: os módulos e os dados baixam em paralelo, sem esperar a cascata de imports (testes/tela/navegacao.mjs confere a lista). -->
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/dados.js">
 <link rel="modulepreload" href="js/csv.js">
@@ -57,9 +57,22 @@
 <link rel="preload" href="dados/copa_do_brasil.csv" as="fetch" crossorigin>
 <link rel="preload" href="dados/sul_americana.csv" as="fetch" crossorigin>
 <link rel="preload" href="dados/mundial.csv" as="fetch" crossorigin>
-<script type="module" src="js/app.js"></script>
+<script>
+// Se o código do site não chegar (falha de rede, navegador sem módulos), o "Carregando…" vira um aviso em vez de girar para sempre.
+window.falhaDeCarga = function (texto) {
+  var a = document.getElementById('atualizado');
+  if (!a || !document.body.classList.contains('carregando')) return;
+  document.body.classList.add('carga-falhou');
+  a.textContent = texto || 'Não foi possível carregar o ranking. Verifique a conexão e recarregue a página.';
+  a.setAttribute('role', 'alert');
+};
+setTimeout(function () { window.falhaDeCarga('O ranking está demorando para carregar. Verifique a conexão e recarregue a página.'); }, 20000);
+</script>
+<script type="module" src="js/app.js" onerror="falhaDeCarga()"></script>
+<script nomodule>addEventListener('DOMContentLoaded', function () { falhaDeCarga('Este navegador é antigo demais para o site. Atualize-o ou use outro navegador.'); });</script>
 </head>
 <body class="carregando">
+<noscript><p class="erro-base sem-js">Este site precisa de JavaScript para montar o ranking. Ative o JavaScript no navegador e recarregue a página.</p></noscript>
 <div class="wrap">
   <header class="top">
     <div>

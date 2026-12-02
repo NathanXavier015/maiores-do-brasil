@@ -74,6 +74,18 @@ async function verificarCarregando(browser, url) {
   await contexto.close();
 }
 
+// O código do site não chega: o "Carregando…" vira um aviso (não gira para sempre).
+async function verificarFalhaDoCodigo(browser, url) {
+  const { contexto, page } = await abrir(browser, CELULAR);
+  await page.route('**/js/calculo.js', (r) => r.abort());
+  await page.goto(url);
+  const aviso = page.locator('#atualizado[role="alert"]');
+  await aviso.waitFor();
+  assert.match(await aviso.innerText(), /Não foi possível carregar o ranking/i);
+  assert.equal(await page.locator('#atualizado .girando').count(), 0, 'sem o círculo girando');
+  await contexto.close();
+}
+
 // Falha ao baixar o código de uma aba: aviso e "Tentar de novo", sem erro na página.
 async function verificarFalhaDaAba(browser, url) {
   const { contexto, page } = await abrir(browser, DESKTOP);
@@ -150,8 +162,10 @@ async function verificarLinkDoAmigo(browser, url) {
   await linhas(page).first().waitFor();
   const link = await linkDeAmigo(page, { visao: { competicao: 'lib', modo: 'decadas', periodo: 2011 }, aba: 'linha' });
   assert.match(link, /^#f=[\w-]+&v=2&visao=lib\.decadas\.2011&aba=linha-do-tempo$/);
+  // Link colado na mesma aba: a página se recarrega sozinha e abre como link.
+  const recarregou1 = page.waitForEvent('load');
   await page.goto(url + link);
-  await page.reload();
+  await recarregou1;
   await faixa(page).waitFor();
 
   // O aviso diz o que o amigo mudou, sem "sua fórmula".
@@ -167,6 +181,9 @@ async function verificarLinkDoAmigo(browser, url) {
   assert.equal(await abaAtiva(page), 'linha');
   await page.locator('#linha table.tp').waitFor();
   assert.doesNotMatch(await page.locator('#linha .lt-intro').innerText(), /sua fórmula/);
+  await page.locator('#linha table.tp tr[data-clube="Santos"] td[data-ano="2015"]').click();
+  await page.locator('#linha section.lt-detalhe .ltd-expl').first().waitFor();
+  assert.match(await page.locator('#linha section.lt-detalhe .ltd-expl').first().innerText(), /desta fórmula/, 'detalhe do ano: "desta fórmula"');
   await page.getByRole('tab', { name: 'Ranking' }).click();
   assert.equal(await page.locator('.pill[data-comp="lib"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.pill[data-modo="decadas"]').getAttribute('aria-pressed'), 'true');
@@ -191,6 +208,11 @@ async function verificarLinkDoAmigo(browser, url) {
   assert.equal(await faixa(page).count(), 0);
   assert.equal(await page.locator('#nome-cfg').innerText(), 'Fórmula do autor (padrão)');
   assert.equal(hash(page), '#linha-do-tempo');
+  // Voltar para uma entrada antiga (de quando o link estava aberto) não traz o #f= de volta.
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('#abas [aria-selected="true"]')?.dataset.aba === 'ranking');
+  assert.doesNotMatch(hash(page), /f=/, 'entrada antiga sem o #f=');
+  assert.equal(await faixa(page).count(), 0);
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 
@@ -201,8 +223,10 @@ async function verificarLinkDoAmigo(browser, url) {
     await linhas(o.page).first().waitFor();
     const antigo = await linkDeAmigo(o.page);
     assert.match(antigo, /^#f=[\w-]+$/, 'visão e aba padrão: o link é igual ao antigo');
+    // Link colado na mesma aba: a página se recarrega sozinha e abre como link.
+    const recarregou2 = o.page.waitForEvent('load');
     await o.page.goto(url + antigo + sufixo);
-    await o.page.reload();
+    await recarregou2;
     await faixa(o.page).waitFor();
     assert.equal(await o.page.locator('.pill[data-comp="todas"]').getAttribute('aria-pressed'), 'true', nome);
     assert.equal(await abaAtiva(o.page), 'ranking', nome);
@@ -224,8 +248,10 @@ async function verificarVoltarParaMinha(browser, url) {
   assert.equal(await page.locator('#nome-cfg').innerText(), 'Minha fórmula (não salva)');
   const guardada = await page.evaluate(() => localStorage.getItem('mdb-atual'));
   const link = await linkDeAmigo(page);
+  // Link colado na mesma aba: a página se recarrega sozinha e abre como link.
+  const recarregou3 = page.waitForEvent('load');
   await page.goto(url + link);
-  await page.reload();
+  await recarregou3;
   await faixa(page).waitFor();
   assert.equal(await faixa(page).getByRole('button', { name: 'Voltar para a fórmula do autor' }).count(), 0);
   await faixa(page).getByRole('button', { name: 'Voltar para a minha fórmula' }).click();
@@ -244,8 +270,10 @@ async function verificarVoltarParaMinha(browser, url) {
   await o.page.goto(url);
   await linhas(o.page).first().waitFor();
   const l2 = await linkDeAmigo(o.page);
+  // Link colado na mesma aba: a página se recarrega sozinha e abre como link.
+  const recarregou4 = o.page.waitForEvent('load');
   await o.page.goto(url + l2);
-  await o.page.reload();
+  await recarregou4;
   await faixa(o.page).getByRole('button', { name: 'Voltar para a fórmula do autor' }).click();
   assert.equal(await o.page.locator('#nome-cfg').innerText(), 'Fórmula do autor (padrão)');
   assert.equal(hash(o.page), '');
@@ -314,7 +342,7 @@ async function verificarTabelaCelular(browser, url) {
   for (const c of contas) {
     const total = c.at(-1);
     const soma = c.slice(0, -1).reduce((a, b) => a + b, 0);
-    assert.ok(Math.abs(soma - total) < 0.25, `BR + LIB + Outros = Total (${c})`);
+    assert.equal(Math.round(soma * 10), Math.round(total * 10), `BR + LIB + Outros = Total (${c})`);
   }
   assert.match(await page.locator('.nota-colunas').innerText(), /^BR: Brasileirão · LIB: Libertadores · Outros: Copa do Brasil, Sul-Americana, Mundial, estaduais e torcida\.$/);
   assert.deepEqual(erros, [], 'sem erros de console');
@@ -359,5 +387,5 @@ async function verificarIndiceMeuTime(browser, url) {
   await contexto.close();
 }
 
-await rodar('navegacao', 8774, [verificarCarregando, verificarFalhaDaAba, verificarHistorico, verificarLinkDoAmigo,
+await rodar('navegacao', 8774, [verificarCarregando, verificarFalhaDoCodigo, verificarFalhaDaAba, verificarHistorico, verificarLinkDoAmigo,
   verificarVoltarParaMinha, verificarMiniRanking, verificarTabelaCelular, verificarIndiceMeuTime]);

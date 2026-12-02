@@ -463,7 +463,7 @@ function renderDetalhe(el, dados, base, aoMudar) {
     detalheMostrado = null;
     return;
   }
-  trocar(painel, htmlDetalhe(dados.detalhe, base, { idTitulo: 'evo-detalhe-titulo' }));
+  trocar(painel, htmlDetalhe(dados.detalhe, base, { idTitulo: 'evo-detalhe-titulo', deAmigo: Boolean(dados.deAmigo) }));
   painel.hidden = false;
   const chave = `${dados.clube}|${dados.detalhe.ano}`;
   if (detalheMostrado !== chave) {

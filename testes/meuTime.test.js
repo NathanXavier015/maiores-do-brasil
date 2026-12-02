@@ -375,3 +375,14 @@ test('seta da posição: lida como "de Xº para Yº"', () => {
   assert.match(html, /<span class="mt-seta" aria-hidden="true">→<\/span><span class="mt-sr">para<\/span>/);
   assert.doesNotMatch(html, /mt-seta" aria-label/);
 });
+
+test('vendo a fórmula de um amigo, a página não diz "sua fórmula" em lugar nenhum', () => {
+  const c = configPadrao(base);
+  for (const clube of ['Cruzeiro', 'São Paulo', 'Athletico']) {
+    const el = { innerHTML: '' };
+    renderMeuTime(el, analisarTime(base, c, clube), base, { cfg: c, deAmigo: true });
+    assert.doesNotMatch(el.innerHTML, /sua fórmula/i, clube);
+    assert.match(el.innerHTML, /<b>Fórmula do amigo<\/b>/, clube);
+    assert.match(paginaCom(c, clube), /<b>Sua fórmula<\/b>/, 'sem o link, continua "Sua fórmula"');
+  }
+});

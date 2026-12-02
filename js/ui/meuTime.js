@@ -353,7 +353,8 @@ function formulas(a, nome, cfg) {
 }
 
 // Vendo a fórmula de um link: "esta fórmula" no lugar de "a sua fórmula" (com as contrações do português).
-const FORMULA_DO_AMIGO = [[/com a sua fórmula/g, 'com esta fórmula'], [/na sua fórmula/g, 'nesta fórmula'], [/da sua fórmula/g, 'desta fórmula']];
+const FORMULA_DO_AMIGO = [[/<b>Sua fórmula<\/b><small>[^<]*<\/small>/g, '<b>Fórmula do amigo</b><small>A do link do seu amigo</small>'],
+  [/com a sua fórmula/g, 'com esta fórmula'], [/na sua fórmula/g, 'nesta fórmula'], [/da sua fórmula/g, 'desta fórmula']];
 export const textoDoAmigo = (html) => FORMULA_DO_AMIGO.reduce((h, [de, para]) => h.replace(de, para), html);
 
 // Seção atual: a última cujo topo já passou da faixa do índice.

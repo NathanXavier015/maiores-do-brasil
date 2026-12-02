@@ -69,7 +69,7 @@ const linhaItem = (selo, nome, detalhe, valor) => `<li class="ltd-item">${selo}`
 // "Conquistas" ou, se o ano teve rebaixamento ou temporada fora, "Resultados" (a soma usa o mesmo nome).
 const nomeDoAno = (d) => (d.conquistas.itens.some((e) => e.pontos < 0) ? 'Resultados' : 'Conquistas');
 
-function htmlConquistas(d, v) {
+function htmlConquistas(d, v, deAmigo) {
   const { itens } = d.conquistas;
   const total = v.conquistas;
   const corpo = itens.length
@@ -77,7 +77,7 @@ function htmlConquistas(d, v) {
       e.base === e.pontos ? '' : `${conta(e)} = ${pts(v.itens[k])}`, v.itens[k])).join('')}</ul>`
     : `<p class="ltd-vazio">Nenhum resultado em ${d.ano} nas competições contadas.</p>`;
   return `<div class="ltd-parte"><h4><span>${nomeDoAno(d)} de ${d.ano}</span><b class="${classeSinal(total).trim()}">${comSinal(total)}</b></h4>`
-    + `<p class="ltd-expl">Cada resultado do ano vale os pontos da sua fórmula × o peso da época × o bônus por sequência.</p>${corpo}</div>`;
+    + `<p class="ltd-expl">Cada resultado do ano vale os pontos ${deAmigo ? 'desta' : 'da sua'} fórmula × o peso da época × o bônus por sequência.</p>${corpo}</div>`;
 }
 
 function htmlGrupo(g, vg) {
@@ -143,7 +143,8 @@ function notas(d, base) {
 }
 
 // idTitulo: id do título do painel (a região aponta para ele com aria-labelledby; um por painel na página).
-export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo' } = {}) {
+// deAmigo: vendo a fórmula de um link ("desta fórmula", não "da sua").
+export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo', deAmigo = false } = {}) {
   const clube = base.clubes.get(d.clube);
   const v = valoresExibidos(d);
   const pos = (p) => `${p}º`;
@@ -160,7 +161,7 @@ export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo' } = {}) {
     + `<span class="ltd-seta" aria-hidden="true">→</span><span class="vh"> para </span>${pts(v.depois)}</span>`
     + `<span class="ltd-ctx"><b class="${classeSinal(v.variacao).trim()}">${comSinal(v.variacao)} pts</b> de ${d.ano - 1} para ${d.ano}</span></div>`
     + '</div>'
-    + htmlConquistas(d, v)
+    + htmlConquistas(d, v, deAmigo)
     + htmlReajuste(d, v)
     + `<p class="ltd-soma"><span>${nomeDoAno(d)} <b>${comSinal(v.conquistas)}</b></span>`
     + `<span><i aria-hidden="true">+</i><span class="vh">mais</span> Reajuste <b>${comSinal(v.reajuste)}</b></span>`

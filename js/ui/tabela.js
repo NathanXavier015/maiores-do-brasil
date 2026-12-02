@@ -131,7 +131,10 @@ export function renderTabela(el, linhas, linhasPadrao, estado, aoAbrir) {
       h += `<td${classes(SECUNDARIAS.has(k) && 'hide-s', v < 0 && 'neg')}>${formatarPontos(v)}</td>`;
     }
     if (secundarias.length) {
-      const outros = secundarias.reduce((soma, k) => soma + l.porComp[k], 0);
+      // Outros = Total − as colunas visíveis, com os valores já arredondados como aparecem: a conta mostrada fecha exata.
+      const decimos = (v) => Math.round(v * 10);
+      const visiveis = cols.filter((k) => !SECUNDARIAS.has(k)).reduce((soma, k) => soma + decimos(l.porComp[k]), 0);
+      const outros = (decimos(l.total) - visiveis) / 10;
       h += `<td${classes('so-s', outros < 0 && 'neg')}>${formatarPontos(outros)}</td>`;
     }
     h += `<td class="tot${l.total < 0 ? ' neg' : ''}">${formatarPontos(l.total)}</td></tr>`;
