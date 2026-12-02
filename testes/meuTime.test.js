@@ -91,18 +91,34 @@ test('momentos decisivos', () => {
   }
 });
 
+// Os momentos decisivos são as conquistas que valeram mais pontos na época; posições e distância só descrevem o
+// que elas mudaram. Assim um 4º lugar no Brasileirão não passa à frente de um título de Libertadores, e a lista não
+// muda quando dados de outros clubes deslocam as posições (como a Taça Brasil de 1959/60 fez com o Atlético-MG).
+test('momentos decisivos: as conquistas que mais valeram, não as que mais mexeram na posição', () => {
+  const galo = analise('Atlético-MG').momentos;
+  assert.deepEqual(galo.map((m) => m.ano), [2021, 2013, 1971, 1992, 2014]);
+  assert.ok(!galo.some((m) => m.conquistas.every((c) => /lugar/.test(c))), 'sem 3º ou 4º lugar sozinho');
+  for (const clube of CLUBES) {
+    const pts = analise(clube).momentos.map((m) => m.pontosNaEpoca);
+    assert.deepEqual(pts, [...pts].sort((x, y) => y - x), `${clube}: em ordem de pontos na época`);
+  }
+});
+
 test('empate em 1º no primeiro ano não é subida', () => {
   // Sem estaduais e torcida, antes de 1959 todos estão empatados em 1º com 0 ponto.
   const semExtras = configPadrao(base);
   semExtras.estaduais.ligado = false;
   semExtras.torcida.ligado = false;
-  const m1959 = analisarTime(base, semExtras, 'Santos').momentos.find((m) => m.ano === 1959);
+  // Base só com 1959, para o ano aparecer entre os momentos (com todos os anos, os títulos do Santos valem mais).
+  const so1959 = montarBase(Object.fromEntries(Object.entries(textos).map(([k, t]) => [k,
+    t.split('\n').filter((l, i) => i === 0 || !/^\d{4};/.test(l) || Number(l.slice(0, 4)) <= 1959).join('\n')])));
+  const m1959 = analisarTime(so1959, semExtras, 'Santos').momentos.find((m) => m.ano === 1959);
   assert.equal(m1959.de, 1);
   assert.equal(m1959.para, 1);
   assert.equal(m1959.distanciaAntes, 0);
   assert.ok(m1959.distanciaDepois < 0);
   // Quem não pontuou em 1959 não tem momento nesse ano.
-  assert.equal(analisarTime(base, semExtras, 'Internacional').momentos.some((m) => m.ano === 1959), false);
+  assert.equal(analisarTime(so1959, semExtras, 'Internacional').momentos.some((m) => m.ano === 1959), false);
 });
 
 test('momentos difíceis', () => {
