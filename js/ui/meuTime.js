@@ -191,7 +191,7 @@ function momentos(a, nome) {
     + `<div class="mt-mom-ano"><span>${m.ano}</span><span class="mt-selos">${m.comps.map((c) => htmlSelo(c)).join('')}</span></div>`
     + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
     + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosNaEpoca)} pts na época</small></div></li>`).join('');
-  return secao('momentos', 'Momentos decisivos', `Os anos em que ${o(nome)} mais ganhou no ranking com o que conquistou.`,
+  return secao('momentos', 'Momentos decisivos', `As conquistas que mais valeram para ${o(nome)} e o que elas mudaram no ranking.`,
     listaRecolhivel('momentos', itens, lista.length) + NOTA_EPOCA);
 }
 

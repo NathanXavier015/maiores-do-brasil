@@ -84,6 +84,8 @@ const somaPontos = (eventos) => eventos.reduce((s, e) => s + e.pontos, 0);
 
 // distanciaAntes/distanciaDepois: pontos "na época" (linha do tempo) entre o clube e o alvo, em N−1 e em N;
 // negativa = o clube estava à frente do alvo. pontosNaEpoca: o que os resultados do ano N valiam naquele ano.
+// Ordem: as conquistas que valeram mais pontos na época; empate desfeito pelas posições ganhas e pela distância
+// encurtada. Só entram anos em que o clube subiu ou encurtou a distância para o clube logo acima.
 function momentosDe(lista, clube) {
   const momentos = [];
   for (const p of lista) {
@@ -106,10 +108,10 @@ function momentosDe(lista, clube) {
       distanciaAntes,
       distanciaDepois,
       alvo: alvo.clube,
-      chave: [ganho, reducao / Math.max(Math.abs(distanciaAntes), 1)],
+      chave: [somaPontos(p.eventos), ganho, reducao / Math.max(Math.abs(distanciaAntes), 1)],
     });
   }
-  momentos.sort((a, b) => b.chave[0] - a.chave[0] || b.chave[1] - a.chave[1] || a.ano - b.ano);
+  momentos.sort((a, b) => b.chave[0] - a.chave[0] || b.chave[1] - a.chave[1] || b.chave[2] - a.chave[2] || a.ano - b.ano);
   return momentos.slice(0, 5).map(({ chave, ...m }) => m);
 }
 
