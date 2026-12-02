@@ -157,6 +157,7 @@ async function verificar404(browser, url) {
   await page.route('**/maiores-do-brasil/**', async (rota) => {
     const caminho = new URL(rota.request().url()).pathname.replace(/^\/maiores-do-brasil\//, '');
     const r = await fetch(new URL(caminho || 'index.html', raiz));
+    await r.arrayBuffer(); // lê o corpo: deixado pela metade, o fetch do Node quebra quando o servidor fecha a conexão
     if (r.ok) return rota.fulfill({ response: await rota.fetch({ url: new URL(caminho || 'index.html', raiz).href }) });
     const pagina = await (await fetch(new URL('404.html', raiz))).text();
     return rota.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: pagina });

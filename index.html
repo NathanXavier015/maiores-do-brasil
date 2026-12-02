@@ -31,37 +31,63 @@
 <link rel="preload" href="fontes/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
+<!-- Primeira tela: os módulos e os dados baixam em paralelo, sem esperar a cascata de imports (testes/tela/carga.mjs confere a lista). -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/dados.js">
+<link rel="modulepreload" href="js/csv.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/periodos.js">
+<link rel="modulepreload" href="js/armazenamento.js">
+<link rel="modulepreload" href="js/calculo.js">
+<link rel="modulepreload" href="js/link.js">
+<link rel="modulepreload" href="js/escudos.js">
+<link rel="modulepreload" href="js/ui/cartoes.js">
+<link rel="modulepreload" href="js/ui/tabela.js">
+<link rel="modulepreload" href="js/ui/filtros.js">
+<link rel="modulepreload" href="js/ui/abas.js">
+<link rel="modulepreload" href="js/ui/formula.js">
+<link rel="modulepreload" href="js/ui/acoes.js">
+<link rel="modulepreload" href="js/ui/compartilhar.js">
+<link rel="modulepreload" href="js/ui/meuTimeEscolha.js">
+<link rel="modulepreload" href="js/ui/miniRanking.js">
+<link rel="modulepreload" href="js/imagem/resumo.js">
+<link rel="preload" href="dados/clubes.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/brasileirao.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/libertadores.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/copa_do_brasil.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/sul_americana.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/mundial.csv" as="fetch" crossorigin>
 <script type="module" src="js/app.js"></script>
 </head>
-<body>
+<body class="carregando">
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Os maiores <em>do Brasil</em></h1>
       <p class="assinatura">por <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Nathan Xavier</a></p>
       <p class="intro">O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe. <a href="#como-funciona">Como funciona?</a></p>
-      <p class="sub" id="subtitulo">Em uso: <span id="nome-cfg">Fórmula do autor (padrão)</span></p>
-      <p class="atualizado" id="atualizado" hidden></p>
+      <p class="sub" id="subtitulo">Ranking de 1961 a 2025 · Em uso: <span id="nome-cfg">Fórmula do autor (padrão)</span></p>
+      <p class="atualizado" id="atualizado" role="status"><span class="girando" aria-hidden="true"></span>Carregando o ranking…</p>
     </div>
     <div class="actions" id="acoes">
       <button type="button" class="btn btn-time" data-acao="meu-time" id="meu-time-controle">Meu time do coração</button>
       <a class="btn mob-cfg" href="#formula" data-acao="ajustar-formula">Ajustar fórmula</a>
-      <div class="fx-acoes" id="acoes-fx"></div>
+      <div class="fx-acoes" id="acoes-fx"><span class="btn primary esq-btn" aria-hidden="true">Compartilhar</span></div>
     </div>
   </header>
 
   <div id="faixa"></div>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-  <section class="cards" id="cartoes" aria-label="Destaques"></section>
+  <section class="cards" id="cartoes" aria-label="Destaques"><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div></section>
 
   <div class="layout">
     <main>
-      <div id="abas"></div>
+      <div id="abas"><div class="abas esq-abas" aria-hidden="true"><span class="aba">Ranking</span><span class="aba">Linha do tempo</span></div></div>
       <div id="filtros"></div>
       <div id="painel-ranking" role="tabpanel" aria-labelledby="aba-ranking">
-        <div class="tablebox" id="ranking"></div>
-        <p class="sub legenda" id="legenda">Clique num clube para ver de onde vem cada ponto. A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
+        <div class="tablebox" id="ranking"><div class="carregando-tabela" aria-hidden="true"><div class="esq-cab"></div><div class="esq-linhas"><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div></div></div></div>
+        <p class="sub legenda" id="legenda" hidden><span class="so-ponteiro">Clique num clube para ver de onde vem cada ponto.</span><span class="so-toque">Toque num clube para ver todos os pontos dele.</span> A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
       </div>
       <!-- Linha do tempo: preenchida por js/ui/linhaDoTempo.js quando a aba é aberta. -->
       <section id="meu-time" role="tabpanel" aria-labelledby="aba-meu-time" hidden></section>
@@ -83,11 +109,14 @@
     </main>
 
     <aside class="panel" id="formula" aria-label="Sua fórmula">
-      <h2>Sua fórmula</h2>
+      <h2 id="formula-titulo">Sua fórmula</h2>
       <!-- Controles da fórmula: preenchidos por js/ui/formula.js. -->
-      <div id="formula-corpo"></div>
+      <div id="formula-corpo"><p class="hint carregando-msg">Carregando a fórmula…</p></div>
     </aside>
   </div>
+
+  <!-- Mini-ranking do celular, fixo no topo enquanto o painel da fórmula está na tela: js/ui/miniRanking.js. -->
+  <div class="mini" id="mini-ranking" role="region" aria-label="Top 3 do ranking" hidden></div>
 
   <footer class="rodape">
     <div class="autoria">

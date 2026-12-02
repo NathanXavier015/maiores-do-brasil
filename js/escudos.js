@@ -6,6 +6,8 @@ export const LOGOS_DISPONIVEIS = { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', s
 // ficam para as imagens de compartilhar. Geradas por ferramentas/gerar_miniaturas.mjs.
 export const LOGOS_LEVES = { br: 'p/br.webp', lib: 'p/lib.webp', cb: 'p/cb.webp', sul: 'p/sul.webp', mun: 'p/mun.webp' };
 // Escudos em PNG grandes demais para a tabela: versão de 128 px de largura (nítida até 40 px na tela em 3×).
+// Largura de cada logo leve com 64 px de altura: com width e height no <img>, o espaço fica reservado antes de a imagem chegar.
+const LARGURA_LEVE_64 = { br: 55, lib: 82, cb: 113, sul: 80, mun: 25 };
 export const ESCUDOS_LEVES = { 'cor.png': 'p/cor.webp', 'san.png': 'p/san.webp' };
 const MAIOR_LEVE = 40;
 
@@ -48,7 +50,8 @@ export function htmlSelo(comp) {
   const tem = Object.hasOwn(LOGOS_DISPONIVEIS, comp);
   const arquivo = tem ? (Object.hasOwn(LOGOS_LEVES, comp) ? LOGOS_LEVES[comp] : LOGOS_DISPONIVEIS[comp]) : '';
   if (arquivo) {
-    return `<img class="selo-logo" src="img/competicoes/${escaparHtml(arquivo)}" alt="${s.sigla}" title="${s.nome}" height="18">`;
+    const largura = Object.hasOwn(LARGURA_LEVE_64, comp) ? ` width="${Math.round((LARGURA_LEVE_64[comp] * 18) / 64)}"` : '';
+    return `<img class="selo-logo" src="img/competicoes/${escaparHtml(arquivo)}" alt="${s.sigla}" title="${s.nome}"${largura} height="18">`;
   }
   return `<span class="chip" style="background:${s.cor}" title="${s.nome}">${s.sigla}</span>`;
 }

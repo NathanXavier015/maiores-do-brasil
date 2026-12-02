@@ -526,6 +526,9 @@ function renderDetalhe(el, detalhe, base, aoMudar) {
 // detalhe: { clube, ano, origem } para abrir o painel, null para fechar).
 export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
   if (!el.querySelector('.lt-controles')) montarEsqueleto(el);
+  // Vendo a fórmula de um link: "esta fórmula", não "a sua".
+  const intro = estado.deAmigo ? INTRO.replace('com a sua fórmula', 'com esta fórmula') : INTRO;
+  if (el.querySelector('.lt-intro').textContent !== intro) el.querySelector('.lt-intro').textContent = intro;
   ligacoes.set(el, { aoMudar, quadroFixo: Boolean(estado.quadroFixo) && estado.opcoes.visao === 'linhas' });
   const op = estado.opcoes;
   const controles = el.querySelector('.lt-controles');

@@ -42,12 +42,16 @@ async function verificarFluxo(browser, url) {
   assert.equal(await page.locator('tr.row.meu').count(), 1);
 
   await page.locator('#aba-linha').click();
+  // O código da Linha do tempo chega na primeira abertura da aba.
+  await page.locator('#linha button[data-tp-clube="Atlético-MG"][aria-pressed="true"]').waitFor();
   assert.equal(await page.locator('#linha button[data-tp-clube="Atlético-MG"][aria-pressed="true"]').count(), 1, 'Atlético-MG entra nos destaques padrão');
 
   await page.reload();
   await page.locator('#abas').waitFor();
   await page.locator('#aba-meu-time').waitFor();
   assert.deepEqual(await nomesAbas(page), ['Ranking', 'Linha do tempo', 'Meu time'], 'continua depois de recarregar');
+  assert.equal(await page.locator('#aba-linha').getAttribute('aria-selected'), 'true', 'recarregar mantém a aba');
+  await page.locator('#aba-ranking').click();
 
   await controle(page).click();
   await dialogo(page).getByRole('button', { name: 'Remover' }).click();

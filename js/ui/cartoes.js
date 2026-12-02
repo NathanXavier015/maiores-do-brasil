@@ -23,7 +23,8 @@ function cartao(classe, rotulo, linha, base, numero, contexto) {
   </div>`;
 }
 
-export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
+// opcoes.deAmigo: vendo a fórmula de um link ("esta fórmula", não "a sua").
+export function renderCartoes(el, linhas, linhasPadrao, base, visao, opcoes = {}) {
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
   const [a, b, c, d] = linhas;
   const vantagem = a && b ? a.total - b.total : 0;
@@ -41,7 +42,7 @@ export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
     cartao('p2', '2º lugar', b, base, pts(b), b ? `${formatarPontos(vantagem)} pts atrás do líder` : ''),
     cartao('p3', '3º lugar', c, base, pts(c), c ? contextoDoPodio(c, base, visao) : ''),
     subiu
-      ? cartao('mv', 'Quem mais subiu com a sua fórmula', subiu, base, `+${melhor}`,
+      ? cartao('mv', `Quem mais subiu com ${opcoes.deAmigo ? 'esta' : 'a sua'} fórmula`, subiu, base, `+${melhor}`,
         `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)
       : cartao('mv', '4º lugar', d, base, pts(d), d && c ? `${formatarPontos(c.total - d.total)} pts atrás do 3º` : ''),
   ].join('');
