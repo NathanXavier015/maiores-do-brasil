@@ -162,7 +162,6 @@ function galeriaDe(base, clube, linhaAtual, cfg) {
   galeria.estaduais = { titulos: finito(c.estaduais, 0), pontos: linhaAtual.porComp.est };
   galeria.torcida = {
     milhoes: finito(c.torcida, 0),
-    relevancia: finito(cfg.torcida.relevancia[clube], finito(c.relevancia, 1)),
     pontos: linhaAtual.porComp.tor,
   };
   return galeria;

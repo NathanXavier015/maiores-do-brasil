@@ -16,9 +16,9 @@ async function verificarPainel(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await totalSP(page), '797');
+  assert.equal(await totalSP(page), '773');
 
-  for (const secao of ['Pontos por competição', 'Peso da época', 'Bônus por sequência', 'Estaduais', 'Torcida e relevância internacional']) {
+  for (const secao of ['Pontos por competição', 'Peso da época', 'Bônus por sequência', 'Estaduais', 'Torcida']) {
     assert.equal(await painel(page).locator('summary', { hasText: secao }).count(), 1, `seção ${secao}`);
   }
   for (const nome of ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Mundial']) {
@@ -30,16 +30,16 @@ async function verificarPainel(browser, url) {
   // Digitar vários dígitos sem perder o foco: campeão do Brasileirão = 50.
   const campeaoBR = campo(page, 'pontos.br', 'campeao');
   await campeaoBR.fill('');
-  assert.equal(await totalSP(page), '797', 'campo vazio não altera a configuração');
+  assert.equal(await totalSP(page), '773', 'campo vazio não altera a configuração');
   await campeaoBR.pressSequentially('50');
   assert.equal(await focoEm(page, 'pontos.br', 'campeao'), true, 'foco continua no campo enquanto digita');
   assert.equal(await campeaoBR.inputValue(), '50');
-  assert.equal(await totalSP(page), '1.671', 'campeão do Brasileirão a 50 muda o total do São Paulo');
+  assert.equal(await totalSP(page), '1.647', 'campeão do Brasileirão a 50 muda o total do São Paulo');
 
   // Apagar o campo: nada de NaN e, ao sair, o valor anterior volta.
   await campeaoBR.fill('');
   assert.ok(!(await textoDaTabela(page)).includes('NaN'), 'sem NaN com campo vazio');
-  assert.equal(await totalSP(page), '1.671', 'campo vazio mantém o último valor válido');
+  assert.equal(await totalSP(page), '1.647', 'campo vazio mantém o último valor válido');
   await campeaoBR.blur();
   assert.equal(await campeaoBR.inputValue(), '50', 'campo volta ao último valor válido ao perder o foco');
 
@@ -67,7 +67,7 @@ async function verificarPainel(browser, url) {
 
   // Restaurar padrão.
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
-  assert.equal(await totalSP(page), '797', 'restaurar padrão volta ao 797');
+  assert.equal(await totalSP(page), '773', 'restaurar padrão volta ao 773');
   assert.equal(await campeaoBR.inputValue(), '12', 'campo volta ao padrão');
   assert.equal(await page.getByLabel('2ª temporada fora ×').count(), 1, 'alcance padrão restaurado');
 
@@ -76,9 +76,9 @@ async function verificarPainel(browser, url) {
   await campeaoLib.fill('-5');
   await campeaoLib.blur();
   assert.equal(await campeaoLib.inputValue(), '-5', 'negativo aceito');
-  assert.equal(await totalSP(page), '637', 'negativo entra na conta');
+  assert.equal(await totalSP(page), '613', 'negativo entra na conta');
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
-  assert.equal(await totalSP(page), '797');
+  assert.equal(await totalSP(page), '773');
 
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -153,8 +153,7 @@ async function verificarCelular(browser, url) {
   const compartilhar = page.getByRole('button', { name: 'Compartilhar', exact: true });
   const escuro = await fundoDe(atalho);
   assert.notEqual(escuro, await fundoDe(compartilhar), 'na fórmula padrão, só "Ajustar fórmula" em destaque');
-  await page.locator('#formula-corpo summary', { hasText: 'Torcida e relevância internacional' }).click();
-  await page.locator('#formula-corpo input[data-caminho="torcida.relevancia"][data-chave="Cruzeiro"]').fill('20');
+  await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').fill('20');
   await page.waitForFunction(() => !document.getElementById('acoes').classList.contains('formula-padrao'));
   assert.equal(await fundoDe(compartilhar), escuro, 'depois de mudar a fórmula, "Compartilhar" em destaque');
   assert.notEqual(await fundoDe(atalho), escuro, '"Ajustar fórmula" volta ao normal');

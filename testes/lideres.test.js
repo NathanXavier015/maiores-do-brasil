@@ -20,19 +20,18 @@ test('texto de cada trecho', () => {
 test('faixa com um trecho por liderança, proporcional aos anos, e fatos', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base), 'todas', { de: 2013, desde: 2013 });
   const h = htmlLideres({ linha: lt, base, largura: 800 });
-  assert.equal(contar(h, /<li class="ld-seg[^"]*"/g), 3);
-  assert.match(h, /data-dica="Flamengo liderou de 2013 a 2017"/);
-  assert.match(h, /style="flex-grow:5;/);
-  assert.match(h, /data-dica="Cruzeiro liderou em 2018"/);
+  assert.equal(contar(h, /<li class="ld-seg[^"]*"/g), 7);
+  assert.match(h, /data-dica="Flamengo liderou em 2013"/);
+  assert.match(h, /data-dica="Cruzeiro liderou de 2014 a 2018"[^>]*style="flex-grow:5;|style="flex-grow:5;[^>]*data-dica="Cruzeiro liderou de 2014 a 2018"/);
   assert.equal(contar(h, /<li class="ld-fato">/g), 3);
-  assert.match(h, /Flamengo liderou 2019–2025/);
+  assert.match(h, /Cruzeiro liderou 2014–2018/);
   assert.ok(!h.includes('NaN'));
 });
 
 test('trecho estreito esconde o nome e o período', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base));
   const h = htmlLideres({ linha: lt, base, largura: 360 });
-  const flamengo = /<li class="ld-seg[^"]*"[^>]*data-dica="Flamengo liderou de 1959 a 1961"[^>]*>(.*?)<\/li>/.exec(h)[1];
-  assert.ok(!flamengo.includes('ld-sigla'), 'três anos em 360 px: sem sigla');
-  assert.match(h, /data-dica="Santos liderou de 1962 a 2003"[^>]*>.*?ld-sigla.*?1962–2003/);
+  const flamengo = /<li class="ld-seg[^"]*"[^>]*data-dica="Flamengo liderou de 1959 a 1960"[^>]*>(.*?)<\/li>/.exec(h)[1];
+  assert.ok(!flamengo.includes('ld-sigla'), 'dois anos em 360 px: sem sigla');
+  assert.match(h, /data-dica="Santos liderou de 1962 a 2004"[^>]*>.*?ld-sigla.*?1962–2004/);
 });

@@ -30,12 +30,8 @@ test('tabela "Torcida usada no site" de sobre.html bate com clubes.csv', () => {
   }
 });
 
-// As notas de relevância listadas na página (escritas à mão) têm de bater com clubes.csv.
-test('notas de relevância de sobre.html batem com clubes.csv', () => {
+// A relevância internacional saiu das contas (2026-12): a página não fala mais dela.
+test('sobre.html sem relevância internacional', () => {
   const html = readFileSync(new URL('../sobre.html', import.meta.url), 'utf8');
-  const itens = [...html.matchAll(/<li data-relevancia="(\d)"><b>[^<]+<\/b> ([^<]+)<\/li>/g)];
-  assert.equal(itens.length, 3, 'notas 3, 2 e 1');
-  const nomes = itens.flatMap(([, nota, lista]) => lista.replace(/\.$/, '').split(/, | e /).map((n) => [n, Number(nota)]));
-  assert.equal(nomes.length, base.clubes.size);
-  for (const [nome, nota] of nomes) assert.equal(base.clubes.get(nome)?.relevancia, nota, nome);
+  assert.doesNotMatch(html, /relev[âa]ncia/i);
 });

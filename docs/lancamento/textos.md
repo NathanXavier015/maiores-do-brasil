@@ -60,10 +60,8 @@ Tom: informativo e curto, sempre com o link da seção do Sobre e, se couber, "m
   > O site compara os 12 grandes tradicionais e o Athletico, que entrou por ser o único de fora desse grupo com Brasileirão e título continental. A explicação completa está aqui: [link]sobre.html#clubes. A lista pode crescer.
 - **"O ranking é clubista, o [clube] não é o maior."**
   > A fórmula padrão é só um ponto de partida, e todos os pesos estão abertos. Muda o que achar injusto e compartilha a sua versão: [link]
-- **"Relevância internacional é uma nota inventada."**
-  > É uma nota subjetiva, e o site diz isso com todas as letras. Dá para mudar a de cada clube, ou desligar a torcida inteira: [link]sobre.html#relevancia
 - **"Por que a torcida conta?"**
-  > Entra separada, com dados do Datafolha de 2026, e dá para desligar em "Sua fórmula": [link]sobre.html#torcida
+  > Entra separada, com dados do Datafolha de 2026: 1 ponto por milhão de torcedores. Dá para desligar em "Sua fórmula": [link]sobre.html#torcida
 - **"Por que o Mundial de 2025 não conta?"**
   > Contam só as disputas entre campeões continentais: a Intercontinental, o Mundial de Clubes no formato anual e a Copa Intercontinental da FIFA. [link]sobre.html#competicoes
 - **"Esse dado está errado."**

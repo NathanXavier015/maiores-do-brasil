@@ -17,8 +17,8 @@ async function verificarDesktop(browser, url) {
   await linhas(page).first().waitFor();
   assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '797');
-  assert.equal(await nomeDa(page, 1), 'Flamengo');
+  assert.equal(await totalDa(page, 0), '773');
+  assert.equal(await nomeDa(page, 1), 'Palmeiras');
   assert.equal(await page.locator('.card').count(), 4, 'quatro cartões');
   assert.match(await page.locator('h1').innerText(), /OS MAIORES DO BRASIL/i);
   assert.ok(await page.locator('aside#formula').count(), 'espaço do painel da fórmula');
@@ -46,7 +46,7 @@ async function verificarDesktop(browser, url) {
   assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
   await page.locator('.pill', { hasText: 'Torcida' }).click();
   assert.equal(await contexto(page, 'p1'), '45 mi de torcedores');
-  assert.equal(await contexto(page, 'p3'), '12 mi de torcedores');
+  assert.equal(await contexto(page, 'p3'), '14 mi de torcedores');
   await page.locator('.pill', { hasText: 'Todas' }).click();
   assert.match(await contexto(page, 'p1'), /^\d+ títulos nesta visão$/, 'títulos nesta visão nas demais visões');
 
@@ -59,14 +59,14 @@ async function verificarDesktop(browser, url) {
   await botao.focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#ranking tr.det').count(), 1, 'detalhamento aberto com Enter');
-  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Enter');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Palmeiras' }, 'foco fica no botão após Enter');
   const aberto = linhas(page).nth(1).locator('button.abrir');
   assert.equal(await aberto.getAttribute('aria-expanded'), 'true');
   const controla = await aberto.getAttribute('aria-controls');
   assert.equal(await page.locator(`#${controla}.det`).count(), 1, 'aria-controls aponta para o detalhamento');
   await page.keyboard.press(' ');
   assert.equal(await page.locator('#ranking tr.det').count(), 0, 'detalhamento fechado com Espaço');
-  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Espaço');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Palmeiras' }, 'foco fica no botão após Espaço');
   assert.equal(await linhas(page).nth(1).locator('button.abrir').getAttribute('aria-expanded'), 'false');
 
   await page.locator('.pill', { hasText: 'Blocos de 10 anos' }).click();
@@ -155,7 +155,7 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   assert.equal(await linhas(page).count(), 13, '13 linhas, sem Guarani');
   assert.equal(await page.locator('#ranking tr.row[data-clube="Guarani"]').count(), 0);
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '797', 'totais não mudam');
+  assert.equal(await totalDa(page, 0), '773', 'totais não mudam');
   assert.equal(await page.locator('.erro-base').count(), 0, 'sem mensagem de base com problema');
   assert.deepEqual(erros, [], 'sem erros de console');
   await ctx.close();

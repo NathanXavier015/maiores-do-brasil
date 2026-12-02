@@ -292,7 +292,7 @@ async function verificarMiniRanking(browser, url) {
   await page.locator('[data-acao="ajustar-formula"]').click();
   await mini.waitFor();
   assert.deepEqual(await mini.locator('.mini-item').evaluateAll((ls) => ls.map((l) => l.dataset.clube)),
-    ['São Paulo', 'Flamengo', 'Palmeiras', 'Cruzeiro'], 'top 3 e o time do coração');
+    ['São Paulo', 'Palmeiras', 'Flamengo', 'Cruzeiro'], 'top 3 e o time do coração');
   assert.match(await mini.innerText(), /Top 3 agora/i);
 
   // Editar: o ranking muda na barra, com ▲▼ desde antes da mudança, e o campo nunca fica atrás da barra.
@@ -301,10 +301,9 @@ async function verificarMiniRanking(browser, url) {
   await campo.fill('30');
   await page.waitForFunction(() => document.querySelector('#mini-ranking .mini-meu')?.textContent.includes('▲'));
   assert.match(await mini.locator('.mini-meu').getAttribute('aria-label'), /Cruzeiro, [\d.]+ pontos, subiu \d/);
-  const relevancia = page.locator('#formula-corpo summary', { hasText: 'Torcida e relevância internacional' });
-  await relevancia.click();
-  for (const clube of ['Atlético-MG', 'Athletico', 'Botafogo']) {
-    const c = page.locator(`#formula-corpo input[data-caminho="torcida.relevancia"][data-chave="${clube}"]`);
+  for (const comp of ['lib', 'cb', 'sul']) {
+    const clube = comp; // nome do campo nas mensagens
+    const c = page.locator(`#formula-corpo input[data-caminho="pontos.${comp}"][data-chave="campeao"]`);
     await c.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 20)); // campo bem no topo
     await c.focus();
     await page.waitForTimeout(50);

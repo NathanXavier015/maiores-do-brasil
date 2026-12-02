@@ -34,7 +34,7 @@ async function verificarLink(browser, url) {
   assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
 
   await campoBR(page).fill('50');
-  assert.equal(await totalSP(page), '1.671');
+  assert.equal(await totalSP(page), '1.647');
   assert.equal(await nomeCfg(page), 'Minha fórmula (não salva)', 'editar muda o nome');
   assert.equal(page.url(), url, 'a URL não muda ao editar');
 
@@ -48,7 +48,7 @@ async function verificarLink(browser, url) {
   const outro = await novoContexto(browser);
   await outro.page.goto(link);
   await linhas(outro.page).first().waitFor();
-  assert.equal(await totalSP(outro.page), '1.671', 'mesmo total do São Paulo no link');
+  assert.equal(await totalSP(outro.page), '1.647', 'mesmo total do São Paulo no link');
   await outro.page.getByText('Você está vendo a fórmula de um amigo').waitFor();
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
   await outro.page.getByRole('button', { name: 'Usar como minha' }).click();
@@ -57,13 +57,13 @@ async function verificarLink(browser, url) {
   await outro.page.reload();
   await linhas(outro.page).first().waitFor();
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada', 'depois de recarregar, continua a fórmula adotada');
-  assert.equal(await totalSP(outro.page), '1.671');
+  assert.equal(await totalSP(outro.page), '1.647');
   assert.equal(await outro.page.getByText('Você está vendo a fórmula de um amigo').count(), 0, 'sem faixa ao recarregar');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula do autor (padrão)' });
-  assert.equal(await totalSP(outro.page), '797');
+  assert.equal(await totalSP(outro.page), '773');
   assert.equal(await nomeCfg(outro.page), 'Fórmula do autor (padrão)');
   await outro.page.getByLabel('Minhas fórmulas…').selectOption({ label: 'Fórmula compartilhada' });
-  assert.equal(await totalSP(outro.page), '1.671', 'salva como Fórmula compartilhada');
+  assert.equal(await totalSP(outro.page), '1.647', 'salva como Fórmula compartilhada');
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada');
   await campoBR(outro.page).fill('40');
   assert.equal(await nomeCfg(outro.page), 'Fórmula compartilhada (alterada)');
@@ -173,7 +173,7 @@ async function verificarIncompleto(browser, url) {
   await page.goto(`${url}#f=abc`);
   await linhas(page).first().waitFor();
   await aviso(page).getByText('Este link de fórmula está incompleto. Mostrando a fórmula padrão.').waitFor();
-  assert.equal(await totalSP(page), '797');
+  assert.equal(await totalSP(page), '773');
   assert.equal(await page.getByText('Você está vendo a fórmula de um amigo').count(), 0);
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -206,7 +206,7 @@ async function verificarSalvar(browser, url) {
   assert.equal(await nomeCfg(page), 'Campeão vale mais');
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
   assert.equal(await nomeCfg(page), 'Fórmula do autor (padrão)');
-  assert.equal(await totalSP(page), '797');
+  assert.equal(await totalSP(page), '773');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
 }
@@ -218,9 +218,9 @@ async function verificarBloqueado(browser, url) {
   });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await totalSP(page), '797', 'ranking aparece sem armazenamento');
+  assert.equal(await totalSP(page), '773', 'ranking aparece sem armazenamento');
   await campoBR(page).fill('50');
-  assert.equal(await totalSP(page), '1.671');
+  assert.equal(await totalSP(page), '1.647');
   await page.getByRole('button', { name: 'Salvar fórmula' }).click();
   await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await aviso(page).getByText('Este navegador não permite salvar. Use o link de compartilhar como backup.').waitFor();
@@ -243,14 +243,15 @@ async function verificarBloqueadoComLink(browser, url) {
   await contexto.close();
 }
 
-// Compatibilidade: o clube antes se chamava "Galo". Link antigo e fórmula salva no navegador mantêm a relevância dele.
-async function verificarNomeLegado(browser, url) {
-  const campoRel = (page) => page.locator('input[data-caminho="torcida.relevancia"][data-chave="Atlético-MG"]');
-  const antigo = Buffer.from(JSON.stringify({ v: 1, d: { torcida: { relevancia: { Galo: 3 } } } })).toString('base64url');
+// Compatibilidade: link antigo e fórmula salva no navegador com a relevância internacional (que saiu das contas em
+// 2026-12, inclusive com o nome antigo "Galo") abrem normalmente, e a relevância é ignorada.
+async function verificarRelevanciaAntiga(browser, url) {
+  const antigo = Buffer.from(JSON.stringify({ v: 1, d: { torcida: { relevancia: { Galo: 3, Flamengo: 9 } } } })).toString('base64url');
   const link = await novoContexto(browser);
   await link.page.goto(`${url}#f=${antigo}`);
   await linhas(link.page).first().waitFor();
-  assert.equal(await campoRel(link.page).inputValue(), '3', 'link antigo com "Galo" vale para o Atlético-MG');
+  assert.equal(await totalSP(link.page), '773', 'link antigo: relevância ignorada');
+  assert.equal(await link.page.locator('input[data-caminho="torcida.relevancia"]').count(), 0, 'sem campos de relevância');
   assert.deepEqual(link.erros, [], 'sem erros de console');
   await link.contexto.close();
 
@@ -258,9 +259,9 @@ async function verificarNomeLegado(browser, url) {
   await salva.page.addInitScript(() => localStorage.setItem('mdb-atual', JSON.stringify({ nome: 'Minha', cfg: { torcida: { relevancia: { Galo: 3 } } } })));
   await salva.page.goto(url);
   await linhas(salva.page).first().waitFor();
-  assert.equal(await campoRel(salva.page).inputValue(), '3', 'fórmula salva com "Galo" vale para o Atlético-MG');
+  assert.equal(await totalSP(salva.page), '773', 'fórmula salva: relevância ignorada');
   assert.deepEqual(salva.erros, [], 'sem erros de console');
   await salva.contexto.close();
 }
 
-await rodar('compartilhar', 8767, [verificarNomeLegado, verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado, verificarBloqueadoComLink]);
+await rodar('compartilhar', 8767, [verificarRelevanciaAntiga, verificarLink, verificarEditarLink, verificarAtalhoCelular, verificarDuasAdotadas, verificarCopiaFalha, verificarIncompleto, verificarSalvar, verificarBloqueado, verificarBloqueadoComLink]);

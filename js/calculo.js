@@ -133,7 +133,7 @@ export function calcularRanking(base, cfg, visao) {
       else if (OUTRAS.has(e.tipo)) contagem.outras++;
     }
     if (cfg.estaduais.ligado && quer('est')) porComp.est = finito(c.estaduais, 0) * finito(cfg.estaduais.pontosPorTitulo, 0);
-    if (cfg.torcida.ligado && quer('tor')) porComp.tor = finito(c.torcida, 0) * finito(cfg.torcida.relevancia[c.nome], finito(c.relevancia, 1));
+    if (cfg.torcida.ligado && quer('tor')) porComp.tor = finito(c.torcida, 0); // 1 ponto por milhão de torcedores
     const total = Object.values(porComp).reduce((a, b) => a + b, 0);
     return { clube: c.nome, posicao: 0, total, porComp, contagem, eventos: evs };
   });

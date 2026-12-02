@@ -79,7 +79,7 @@ function conta(cfg, visao) {
   }
   const extras = [];
   if (cfg.estaduais.ligado && extraNaVisao(visao, 'est')) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
-  if (cfg.torcida.ligado && extraNaVisao(visao, 'tor')) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: 'milhões × relevância' });
+  if (cfg.torcida.ligado && extraNaVisao(visao, 'tor')) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: '1 pt por milhão' });
   // Ligados na fórmula, mas fora do ranking compartilhado (período ou uma competição só).
   const extrasForaDoRecorte = !extras.length && (cfg.estaduais.ligado || cfg.torcida.ligado);
   const notas = [];
@@ -126,16 +126,9 @@ function parametros(cfg, padrao, base) {
       { alterado: !padrao.estaduais.ligado })
     : linha('Estaduais', [], { nota: 'não conta', alterado: padrao.estaduais.ligado });
 
-  const tor = cfg.torcida;
-  let torcida;
-  if (!tor.ligado) torcida = linha('Torcida', [], { nota: 'não conta', alterado: padrao.torcida.ligado });
-  else {
-    const rel = padrao.torcida.relevancia;
-    const diferentes = Object.keys(rel).filter((c) => tor.relevancia[c] !== rel[c]);
-    torcida = diferentes.length
-      ? linha('Torcida', diferentes.map((c) => item(c, vezes(tor.relevancia[c]), true)), { nota: 'relevância: as outras no padrão', alterado: !padrao.torcida.ligado })
-      : linha('Torcida', [], { nota: 'relevância padrão', alterado: !padrao.torcida.ligado });
-  }
+  const torcida = cfg.torcida.ligado
+    ? linha('Torcida', [], { nota: '1 pt por milhão', alterado: !padrao.torcida.ligado })
+    : linha('Torcida', [], { nota: 'não conta', alterado: padrao.torcida.ligado });
 
   return [
     { grupo: 'Pontos por colocação', linhas: pontos },

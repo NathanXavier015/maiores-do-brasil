@@ -26,7 +26,7 @@ test('fórmula padrão: nada marcado como alterado, todas as peças da conta', (
   assert.deepEqual(itens(d).filter((i) => i.alterado), []);
   assert.deepEqual(d.conta.fatores.map((f) => f.id), ['pontos', 'peso', 'sequencia']);
   assert.deepEqual(d.conta.fatores.map((f) => f.texto), ['Pontos da colocação', 'Peso da época', 'Bônus por sequência']);
-  assert.deepEqual(d.conta.extras.map((f) => [f.id, f.detalhe]), [['estaduais', 'títulos × 1 pt'], ['torcida', 'milhões × relevância']]);
+  assert.deepEqual(d.conta.extras.map((f) => [f.id, f.detalhe]), [['estaduais', 'títulos × 1 pt'], ['torcida', '1 pt por milhão']]);
   assert.deepEqual(d.conta.notas, []);
 });
 
@@ -41,7 +41,7 @@ test('parâmetros: pontos por competição e posição, peso por bloco, sequênc
   assert.deepEqual(linha(d, 'Títulos seguidos').itens.map((i) => `${i.rotulo} ${i.valor}`), ['bi ×2', 'tri ×3', 'tetra ×4', 'penta+ ×5']);
   assert.deepEqual(linha(d, 'Fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2ª ×2', '3ª ×3', '4ª ×4', '5ª+ ×5']);
   assert.deepEqual(linha(d, 'Estaduais').itens.map((i) => `${i.rotulo} ${i.valor}`), ['por título 1 pt']);
-  assert.equal(linha(d, 'Torcida').nota, 'relevância padrão');
+  assert.equal(linha(d, 'Torcida').nota, '1 pt por milhão');
 });
 
 test('fórmula alterada: marcas, fatores que somem e notas em linguagem simples', () => {
@@ -50,7 +50,7 @@ test('fórmula alterada: marcas, fatores que somem e notas em linguagem simples'
     c.pontos.br.campeao = 20;
     c.sequencia.ligado = false;
     c.competicoes.sul = false;
-    c.torcida.relevancia.Vasco = 2;
+    c.torcida.ligado = false;
   });
   const d = dados(cfg);
   assert.equal(d.temAlteracao, true);
@@ -73,7 +73,7 @@ test('fórmula alterada: marcas, fatores que somem e notas em linguagem simples'
   assert.equal(seq.alterado, true);
   assert.equal(linha(d, 'Títulos seguidos'), undefined);
   const tor = linha(d, 'Torcida');
-  assert.deepEqual(tor.itens.map((i) => `${i.rotulo} ${i.valor} ${i.alterado}`), ['Vasco ×2 true']);
+  assert.deepEqual([tor.nota, tor.alterado, tor.itens], ['não conta', true, []]);
 });
 
 test('extras desligados somem da conta; competição sem pontos alterados não é marcada', () => {

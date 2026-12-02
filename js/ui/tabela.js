@@ -81,10 +81,7 @@ function detalhamento(linha, estado) {
         : `${clube.estaduais} × ${formatarPontos(porTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
   }
   if (cfg.torcida.ligado && quer('tor')) {
-    const r = cfg.torcida.relevancia[clube.nome];
-    const relevancia = Number.isFinite(r) ? r : clube.relevancia;
-    h += item('tor', null, `torcida ${formatarPontos(clube.torcida)} mi`,
-      `${formatarPontos(clube.torcida)} × relev. ${formatarPontos(relevancia)} = <b>${formatarPontos(linha.porComp.tor)}</b>`);
+    h += item('tor', null, `torcida ${formatarPontos(clube.torcida)} mi`, `<b>${formatarPontos(linha.porComp.tor)}</b>`);
   }
   const eventos = [...linha.eventos].sort((a, b) => b.ano - a.ano);
   for (const e of eventos) h += item(e.comp, e.ano, `${e.ano} · ${COLOCACOES[e.tipo]}`, conta(e));

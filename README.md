@@ -12,7 +12,7 @@ python3 -m http.server
 
 Depois abra http://localhost:8000. (O site carrega os CSVs com `fetch`, então não funciona abrindo o `index.html` direto do disco.)
 
-A página `http://localhost:8000/conferencia.html` valida os arquivos de `dados/`. A página `sobre.html` explica os dados e o método (clubes, o que conta em cada competição, a torcida do Datafolha de julho de 2026, a relevância internacional e o contato do autor).
+A página `http://localhost:8000/conferencia.html` valida os arquivos de `dados/`. A página `sobre.html` explica os dados e o método (clubes, o que conta em cada competição, a torcida do Datafolha de julho de 2026 e o contato do autor).
 
 ## Testes
 
