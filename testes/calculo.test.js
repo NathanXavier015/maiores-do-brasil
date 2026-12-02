@@ -147,6 +147,15 @@ function fixture({ clubes, br = [], lib = [] }) {
   });
 }
 
+test('dois títulos no mesmo ano (Taça Brasil e Robertão): dois eventos, nenhum vira "bi" do outro', () => {
+  const b = fixture({ clubes: [['Alfa', 0, 0, 1], ['Beta', 0, 0, 1]],
+    br: ['1966;Beta;;;;;;', '1967;Alfa;;;;;;', '1967;Alfa;;;;;;', '1968;Alfa;;;;;;', '1968;Beta;;;;;;'] });
+  const cfg = configPadrao(b);
+  const titulos = gerarEventos(b, cfg).filter((x) => x.tipo === 'campeao').map((x) => [x.clube, x.ano, x.passo, x.mult]);
+  assert.deepEqual(titulos, [['Beta', 1966, 1, 1], ['Alfa', 1967, 1, 1], ['Alfa', 1967, 1, 1], ['Alfa', 1968, 2, 2], ['Beta', 1968, 1, 1]]);
+  assert.equal(linha(calcularRanking(b, cfg, TUDO), 'Alfa').contagem.titulos, 3);
+});
+
 test('empate divide posição', () => {
   const b = fixture({ clubes: [['Alfa', 0, 0, 1], ['Beta', 0, 0, 1], ['Gama', 0, 0, 1]], br: ['2000;Alfa;Beta;Gama;;;;'] });
   const cfg = configPadrao(b);
