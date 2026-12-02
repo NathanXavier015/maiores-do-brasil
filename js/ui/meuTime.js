@@ -183,13 +183,18 @@ const htmlIndice = () => '<nav class="mt-indice" aria-label="Seções do Meu tim
   + INDICE.map(([id, nome]) => `<button type="button" class="mt-chip" data-ir="${id}">${nome}</button>`).join('')
   + '</div></nav>';
 
+// Lista de tudo o que pontuou no ano, dentro do card (rótulo e pontos na época).
+const htmlPontuacoes = (lista) => (lista.length
+  ? `<ul class="mt-mom-pontos" aria-label="Pontos do ano">${lista.map((x) => `<li><span>${esc(x.rotulo)}</span><b>${comSinal(x.pontos)}</b></li>`).join('')}</ul>`
+  : '');
+
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
   const lista = a.momentos;
   if (!lista.length) return secao('momentos', 'Momentos decisivos', '', vazio(`Ainda sem título ou vice que valha pontos nesta fórmula para ${o(nome)}.`));
   const itens = lista.map((m) => `<li class="mt-momento">`
     + `<div class="mt-mom-ano"><span>${m.ano}</span><span class="mt-selos">${m.comps.map((c) => htmlSelo(c)).join('')}</span></div>`
-    + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
+    + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span>${htmlPontuacoes(m.pontuacoes)}</div>`
     + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosNaEpoca)} pts na época</small></div></li>`).join('');
   return secao('momentos', 'Momentos decisivos', `As conquistas que mais valeram para ${o(nome)} e o que elas mudaram no ranking.`,
     listaRecolhivel('momentos', itens, lista.length) + NOTA_EPOCA);
@@ -207,7 +212,7 @@ function dificeis(a, nome) {
     const motivo = d.motivos.length ? d.motivos.map(esc).join(' · ') : 'Ano sem conquistas';
     return `<li class="mt-momento mt-dificil">`
       + `<div class="mt-mom-ano"><span>${d.ano}</span></div>`
-      + `<div class="mt-mom-texto"><b>${motivo}</b><span>${inicio}${resto}</span></div>`
+      + `<div class="mt-mom-texto"><b>${motivo}</b><span>${inicio}${resto}</span>${htmlPontuacoes(d.pontuacoes)}</div>`
       + `<div class="mt-mom-num">${posicaoBadge(d.de, d.para)}${p ? `<small>${comSinal(p)} pts na época</small>` : ''}</div></li>`;
   }).join('');
   return secao('dificeis', 'Momentos difíceis', 'Quedas no ranking e rebaixamentos que custaram caro.', `<ol class="mt-momentos">${itens}</ol>${NOTA_EPOCA}`);

@@ -81,6 +81,10 @@ function passos(linha, clube, antesDoPrimeiro) {
 }
 
 const somaPontos = (eventos) => eventos.reduce((s, e) => s + e.pontos, 0);
+// Tudo o que pontuou no ano, para o card: [{ rotulo, pontos }], do maior para o menor (difíceis: do menor).
+const pontuacoesDe = (eventos, sinal = 1) => eventos.filter((e) => e.pontos !== 0)
+  .map((e) => ({ rotulo: rotuloEvento(e), pontos: e.pontos }))
+  .sort((x, y) => sinal * (y.pontos - x.pontos));
 
 // distanciaAntes/distanciaDepois: pontos "na época" (linha do tempo) entre o clube e o alvo, em N−1 e em N;
 // negativa = o clube estava à frente do alvo. pontosNaEpoca: o que os resultados do ano N valiam naquele ano.
@@ -105,6 +109,7 @@ function momentosDe(lista, clube) {
       conquistas: principais.map((e) => rotuloEvento(e)),
       comps: unicos(principais.map((e) => e.comp)),
       pontosNaEpoca: somaPontos(p.eventos),
+      pontuacoes: pontuacoesDe(p.eventos),
       de: p.de.posicao,
       para: p.para.posicao,
       distanciaAntes,
@@ -133,7 +138,8 @@ function dificeisDe(lista, clube) {
         && p.antes.find((x) => x.clube === l.clube).total <= p.de.total);
       if (passaram.length) motivos.push(`Ultrapassado por ${listar(passaram.map((l) => l.clube))}`);
     }
-    dificeis.push({ ano: p.ano, motivos, de: p.de.posicao, para: p.para.posicao, pontosNaEpoca: pontos, perda });
+    dificeis.push({ ano: p.ano, motivos, de: p.de.posicao, para: p.para.posicao, pontosNaEpoca: pontos,
+      pontuacoes: pontuacoesDe(p.eventos, -1), perda });
   });
   dificeis.sort((a, b) => Math.min(a.pontosNaEpoca, 0) - Math.min(b.pontosNaEpoca, 0) || b.perda - a.perda || b.ano - a.ano);
   return dificeis.slice(0, 3).map(({ perda, ...d }) => d);
