@@ -19,10 +19,15 @@ async function verificar(browser, url, viewport, colorScheme) {
   assert.match(texto, /14 clubes acompanhados pelo autor/);
   for (const t of ['Taça Brasil', 'Robertão', 'Copa Conmebol', 'Copa Mercosul', '1998', 'Intercontinental', 'Mundial de Clubes da FIFA',
     'Copa do Brasil:', 'desde 1989', 'Datafolha de julho de 2026', '2.004 entrevistas', 'Censo 2022', '203,1 milhões',
-    'Margem de erro de 2 pontos percentuais', 'subjetiva', 'negativo', 'projeto de fã']) {
+    'Margem de erro de 2 pontos percentuais', 'subjetiva', 'negativo', 'projeto de fã',
+    'primeira Taça Brasil', 'Taça Brasil (1959–1968)', 'Robertão (1967–1970', 'unificação feita pela CBF em 2010',
+    'a partir de 1971', 'Em 1998 e 1999 houve as duas', 'Merconorte', 'Copa Rio', 'população inteira, como aproximação',
+    'Por que esses 14 clubes']) {
     assert.ok(texto.includes(t), `menciona "${t}"`);
   }
   assert.match(texto, /São Paulo \(1992, 1993 e 2005\)/, 'Mundiais tirados da base');
+  assert.doesNotMatch(texto, /como a CBF reconhece|desde 1961/, 'nada de "desde 1961" nem da frase antiga');
+  assert.match(texto, /desde 1959, ano da primeira Taça Brasil/, 'primeiro ano tirado da base');
   assert.equal(await page.locator('table.sobre-tabela tbody tr').count(), 14, 'tabela "Torcida usada no site"');
   // Contato: e-mail (link mailto e texto); Instagram e X como "acompanhe o autor".
   const contato = page.locator('#erro .contato');
