@@ -216,7 +216,7 @@ test('todos empatados no ano anterior: sem "subiu/caiu" e sem listas', () => {
   }
   // 1959 (1º ano da base) sem extras: antes de 1959 todos têm 0.
   const semExtras = { incluirEstaduais: false, incluirTorcida: false };
-  assert.match(texto(detalharAno(base, cfg, 'todas', semExtras, 'Bahia', 1959)), /Todos começaram empatados; terminou o ano em 1º\./);
+  assert.match(texto(detalharAno(base, cfg, 'todas', semExtras, 'Santos', 1959)), /Todos começaram empatados; terminou o ano em 1º\./);
 });
 
 test('posição dividida no ano anterior: "Estava empatado em Pº"', () => {

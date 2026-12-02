@@ -766,7 +766,7 @@ svg.evo-t { flex: none; }
 .esq-abas .aba { cursor: default; }
 .esq-abas .aba:first-child { color: var(--fg); border-bottom-color: var(--line); }
 body.carregando #filtros { min-height: 161px; }
-.carregando-tabela { position: relative; min-height: 798px; } /* 14 clubes */
+.carregando-tabela { position: relative; min-height: 744px; }
 .esq-cab { height: 40px; border-bottom: 2px solid var(--line); }
 .carregando-msg { margin: 0; padding: 4px 0; }
 .esq-btn { cursor: default; opacity: .45; }
@@ -780,11 +780,11 @@ body.carregando #filtros { min-height: 161px; }
 @media (max-width: 560px) {
   body.carregando #filtros { min-height: 226px; }
   .esq-cab { height: 37px; }
-  .carregando-tabela { min-height: 808px; } /* tabela + nota das colunas */
+  .carregando-tabela { min-height: 756px; } /* tabela + nota das colunas */
   .esq-linha { height: 52px; }
 }
 @media (max-width: 400px) {
-  .carregando-tabela { min-height: 739px; }
+  .carregando-tabela { min-height: 693px; }
   .esq-cab { height: 34px; }
   .esq-linha { height: 47px; }
 }
@@ -850,9 +850,8 @@ html.com-mini #formula input, html.com-mini #formula summary, html.com-mini #for
 .mt-momentos.recolhida > li:nth-child(n+4) { display: none; }
 .mt-mais { margin-top: 10px; }
 @media (max-width: 400px) {
-  /* 3 px de lado: cabe o "−1.028" do Bahia na coluna BR sem empurrar o Total em 360 px */
-  #ranking th { letter-spacing: .02em; padding: 8px 3px; }
-  #ranking td { padding: 8px 3px; }
+  #ranking th { letter-spacing: .02em; padding: 8px 4px; }
+  #ranking td { padding: 8px 4px; }
   #ranking td.club .escudo { width: 24px; height: auto; }
   #ranking .delta.eq { display: none; }
   #ranking td.tot { font-size: 20px; }

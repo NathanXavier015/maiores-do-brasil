@@ -2,7 +2,7 @@
 //   img/escudos/p/*.webp (128 px de largura; escudos até 40 px na tela, nítidos até 3×) e
 //   img/competicoes/p/*.webp (64 px de altura; logos mostrados a 18 px de altura).
 // Os originais continuam em img/escudos e img/competicoes: as imagens de compartilhar (canvas) e os escudos grandes usam eles.
-// Só os escudos em PNG e os SVG com mais de 40 KB (o do Bahia) ganham versão leve: os outros SVG já chegam
+// Só os escudos em PNG e os SVG com mais de 40 KB (hoje nenhum) ganham versão leve: os outros SVG já chegam
 // comprimidos (gzip do GitHub Pages) com poucos KB.
 // A lista fica em js/escudos.js (ESCUDOS_LEVES e LOGOS_LEVES).
 // Uso: node ferramentas/gerar_miniaturas.mjs  (precisa do Playwright, como os testes de tela)

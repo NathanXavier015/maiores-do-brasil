@@ -15,7 +15,7 @@ async function verificarDesktop(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await linhas(page).count(), 14, '14 linhas no ranking');
+  assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
   assert.equal(await totalDa(page, 0), '797');
   assert.equal(await nomeDa(page, 1), 'Flamengo');
@@ -42,8 +42,8 @@ async function verificarDesktop(browser, url) {
 
   // Estaduais e torcida: os cartões não falam em "0 títulos".
   await page.locator('.pill', { hasText: 'Estaduais' }).click();
-  assert.equal(await contexto(page, 'p1'), '51 títulos estaduais', 'Bahia');
-  assert.equal(await contexto(page, 'p3'), '46 títulos estaduais', 'Internacional');
+  assert.equal(await contexto(page, 'p1'), '50 títulos estaduais');
+  assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
   await page.locator('.pill', { hasText: 'Torcida' }).click();
   assert.equal(await contexto(page, 'p1'), '45 mi de torcedores');
   assert.equal(await contexto(page, 'p3'), '12 mi de torcedores');
@@ -90,7 +90,7 @@ async function verificarCelular(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 390, height: 844 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await linhas(page).count(), 14);
+  assert.equal(await linhas(page).count(), 13);
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largura <= 390, `sem rolagem horizontal no celular (scrollWidth ${largura})`);
   for (const sigla of ['CB', 'SUL', 'MUN', 'EST', 'TOR']) {
@@ -152,7 +152,7 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   });
   await page.goto(url);
   await linhas(page).first().waitFor({ timeout: 5000 });
-  assert.equal(await linhas(page).count(), 14, '14 linhas, sem Guarani');
+  assert.equal(await linhas(page).count(), 13, '13 linhas, sem Guarani');
   assert.equal(await page.locator('#ranking tr.row[data-clube="Guarani"]').count(), 0);
   assert.equal(await nomeDa(page, 0), 'São Paulo');
   assert.equal(await totalDa(page, 0), '797', 'totais não mudam');

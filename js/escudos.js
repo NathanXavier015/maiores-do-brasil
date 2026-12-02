@@ -5,11 +5,11 @@ export const LOGOS_DISPONIVEIS = { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', s
 // Versões leves (WebP, 64 px de altura) dos logos para a página, onde aparecem com 18 px de altura; os originais
 // ficam para as imagens de compartilhar. Geradas por ferramentas/gerar_miniaturas.mjs.
 export const LOGOS_LEVES = { br: 'p/br.webp', lib: 'p/lib.webp', cb: 'p/cb.webp', sul: 'p/sul.webp', mun: 'p/mun.webp' };
-// Escudos grandes demais para a tabela (os PNG e o SVG de 68 KB do Bahia): versão de 128 px de largura (nítida até
+// Escudos grandes demais para a tabela (os PNG): versão de 128 px de largura (nítida até
 // 40 px na tela em 3×).
 // Largura de cada logo leve com 64 px de altura: com width e height no <img>, o espaço fica reservado antes de a imagem chegar.
 const LARGURA_LEVE_64 = { br: 55, lib: 82, cb: 113, sul: 80, mun: 25 };
-export const ESCUDOS_LEVES = { 'cor.png': 'p/cor.webp', 'san.png': 'p/san.webp', 'bah.svg': 'p/bah.webp' };
+export const ESCUDOS_LEVES = { 'cor.png': 'p/cor.webp', 'san.png': 'p/san.webp' };
 const MAIOR_LEVE = 40;
 
 // Endereço do escudo para a página: a versão leve, se houver e o escudo for pequeno; senão, o original.

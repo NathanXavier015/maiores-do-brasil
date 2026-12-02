@@ -28,7 +28,7 @@ test('anos completos', () => {
   assert.equal(lt.anos.at(-1), 2025);
   assert.equal(lt.anos.length, 67, 'um ano só por temporada, mesmo com duas linhas em 1967 e 1968');
   assert.equal(lt.porAno.length, 67);
-  for (const r of lt.porAno) assert.equal(r.length, 14);
+  for (const r of lt.porAno) assert.equal(r.length, 13);
 });
 
 test('peso contado a partir do ano', () => {

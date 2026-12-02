@@ -38,14 +38,9 @@ test('posição atual, de cima e de baixo', () => {
 
   const cap = analise('Athletico');
   assert.equal(cap.atual.posicao, 13);
-  assert.equal(cap.atual.abaixo.clube, 'Bahia');
+  assert.equal(cap.atual.abaixo, null);
   assert.equal(cap.atual.acima.clube, 'Vasco');
   assert.equal(cap.atual.acima.distancia, 38);
-
-  const bah = analise('Bahia');
-  assert.equal(bah.atual.posicao, 14);
-  assert.equal(bah.atual.abaixo, null);
-  assert.equal(bah.atual.acima.clube, 'Athletico');
 });
 
 test('equivalentes somem sem Libertadores', () => {
@@ -101,7 +96,7 @@ test('empate em 1º no primeiro ano não é subida', () => {
   const semExtras = configPadrao(base);
   semExtras.estaduais.ligado = false;
   semExtras.torcida.ligado = false;
-  const m1959 = analisarTime(base, semExtras, 'Bahia').momentos.find((m) => m.ano === 1959);
+  const m1959 = analisarTime(base, semExtras, 'Santos').momentos.find((m) => m.ano === 1959);
   assert.equal(m1959.de, 1);
   assert.equal(m1959.para, 1);
   assert.equal(m1959.distanciaAntes, 0);

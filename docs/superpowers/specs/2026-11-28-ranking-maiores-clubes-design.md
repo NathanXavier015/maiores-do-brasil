@@ -19,7 +19,7 @@ O valor do produto está em duas coisas: (1) liberdade real para discordar da f�
 - Salvar configurações no navegador (várias, com nome) sem cadastro.
 - Compartilhar por link: quem abre vê exatamente a mesma configuração e ranking, e pode adotá-la como sua.
 - Atualização anual da base pelo autor, simples e sem instalar nada.
-- Base preparada para receber novos clubes; lançamento com os 14 clubes (os 13 da planilha e o Bahia, §10f).
+- Base preparada para receber novos clubes; lançamento com os 13 clubes da planilha (o Bahia foi avaliado e ficou fora, §10f).
 
 **Não-objetivos (fora desta versão)**
 - Contas de usuário, login, servidor ou banco de dados.
@@ -138,7 +138,6 @@ Dados por clube: estaduais e relevância vindos da planilha; torcida da **pesqui
 |---|---|---|---|---|
 | Atlético-MG | 50 | 4 | 2% | 1 |
 | Athletico | 26 | 2 | 1% | 1 |
-| Bahia | 51 | 2 | 1% | 1 |
 | Botafogo | 21 | 2 | 1% | 2 |
 | Corinthians | 31 | 28 | 14% | 3 |
 | Cruzeiro | 38 | 8 | 4% | 2 |
@@ -151,9 +150,8 @@ Dados por clube: estaduais e relevância vindos da planilha; torcida da **pesqui
 | Santos | 22 | 4 | 2% | 3 |
 | Vasco | 24 | 6 | 3% | 1 |
 
-Ranking padrão (história toda), com a torcida do Datafolha, a Taça Brasil de 1959/60, o Robertão de 1967/68 e o Bahia (§10f): São Paulo 797, Flamengo 789, Palmeiras 721, Corinthians 599, Santos 513, Internacional 359, Grêmio 340, Atlético-MG 309, Cruzeiro 249, Fluminense 201, Botafogo 109, Vasco 18, Athletico −20, Bahia −975. Antes do §10f: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197, Vasco 14 (os demais iguais; a ordem dos 13 não mudou). Com as estimativas de torcida de 2019–2020: 812, 780, 695, 605, 504, 365, 342, 310, 251, 195, 109, 17, −19.
+Ranking padrão (história toda), com a torcida do Datafolha, a Taça Brasil de 1959/60, o Robertão de 1967/68 (§10f): São Paulo 797, Flamengo 789, Palmeiras 721, Corinthians 599, Santos 513, Internacional 359, Grêmio 340, Atlético-MG 309, Cruzeiro 249, Fluminense 201, Botafogo 109, Vasco 18, Athletico −20. Antes do §10f: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197, Vasco 14 (os demais iguais; a ordem dos 13 não mudou). Com as estimativas de torcida de 2019–2020: 812, 780, 695, 605, 504, 365, 342, 310, 251, 195, 109, 17, −19.
 
-O Bahia, estaduais e relevância fora da planilha: 51 estaduais até 2025 (pt.wikipedia) e relevância 1 (nota do autor). O total negativo vem das quedas em sequência de 2003 a 2009 (queda para a B, B, queda para a C, C, C→B, B, B: −864 pts com o multiplicador 2/3/4 e o peso da época).
 
 **Diferenças conhecidas em relação à planilha** (o ranking padrão não será idêntico, e isso é esperado):
 - A planilha usa épocas por competição (ex.: peso 2 começa em 1986 no Brasileirão, 1989 na Libertadores, 1992 no Mundial) e peso 3 a partir de 2006. O app usa blocos de 10 anos comuns a todas as competições.
@@ -331,7 +329,7 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - **Primeira tela:** uma frase de abertura sob o título ("O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe.") com o link "Como funciona?"; subtítulo "Ranking de 1959 a 2025 · Em uso: <nome da fórmula>". A fórmula padrão se chama **"Fórmula do autor (padrão)"**. No celular, "Minhas fórmulas…" e "Salvar fórmula" ficam atrás de um botão ⋯.
 - **Como funciona** em linguagem simples, com o exemplo do resultado que mais valeu para o líder na fórmula do autor (`js/comoFunciona.js`).
 - **Termos únicos** em todas as telas, imagens e documentos: "Peso da época", "Bônus por sequência", "Rebaixamento (para a Série B/C)" e "Temporada fora da Série A". Os identificadores internos não mudam.
-- **Sobre os dados e o método** (`sobre.html`): o que é, os 14 clubes (e por que esses), o que conta em cada competição, como os pontos são contados (e por que há totais negativos), torcida (Datafolha 2026, método e tabela), relevância internacional (nota subjetiva de 1 a 3), estaduais e o contato do autor por e-mail (nathanxc015@gmail.com), que também aparece no rodapé e na mensagem de base com erro.
+- **Sobre os dados e o método** (`sobre.html`): o que é, os 13 clubes (e por que esses: os 12 "grandes" e o Athletico, único fora deles campeão brasileiro e continental), o que conta em cada competição, como os pontos são contados (e por que há totais negativos), torcida (Datafolha 2026, método e tabela), relevância internacional (nota subjetiva de 1 a 3), estaduais e o contato do autor por e-mail (nathanxc015@gmail.com), que também aparece no rodapé e na mensagem de base com erro.
 - **4º cartão:** sem ninguém subindo em relação ao padrão, mostra o 4º colocado e a distância para o 3º.
 - **Tabela:** o nome do clube é um botão com `aria-expanded`/`aria-controls` (nada de `aria-expanded` em `<tr>`); contas sem multiplicador mostram só o valor.
 - **Tema escuro:** contorno claro sutil nos escudos. **404.html** em português.
@@ -344,16 +342,16 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - **Celular, tabela:** colunas BR, LIB (sigla em texto), Outros (soma de Copa do Brasil, Sul-Americana, Mundial, estaduais e torcida) e Total, que somam; uma nota sob a tabela explica as siglas.
 - **Meu time:** índice fixo (Evolução, Recordes, Momentos, Títulos, Pontos, Era de ouro, Rivais, Fórmulas) que rola até a seção e marca a atual; momentos decisivos mostram 3 e "Ver mais"; abertura de uma frase.
 
-## 10f. Títulos de 1959/60, Robertão de 1967/68 e o Bahia (adicionada em 2026-12-02)
+## 10f. Títulos de 1959/60 e Robertão de 1967/68 (adicionada em 2026-12-02)
 
 *Pedido do autor, depois da revisão do lançamento (a página Sobre dizia "como a CBF reconhece" e a base contradizia: Palmeiras com 10 Brasileirões em vez de 12, Santos com 7 em vez de 8).* Pesquisa em pt.wikipedia.
 
-- **Só os títulos que faltavam.** A base começa em **1959**, a 1ª Taça Brasil. 1959 e 1960 seguem a convenção dos outros anos de Taça Brasil (campeão, vice e os dois semifinalistas eliminados como 3º e 4º, na ordem da classificação final; clube não acompanhado fica vazio): `1959;Bahia;Santos;Grêmio;Vasco` e `1960;Palmeiras;;Fluminense;`. O Robertão de 1967 (Palmeiras) e de 1968 (Santos) entra como **segunda linha do ano**, só com o campeão.
+- **Só os títulos que faltavam.** A base começa em **1959**, a 1ª Taça Brasil. 1959 e 1960 seguem a convenção dos outros anos de Taça Brasil (campeão, vice e os dois semifinalistas eliminados como 3º e 4º, na ordem da classificação final; clube não acompanhado fica vazio): `1959;;Santos;Grêmio;Vasco` (campeão: Bahia, não acompanhado) e `1960;Palmeiras;;Fluminense;`. O Robertão de 1967 (Palmeiras) e de 1968 (Santos) entra como **segunda linha do ano**, só com o campeão.
 - **Anos repetidos.** `brasileirao.csv` aceita duas linhas só em 1967 e 1968 (no máximo duas); em qualquer outro ano, a repetição continua sendo erro. A conferência "duas posições" segue por linha. `sul_americana.csv` continua aceitando qualquer ano repetido.
 - **Sequências.** O passo de título conta "campeão em alguma linha do ano N". Os dois títulos do Palmeiras em 1967 são dois eventos de passo 1 (o campeão de 1966 foi o Cruzeiro): o segundo não vira "bi" do primeiro. Em 1968 o Santos tem passo 1. Um título em 1967 seguido de outro em 1968 seria bi, normalmente.
 - **Nomes.** Os eventos guardam a ordem da linha no ano (`edicao`); em 1967 e 1968 o Detalhe do ano diz "Campeão do Brasileirão (Taça Brasil)" e "(Robertão)". A galeria do Meu time mostra "1967 (2 títulos)" e a contagem 12.
-- **Bahia, 14º clube:** `Bahia;BAH;51;2;1;#006CB5;#ED3237;bah.svg;BA`. Brasileirão: campeão 1959 e 1988, vice 1961 e 1963, 4º 1990; queda para a B 1997, 2003, 2014 e 2021; queda para a C 2005; fora da Série A 1998, 1999, 2004, 2006, 2007 (subiu da C para a B, ainda fora da A), 2008, 2009 e 2015. Sem linha em 2000 (Módulo Azul da Copa João Havelange) e nos anos de acesso (2010, 2016, 2022). Escudo do Wikimedia Commons, com versão leve WebP (o SVG tem 68 KB).
-- `ferramentas/migrar_planilha.py` reproduz essas linhas (`BR_LINHAS_EXTRAS`, `BR_SEGUNDA_LINHA`, `BR_BAHIA`), com as fontes em comentário.
+- **Bahia fica fora.** Chegou a ser incluído como 14º clube, mas a fórmula do autor o deixava com −975 pts (quedas em sequência de 2003 a 2009). O autor decidiu manter os 13: o ponto de partida são os 12 "grandes" tradicionais, e o Athletico entrou pelo histórico recente e internacional (único fora dos 12 campeão brasileiro, 2001, e continental, Sul-Americana 2018 e 2021; 4 títulos desde 2000). A explicação está em `sobre.html`, "Por que esses 13 clubes?".
+- `ferramentas/migrar_planilha.py` reproduz essas linhas (`BR_LINHAS_EXTRAS`, `BR_SEGUNDA_LINHA`), com as fontes em comentário.
 - A linha do tempo tem 67 anos (1959–2025); os blocos continuam 7 (o mais antigo, 1956–1965); surge a década 1951–1960.
 
 ## 11. Decidido pelo autor
@@ -366,7 +364,7 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - Estaduais opcionais, contados pela quantidade de títulos.
 - Filtro por período com modo "blocos" e modo "década real".
 - Salvar sem cadastro (navegador) e compartilhar por link.
-- Lançar com os 13 clubes da planilha e o Bahia (§10f), preparado para novos clubes.
+- Lançar com os 13 clubes da planilha, preparado para novos clubes.
 - Migração copia a planilha como está; Fluminense 1996–1997 registrado como na planilha.
 - Sequência de títulos por anos civis consecutivos.
 - Visual chamativo com escudos dos clubes e logos das competições, tendo como modelo os sites do Canal do Canedo.

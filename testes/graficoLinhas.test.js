@@ -19,7 +19,7 @@ const caminhos = (s) => [...s.matchAll(/<path [^>]*d="([^"]+)"[^>]*data-clube="(
 test('um caminho reto por clube, destacados por cima', () => {
   const s = svg();
   const cs = caminhos(s);
-  assert.equal(cs.length, 14);
+  assert.equal(cs.length, 13);
   for (const c of cs) {
     assert.match(c.d, /^M[\d.]+,[\d.]+( L[\d.]+,[\d.]+)+$/, `só segmentos retos (${c.clube})`);
     assert.ok(!/[CQSAcqsa]/.test(c.d), 'sem curvas');
@@ -35,7 +35,7 @@ test('rótulos com escudo e nome nas duas pontas dos destacados', () => {
   assert.equal(contar(s, /class="gl-rot gl-ini destaque"/g), 2);
   assert.equal(contar(s, /class="gl-rot gl-fim destaque"/g), 2);
   assert.match(s, /class="gl-rot gl-ini destaque"[^]*?>São Paulo<\/text>/);
-  assert.equal(contar(s, /class="gl-rot gl-fim"/g), 12, 'os demais têm só nome discreto no fim');
+  assert.equal(contar(s, /class="gl-rot gl-fim"/g), 11, 'os demais têm só nome discreto no fim');
 });
 
 test('1º no topo e altura de pelo menos 40 px por posição', () => {

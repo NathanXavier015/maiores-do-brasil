@@ -84,9 +84,9 @@ async function verificarTabela(browser, url) {
   assert.equal(await page.locator('.pill[data-comp="todas"]').isVisible(), true, 'filtro de competição continua');
   assert.equal(await page.locator('#linha [data-visao="tabela"]').getAttribute('aria-pressed'), 'true', 'tabela é a visão padrão');
   assert.equal(await grafico(page).count(), 0, 'linhas não desenhadas com a tabela aberta');
-  assert.equal(await tabela(page).locator('tbody tr').count(), 14, '14 linhas');
+  assert.equal(await tabela(page).locator('tbody tr').count(), 13, '13 linhas');
   assert.equal(await colunas(page).count(), 67, 'uma coluna por ano (1967 e 1968 com dois torneios, uma coluna cada)');
-  assert.equal((await celulas(page)).length, 14 * 67, '14 × 67 células');
+  assert.equal((await celulas(page)).length, 13 * 67, '13 × 67 células');
   assert.deepEqual(await destacadosTabela(page), ['Flamengo', 'Palmeiras', 'São Paulo'], '3 primeiros destacados');
   assert.deepEqual(await intervalo(page), [1959, 2025]);
   assert.equal(await page.locator('#linha [data-preset="tudo"]').getAttribute('aria-pressed'), 'true');
@@ -132,7 +132,7 @@ async function verificarTabela(browser, url) {
   assert.deepEqual(await intervalo(page), [2003, 2019], 'de > até é trocado');
   assert.equal(await colunas(page).count(), 17, '17 colunas de 2003 a 2019');
   assert.equal(await page.locator('#linha [data-preset][aria-pressed="true"]').count(), 0, 'nenhum atalho com 2003–2019');
-  assert.equal(await tabela(page).locator('tbody tr').count(), 14);
+  assert.equal(await tabela(page).locator('tbody tr').count(), 13);
   assert.deepEqual(await focado(page), { tag: 'SELECT', ltPeriodo: 'ate' }, 'foco fica no seletor');
 
   // Estaduais: desligar muda alguma célula, e só na linha do tempo.
@@ -246,7 +246,7 @@ async function verificarLinhas(browser, url) {
   await visao(page, 'linhas');
   await grafico(page).waitFor();
   assert.equal(await tabela(page).isVisible(), false, 'tabela escondida');
-  assert.equal(await caminhos(page).count(), 14, 'um caminho por clube');
+  assert.equal(await caminhos(page).count(), 13, 'um caminho por clube');
   const ds = await caminhos(page).evaluateAll((ps) => ps.map((p) => p.getAttribute('d')));
   for (const d of ds) assert.ok(!/[CQSAcqsa]/.test(d), `só segmentos retos (${d.slice(0, 40)}…)`);
   assert.deepEqual(await destacados(page), ['Flamengo', 'Palmeiras', 'São Paulo'], '3 primeiros destacados');
@@ -310,13 +310,13 @@ async function verificarLinhas(browser, url) {
 
   // Volta ao ranking e teclado nas abas.
   await aba(page, 'Ranking').click();
-  assert.equal(await linhas(page).count(), 14, 'tabela de 14 linhas');
+  assert.equal(await linhas(page).count(), 13, 'tabela de 13 linhas');
   assert.equal(await periodoVisivel(page), true, 'botões de período de volta');
   await aba(page, 'Ranking').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await aba(page, 'Linha do tempo').getAttribute('aria-selected'), 'true', 'seta troca para a linha do tempo');
   assert.deepEqual(await focado(page), { tag: 'BUTTON', aba: 'linha' }, 'foco acompanha a aba');
-  assert.equal(await caminhos(page).count(), 14, 'visão escolhida continua');
+  assert.equal(await caminhos(page).count(), 13, 'visão escolhida continua');
 
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -332,7 +332,7 @@ async function verificarCorrida(browser, url) {
   assert.equal(await regua(page).getAttribute('min'), '1959', 'régua começa no primeiro ano');
   assert.equal(await regua(page).getAttribute('max'), '2025', 'régua termina no último ano');
   assert.deepEqual(await anos(page), { regua: 2025, rotulo: 2025, grafico: null }, 'régua no último ano, nada marcado');
-  assert.equal(await page.locator('#linha .cr-linha').count(), 14, '14 barras');
+  assert.equal(await page.locator('#linha .cr-linha').count(), 13, '13 barras');
   assert.match(await botaoCorrida(page).innerText(), /Ver a corrida/);
 
   await moverRegua(page, 1965);
@@ -419,7 +419,7 @@ async function verificarCorrida(browser, url) {
   await esperar(2800);
   assert.equal((await anos(page)).rotulo, 2025, 'termina no último ano do período');
   assert.match(await botaoCorrida(page).innerText(), /Ver a corrida/, 'corrida terminou');
-  assert.equal(await page.locator('#linha .cr-linha').count(), 14);
+  assert.equal(await page.locator('#linha .cr-linha').count(), 13);
 
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -522,7 +522,8 @@ async function verificarToqueNaBorda(browser, url) {
   await caixa.evaluate((c) => { c.scrollLeft = 0; });
   await caixa.scrollIntoViewIfNeeded();
   const r = await caixa.boundingBox();
-  await page.touchscreen.tap(r.x + r.width - 20, r.y + r.height / 2);
+  // Entre duas posições (as linhas ficam a 40 px ou mais), longe dos pontos: o toque marca o ano sem abrir o detalhe.
+  await page.touchscreen.tap(r.x + r.width - 20, r.y + r.height / 2 + 20);
   await quadro(page).waitFor();
   assert.match(await quadro(page).innerText(), /Ano 19\d\d/, 'toque marca um ano');
   assert.equal(await rolagem(), 0, 'toque perto da borda não rola a caixa');
@@ -699,8 +700,8 @@ async function verificarDetalhe(browser, url) {
   assert.match(texto, /Conquistas de 1971/i);
   assert.match(texto, /Reajuste do peso da época/i);
   assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
-  // Com a torcida do Datafolha 2026 e o Bahia, o Atlético-MG começa 1971 empatado em 10º (com Internacional e São Paulo).
-  assert.match(texto, /Estava empatado em 10º com [^;]+; subiu para 7º[\s\S]*passou o /, 'quem passou');
+  // Com a torcida do Datafolha 2026, o Atlético-MG começa 1971 empatado em 9º (com Internacional e São Paulo).
+  assert.match(texto, /Estava empatado em 9º com [^;]+; subiu para 6º[\s\S]*passou o /, 'quem passou');
   assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
 
   // Fechar devolve o foco à tabela.
