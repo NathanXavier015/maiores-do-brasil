@@ -180,7 +180,7 @@ async function verificarAnalise(browser, url) {
   assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso da época/, 'era de ouro sem peso histórico');
   await semLixo(page);
 
-  // Campeão do Brasileirão = 50: a análise acompanha a tabela.
+  // Campeão Brasileiro = 50: a análise acompanha a tabela.
   const antes = await noMeuTime(page);
   const campo = page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]');
   await campo.fill('50');
@@ -321,7 +321,7 @@ async function verificarEvolucao(browser, url) {
   assert.match(dica, /1971/);
   assert.match(dica, /94 pts/);
   assert.match(dica, /\+36/);
-  assert.match(dica, /Campeão do Brasileirão/);
+  assert.match(dica, /Campeão Brasileiro/);
   await page.mouse.move(5, 5);
   await dicaEvo(page).waitFor({ state: 'hidden' });
   await page.mouse.move(p1971.x, p1971.y);

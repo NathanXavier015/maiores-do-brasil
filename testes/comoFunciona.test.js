@@ -13,7 +13,7 @@ const linhasDe = (cfg) => calcularRanking(base, cfg, TUDO);
 
 test('fórmula do autor: o título que mais valeu para o líder, em palavras simples e com a conta', () => {
   const t = exemploComoFunciona(linhasDe(configPadrao(base)));
-  assert.equal(t, 'Exemplo: o São Paulo foi campeão do Brasileirão em 2008. Na fórmula do autor, esse título vale 12 pontos, '
+  assert.equal(t, 'Exemplo: o São Paulo foi campeão brasileiro em 2008. Na fórmula do autor, esse título vale 12 pontos, '
     + 'vezes 3 do peso da época e vezes 3 do bônus por sequência (foi o tri): 12 × 3 × 3 = 108 pontos.');
 });
 
@@ -22,7 +22,7 @@ test('sem peso da época nem sequência: só os pontos da colocação', () => {
   cfg.pesoHistorico.ligado = false;
   cfg.sequencia.ligado = false;
   const t = exemploComoFunciona(linhasDe(cfg));
-  assert.match(t, /^Exemplo: o .+ foi campeão d[oa] .+ em \d{4}\. Na fórmula do autor, esse título vale \d+ pontos\.$/);
+  assert.match(t, /^Exemplo: o .+ foi campeão (brasileiro|mundial|d[oa] .+) em \d{4}\. Na fórmula do autor, esse título vale \d+ pontos\.$/);
   assert.doesNotMatch(t, /×/);
 });
 

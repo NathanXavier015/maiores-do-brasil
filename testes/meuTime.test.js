@@ -468,5 +468,5 @@ test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
   // Libertadores, Sul-Americana e Copa do Brasil mantêm o "da": "Campeão da Copa do Brasil".
   assert.deepEqual(analise('Atlético-MG').momentos.find((m) => m.ano === 2021).conquistas, ['Campeão Brasileiro', 'Campeão da Copa do Brasil']);
   // A lista de pontos do card continua com o nome simples.
-  assert.ok(s63.pontuacoes.some((x) => x.rotulo === 'Campeão do Brasileirão'));
+  assert.ok(s63.pontuacoes.some((x) => x.rotulo === 'Campeão Brasileiro'));
 });

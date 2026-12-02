@@ -695,7 +695,7 @@ async function verificarDetalhe(browser, url) {
   assert.match(titulo, /Atlético-MG em 1971/);
   assert.equal(await focoNoPainel(page), true, 'foco vai para o painel');
   const texto = await painel(page).innerText();
-  assert.match(texto, /Campeão do Brasileirão/);
+  assert.match(texto, /Campeão Brasileiro/);
   assert.match(texto, /12 × peso 3 = 36/, 'conta do título na época');
   assert.match(texto, /Conquistas de 1971/i);
   assert.match(texto, /Reajuste do peso da época/i);
@@ -729,7 +729,7 @@ async function verificarDetalhe(browser, url) {
   assert.match(t91, /Atlético-MG em 1991/);
   assert.match(t91, /Resultados de 1971 passaram para o peso 2/, 'mudança de peso explicada');
   assert.match(t91, /foi ultrapassado pelo Fluminense/, 'ultrapassado "pelo", não "por o"');
-  assert.match(t91, /Campeão do Brasileirão 1971\s*36 → 24 pts\s*−12/);
+  assert.match(t91, /Campeão Brasileiro 1971\s*36 → 24 pts\s*−12/);
   assert.match(t91, /3º lugar no Brasileirão/);
   assert.match(t91, /Variação\s*−8 pts/);
   await page.keyboard.press('Escape');

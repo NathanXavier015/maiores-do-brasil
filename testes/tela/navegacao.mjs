@@ -172,7 +172,7 @@ async function verificarLinkDoAmigo(browser, url) {
   const texto = await faixa(page).innerText();
   assert.match(texto, /Você está vendo a fórmula de um amigo/);
   assert.match(texto, /A fórmula do seu amigo muda:/);
-  assert.deepEqual(await faixa(page).locator('li').allInnerTexts(), ['Campeão do Brasileirão: 20 pts (padrão 12)', 'Peso da época desligado']);
+  assert.deepEqual(await faixa(page).locator('li').allInnerTexts(), ['Campeão Brasileiro: 20 pts (padrão 12)', 'Peso da época desligado']);
   assert.match(texto, /Libertadores · 2011–2020/, 'diz o recorte do link');
   assert.equal(await page.locator('#formula-titulo').innerText(), 'Fórmula do amigo'.toUpperCase());
   assert.doesNotMatch(await page.locator('#cartoes').innerText(), /sua fórmula/i);

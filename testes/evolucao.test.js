@@ -98,7 +98,7 @@ test('Atlético-MG: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 t
   assert.equal(ano(2005).eventos[0].tipo, 'queda_b');
   assert.deepEqual([ano(1991).conquistas, ano(1991).reajuste, ano(1991).variacao], [4, -12, -8]);
   assert.equal(ano(1961).antes, 54, 'antes de 1961: só estaduais (50) e torcida (4)');
-  assert.deepEqual(ano(1971).eventos.map((e) => e.rotulo), ['Campeão do Brasileirão']);
+  assert.deepEqual(ano(1971).eventos.map((e) => e.rotulo), ['Campeão Brasileiro']);
 });
 
 test('destaques do Atlético-MG: maior ganho, ano mais difícil e o saldo do peso histórico', () => {

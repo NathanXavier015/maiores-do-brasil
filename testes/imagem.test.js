@@ -20,7 +20,7 @@ test('fórmula padrão não tem diferenças', () => {
 
 test('pontos alterados: valor novo e o padrão', () => {
   const c = comMudanca((c) => { c.pontos.br.campeao = 20; });
-  assert.deepEqual(diferencasFormula(c, padrao, base), ['Campeão do Brasileirão: 20 pts (padrão 12)']);
+  assert.deepEqual(diferencasFormula(c, padrao, base), ['Campeão Brasileiro: 20 pts (padrão 12)']);
 });
 
 test('valores negativos e decimais em formato brasileiro', () => {
@@ -93,7 +93,7 @@ test('relevância de um clube só: nome do clube', () => {
 
 test('1 ponto no singular', () => {
   const c = comMudanca((c) => { c.pontos.mun.campeao = 1; });
-  assert.deepEqual(diferencasFormula(c, padrao, base), ['Campeão do Mundial: 1 pt (padrão 20)']);
+  assert.deepEqual(diferencasFormula(c, padrao, base), ['Campeão Mundial: 1 pt (padrão 20)']);
 });
 
 test('resumoChaves', () => {
@@ -137,5 +137,5 @@ test('resumoDoAmigo com a fórmula de verdade: Brasileirão 20 pts e peso da ép
   cfg.pontos.br.campeao = 20;
   cfg.pesoHistorico.ligado = false;
   assert.deepEqual(resumoDoAmigo(diferencasFormula(cfg, padrao, base)).linhas,
-    ['Campeão do Brasileirão: 20 pts (padrão 12)', 'Peso da época desligado']);
+    ['Campeão Brasileiro: 20 pts (padrão 12)', 'Peso da época desligado']);
 });
