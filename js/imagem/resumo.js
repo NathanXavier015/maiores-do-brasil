@@ -12,6 +12,7 @@ const POSICOES = {
   sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   mun: [['campeao', 'Campeão']],
 };
+const CAMPEAO = { br: 'Campeão Brasileiro', mun: 'Campeão Mundial' }; // como o torcedor fala
 const QUEDAS = { queda_b: 'Rebaixamento para a Série B', queda_c: 'Rebaixamento para a Série C' };
 
 // Até uma casa decimal, formato brasileiro, com sinal de menos tipográfico; nunca "−0".
@@ -35,7 +36,8 @@ export function diferencasFormula(cfg, padrao, base) {
       const v = cfg.pontos[k][tipo];
       const p = padrao.pontos[k][tipo];
       if (v === p) continue;
-      linhas.push(`${rotulo ? `${rotulo} ${DA[k]}` : QUEDAS[tipo]}: ${pts(v)} (padrão ${numero(p)})`);
+      const nome = tipo === 'campeao' && CAMPEAO[k] ? CAMPEAO[k] : rotulo ? `${rotulo} ${DA[k]}` : QUEDAS[tipo];
+      linhas.push(`${nome}: ${pts(v)} (padrão ${numero(p)})`);
     }
   }
 

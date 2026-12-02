@@ -180,7 +180,7 @@ function exemplo(ctx, ex, img, clube, x, y, largura, s, l, desenhar) {
   ctx.fillStyle = '#FBFCFA';
   ctx.fill();
   if (clube) escudo(ctx, clube, img, x + pad + r * 0.32, cy - r * 0.68, r * 1.36, r * 1.36);
-  // "Exemplo: São Paulo, Campeão do Brasileirão 2008" numa linha (encolhe e corta se precisar).
+  // "Exemplo: São Paulo, Campeão Brasileiro 2008" numa linha (encolhe e corta se precisar).
   ctx.font = fonte(700, tNome, CORPO);
   const rotulo = 'Exemplo: ';
   const wr = ctx.measureText(rotulo).width;

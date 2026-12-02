@@ -1,7 +1,9 @@
-// Nomes dos eventos em linguagem de torcedor ("Campeão do Brasileirão", "Rebaixamento para a Série B"...).
+// Nomes dos eventos em linguagem de torcedor ("Campeão Brasileiro", "Rebaixamento para a Série B"...).
+// Campeão do Brasileirão e do Mundial como o torcedor fala: "Campeão Brasileiro", "Campeão Mundial".
+const CAMPEAO = { br: 'Campeão Brasileiro', mun: 'Campeão Mundial' };
 const NOME = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
 const ROTULO = {
-  campeao: (c) => `Campeão ${NOME[c]}`,
+  campeao: (c) => CAMPEAO[c] ?? `Campeão ${NOME[c]}`,
   vice: (c) => `Vice ${NOME[c]}`,
   terceiro: (c) => `3º lugar ${NOME[c].replace(/^d/, 'n')}`,
   quarto: (c) => `4º lugar ${NOME[c].replace(/^d/, 'n')}`,
@@ -20,14 +22,10 @@ export function rotuloEvento(e) {
 }
 
 // Título no card do Meu time: em anos seguidos vira "Bicampeão", "Tricampeão"… (passo da sequência de títulos;
-// dois títulos no mesmo ano têm o mesmo passo). Acima do hepta, só "Campeão". No Brasileirão e no Mundial, como o
-// torcedor fala: "Campeão Brasileiro", "Bicampeão Mundial"; nas outras copas fica "Campeão da Libertadores".
+// dois títulos no mesmo ano têm o mesmo passo). Acima do hepta, só "Campeão".
 const SEQUENCIA = { 2: 'Bi', 3: 'Tri', 4: 'Tetra', 5: 'Penta', 6: 'Hexa', 7: 'Hepta' };
-const CAMPEAO_SEM_DA = { br: ['Campeão do Brasileirão', 'Campeão Brasileiro'], mun: ['Campeão do Mundial', 'Campeão Mundial'] };
 export function rotuloConquista(e) {
-  if (e.tipo !== 'campeao') return rotuloEvento(e);
-  const troca = CAMPEAO_SEM_DA[e.comp];
-  const r = troca ? rotuloEvento(e).replace(troca[0], troca[1]) : rotuloEvento(e);
-  const prefixo = SEQUENCIA[e.passo];
+  const r = rotuloEvento(e);
+  const prefixo = e.tipo === 'campeao' ? SEQUENCIA[e.passo] : null;
   return prefixo ? r.replace(/^Campeão/, `${prefixo}campeão`) : r;
 }

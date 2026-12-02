@@ -53,7 +53,7 @@ test('Atlético-MG 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na épo
   const d = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1971);
   const titulo = d.conquistas.itens.find((e) => e.comp === 'br' && e.tipo === 'campeao');
   assert.deepEqual({ base: titulo.base, peso: titulo.peso, mult: titulo.mult, pontos: titulo.pontos }, { base: 12, peso: 3, mult: 1, pontos: 36 });
-  assert.equal(titulo.rotulo, 'Campeão do Brasileirão');
+  assert.equal(titulo.rotulo, 'Campeão Brasileiro');
   // Em 1971 os resultados de 1961 passam do bloco 0 para o 1 (peso 3 nos dois): nada é reajustado.
   assert.deepEqual(d.reajuste.grupos, []);
   assert.equal(d.reajuste.total, 0);
@@ -66,11 +66,11 @@ test('Palmeiras 1967: dois títulos do Brasileirão, Taça Brasil e Robertão, c
   const d = detalharAno(base, cfg, 'todas', {}, 'Palmeiras', 1967);
   const titulos = d.conquistas.itens.filter((e) => e.comp === 'br' && e.tipo === 'campeao');
   assert.deepEqual(titulos.map((e) => [e.rotulo, e.pontos, e.mult]),
-    [['Campeão do Brasileirão (Taça Brasil)', 36, 1], ['Campeão do Brasileirão (Robertão)', 36, 1]]);
+    [['Campeão Brasileiro (Taça Brasil)', 36, 1], ['Campeão Brasileiro (Robertão)', 36, 1]]);
   const gremio = detalharAno(base, cfg, 'todas', {}, 'Grêmio', 1967).conquistas.itens.map((e) => e.rotulo);
   assert.deepEqual(gremio, ['3º lugar no Brasileirão (Taça Brasil)']);
   const outro = detalharAno(base, cfg, 'todas', {}, 'Palmeiras', 1969).conquistas.itens.map((e) => e.rotulo);
-  assert.deepEqual(outro, ['Campeão do Brasileirão'], 'nos outros anos, sem o nome do torneio');
+  assert.deepEqual(outro, ['Campeão Brasileiro'], 'nos outros anos, sem o nome do torneio');
 });
 
 test('Atlético-MG 1991: o título de 1971 passa para o bloco de peso 2 (−12)', () => {
@@ -79,7 +79,7 @@ test('Atlético-MG 1991: o título de 1971 passa para o bloco de peso 2 (−12)'
   const [g] = d.reajuste.grupos;
   assert.deepEqual({ ano: g.ano, idade: g.idade, pesoAntes: g.pesoAntes, pesoDepois: g.pesoDepois, pontos: g.pontos },
     { ano: 1971, idade: 20, pesoAntes: 3, pesoDepois: 2, pontos: -12 });
-  assert.deepEqual(g.itens.map((i) => [i.rotulo, i.pontosAntes, i.pontosDepois]), [['Campeão do Brasileirão', 36, 24]]);
+  assert.deepEqual(g.itens.map((i) => [i.rotulo, i.pontosAntes, i.pontosDepois]), [['Campeão Brasileiro', 36, 24]]);
   // 3º lugar em 1991 (4 pts, sem peso no alcance "títulos e rebaixamentos").
   assert.deepEqual(d.conquistas.itens.map((e) => [e.rotulo, e.pontos]), [['3º lugar no Brasileirão', 4]]);
   assert.equal(d.variacao, 4 - 12);

@@ -109,7 +109,7 @@ test('exemplo: o resultado que mais valeu para o líder do ranking', () => {
   assert.equal(ev.pontos, topo);
   // Com a fórmula padrão: São Paulo, tri brasileiro de 2008 (12 × peso 3 × tri ×3).
   assert.equal(ex.clube, 'São Paulo');
-  assert.equal(ex.resultado, 'Campeão do Brasileirão 2008');
+  assert.equal(ex.resultado, 'Campeão Brasileiro 2008');
   assert.equal(ex.conta, '12 pts × peso 3 × tri ×3 = 108 pts');
 });
 
