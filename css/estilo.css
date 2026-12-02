@@ -34,7 +34,9 @@ header.top { display: flex; justify-content: space-between; align-items: flex-en
 h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 58px); line-height: .95; margin: 0; letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--accent); }
 .sub { color: var(--muted); margin: 6px 0 0; }
-.intro { margin: 10px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.4; }
+.olho { margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.pergunta { margin: 14px 0 0; font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; }
+.intro { margin: 6px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.4; }
 .intro a, .how a, .rodape p a { color: var(--accent); font-weight: 600; text-underline-offset: 2px; }
 .how .exemplo { background: var(--accent-soft); color: var(--fg); padding: 10px 14px; border-radius: 6px; border-left: 4px solid var(--accent); }
 .how:focus { outline: none; }

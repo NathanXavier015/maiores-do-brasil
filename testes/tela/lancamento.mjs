@@ -62,7 +62,8 @@ async function verificarPrimeiraTela(browser, url) {
   await page.goto(url);
   await linhas(page).first().waitFor();
   const intro = page.locator('header .intro');
-  assert.match(await intro.innerText(), /O ranking dos maiores clubes do Brasil pela fórmula do autor\. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe\./);
+  assert.equal(await page.locator('header .pergunta').textContent(), 'Quem é o maior clube do Brasil?', 'a pergunta abre a página');
+  assert.match(await intro.innerText(), /vira pontos\. A fórmula padrão é a do autor\. Não concorda\? Mude os pesos, veja o ranking mudar na hora e compartilhe o seu\./);
   assert.match(await page.locator('#subtitulo').innerText(), /Fórmula do autor \(padrão\)/, 'subtítulo diz qual fórmula está em uso');
   const sobre = page.getByRole('link', { name: 'Sobre os dados e o método' }).first();
   assert.equal(await sobre.getAttribute('href'), 'sobre.html');
