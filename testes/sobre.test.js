@@ -9,9 +9,9 @@ const base = montarBase(textos);
 
 test('resumo da página "Sobre os dados": período, clubes e Mundiais tirados da base', () => {
   const r = resumoSobre(base);
-  assert.equal(r.primeiroAno, 1961);
+  assert.equal(r.primeiroAno, 1959);
   assert.equal(r.ultimoAno, 2025);
-  assert.equal(r.clubes.length, 13);
+  assert.equal(r.clubes.length, 14);
   assert.equal(r.clubes[0], 'Athletico');
   assert.ok(r.clubes.includes('São Paulo'));
   assert.deepEqual(r.mundiais[0], { clube: 'Santos', anos: [1962, 1963] });
@@ -23,7 +23,7 @@ test('resumo da página "Sobre os dados": período, clubes e Mundiais tirados da
 test('tabela "Torcida usada no site" de sobre.html bate com clubes.csv', () => {
   const html = readFileSync(new URL('../sobre.html', import.meta.url), 'utf8');
   const linhas = [...html.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>(\d+)%<\/td><td>(\d+)<\/td><\/tr>/g)];
-  assert.equal(linhas.length, 13, 'uma linha por clube');
+  assert.equal(linhas.length, 14, 'uma linha por clube');
   for (const [, nome, pct, mi] of linhas) {
     assert.equal(Number(mi), base.clubes.get(nome).torcida, `${nome}: milhões`);
     assert.equal(Number(mi), Math.round((Number(pct) / 100) * 203.1), `${nome}: ${pct}% de 203,1 mi`);

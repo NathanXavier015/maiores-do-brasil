@@ -77,6 +77,9 @@ test('escudo pequeno (até 40 px) usa a versão leve; grande ou sem versão leve
   assert.equal(srcEscudo('cor.png', 40), 'img/escudos/p/cor.webp');
   assert.equal(srcEscudo('cor.png', 64), 'img/escudos/cor.png');
   assert.equal(srcEscudo('fla.svg', 30), 'img/escudos/fla.svg');
+  // O SVG do Bahia tem 68 KB (28 KB com gzip): também ganha versão leve.
+  assert.equal(srcEscudo('bah.svg', 30), 'img/escudos/p/bah.webp');
+  assert.equal(srcEscudo('bah.svg', 64), 'img/escudos/bah.svg');
   assert.match(htmlEscudo(clube({ escudo: 'san.png' })), /src="img\/escudos\/p\/san\.webp"/);
 });
 

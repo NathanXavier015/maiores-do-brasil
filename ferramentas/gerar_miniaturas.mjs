@@ -2,7 +2,8 @@
 //   img/escudos/p/*.webp (128 px de largura; escudos até 40 px na tela, nítidos até 3×) e
 //   img/competicoes/p/*.webp (64 px de altura; logos mostrados a 18 px de altura).
 // Os originais continuam em img/escudos e img/competicoes: as imagens de compartilhar (canvas) e os escudos grandes usam eles.
-// Só os escudos em PNG ganham versão leve: os SVG já chegam comprimidos (gzip do GitHub Pages) com poucos KB.
+// Só os escudos em PNG e os SVG com mais de 40 KB (o do Bahia) ganham versão leve: os outros SVG já chegam
+// comprimidos (gzip do GitHub Pages) com poucos KB.
 // A lista fica em js/escudos.js (ESCUDOS_LEVES e LOGOS_LEVES).
 // Uso: node ferramentas/gerar_miniaturas.mjs  (precisa do Playwright, como os testes de tela)
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
@@ -25,7 +26,8 @@ const dataUrl = (caminho) => `data:${tipo(caminho)};base64,${readFileSync(caminh
 const trabalhos = [];
 for (const f of readdirSync(join(RAIZ, 'img/escudos'))) {
   const c = join(RAIZ, 'img/escudos', f);
-  if (statSync(c).isFile() && extname(f) === '.png') trabalhos.push({ origem: c, destino: join(RAIZ, 'img/escudos/p', `${basename(f, extname(f))}.webp`), largura: 128 });
+  const grande = extname(f) === '.svg' && statSync(c).size > 40 * 1024;
+  if (statSync(c).isFile() && (extname(f) === '.png' || grande)) trabalhos.push({ origem: c, destino: join(RAIZ, 'img/escudos/p', `${basename(f, extname(f))}.webp`), largura: 128 });
 }
 for (const f of readdirSync(join(RAIZ, 'img/competicoes'))) {
   const c = join(RAIZ, 'img/competicoes', f);

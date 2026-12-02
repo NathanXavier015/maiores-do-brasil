@@ -216,7 +216,12 @@ function dificeis(a, nome) {
 // 5. Galeria de títulos: por competição, com bi/tri seguidos; estaduais e torcida.
 function galeria(a, nome, cfg) {
   const g = a.galeria;
-  const linhaAnos = (rotulo, anos) => (anos.length ? `<div class="mt-gal-linha"><span>${rotulo}</span><span>${anos.join(', ')}</span></div>` : '');
+  // Ano repetido (Taça Brasil e Robertão em 1967 e 1968) aparece uma vez só: "1967 (2 títulos)".
+  const juntarAnos = (anos, nome) => [...new Set(anos)].map((a) => {
+    const n = anos.filter((x) => x === a).length;
+    return n > 1 ? `${a} (${n} ${nome})` : String(a);
+  }).join(', ');
+  const linhaAnos = (rotulo, anos, nome = 'vezes') => (anos.length ? `<div class="mt-gal-linha"><span>${rotulo}</span><span>${juntarAnos(anos, nome)}</span></div>` : '');
   const com = COMPETICOES.filter((c) => g[c].titulos.length || g[c].vices.length || g[c].semis.length);
   const sem = COMPETICOES.filter((c) => !com.includes(c));
   const cartoes = com.map((c) => {
@@ -228,7 +233,7 @@ function galeria(a, nome, cfg) {
     return `<div class="mt-gal" style="--cor:${SELOS[c].cor}"><div class="mt-gal-topo">${htmlSelo(c)}<span>${NOME_COMP[c]}</span></div>`
       + `<div class="mt-gal-num"><span class="mt-num">${x.titulos.length}</span> ${x.titulos.length === 1 ? 'título' : 'títulos'}</div>`
       + (seq ? `<div class="mt-seqs">${seq}</div>` : '')
-      + linhaAnos('Títulos', x.titulos) + linhaAnos('Vices', x.vices) + linhaAnos(c === 'br' ? '3º e 4º' : 'Semifinais', x.semis)
+      + linhaAnos('Títulos', x.titulos, 'títulos') + linhaAnos('Vices', x.vices) + linhaAnos(c === 'br' ? '3º e 4º' : 'Semifinais', x.semis)
       + '</div>';
   }).join('');
   const extras = `<div class="mt-gal mt-gal-extra" style="--cor:${SELOS.est.cor}"><div class="mt-gal-topo">${htmlSelo('est')}<span>Estaduais</span></div>`

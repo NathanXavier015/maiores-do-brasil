@@ -18,12 +18,12 @@ test('faixas de cor por posição', () => {
     ['ouro', 'prata', 'bronze', 'f1', 'f1', 'f2', 'f2', 'f3', 'f3', 'f0', 'f0']);
 });
 
-test('13 linhas na ordem do último ano, uma célula por ano', () => {
+test('14 linhas na ordem do último ano, uma célula por ano', () => {
   const h = html(tudo);
   const linhas = [...h.matchAll(/<tr data-clube="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(linhas, tudo.porAno.at(-1).map((l) => l.clube));
-  assert.equal(contar(h, /<th [^>]*data-ano="/g), 65);
-  assert.equal(contar(h, /<td [^>]*data-ano="/g), 65 * 13);
+  assert.equal(contar(h, /<th [^>]*data-ano="/g), 67);
+  assert.equal(contar(h, /<td [^>]*data-ano="/g), 67 * 14);
   assert.ok(!h.includes('NaN') && !h.includes('undefined'));
 });
 
@@ -51,7 +51,7 @@ test('destaque e ano marcado', () => {
   assert.match(h, /<tr data-clube="Santos" class="tp-destaque"/);
   assert.match(h, /<button type="button" class="tp-clube" data-tp-clube="Santos" aria-pressed="true"/);
   assert.match(h, /<button type="button" class="tp-clube" data-tp-clube="Vasco" aria-pressed="false"/);
-  assert.equal(contar(h, /<td class="[^"]*tp-marcado/g), 13);
+  assert.equal(contar(h, /<td class="[^"]*tp-marcado/g), 14);
   assert.equal(contar(h, /<th [^>]*class="[^"]*tp-marcado/g), 1);
 });
 

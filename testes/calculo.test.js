@@ -13,11 +13,24 @@ const linha = (r, clube) => r.find((l) => l.clube === clube);
 
 test('totais padrão (golden)', () => {
   // Torcida do Datafolha de julho de 2026 (antes, estimativas do autor de 2019–20: São Paulo 812, Flamengo 780, Palmeiras 695…).
-  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 697, Corinthians: 599, Santos: 495, Internacional: 359, Grêmio: 336, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 197, Botafogo: 109, Vasco: 14, Athletico: -20 };
+  // Com a Taça Brasil de 1959/60, o Robertão de 1967/68 e o Bahia (antes: Palmeiras 697, Santos 495, Grêmio 336,
+  // Fluminense 197, Vasco 14). O Bahia paga as quedas em sequência de 2003 a 2009 (−864 pts nesses anos).
+  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 721, Corinthians: 599, Santos: 513, Internacional: 359, Grêmio: 340, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 201, Botafogo: 109, Vasco: 18, Athletico: -20, Bahia: -975 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));
   assert.deepEqual(r.map((l) => l.posicao), r.map((_, i) => i + 1));
+});
+
+test('Brasileirão unificado: 12 do Palmeiras e 8 do Santos; 1967 e 1968 com dois campeões', () => {
+  const titulos = (clube) => ev(configPadrao(base), (x) => x.clube === clube && x.comp === 'br' && x.tipo === 'campeao');
+  assert.deepEqual(titulos('Palmeiras').map((x) => x.ano), [1960, 1967, 1967, 1969, 1972, 1973, 1993, 1994, 2016, 2018, 2022, 2023]);
+  assert.deepEqual(titulos('Santos').map((x) => x.ano), [1961, 1962, 1963, 1964, 1965, 1968, 2002, 2004]);
+  assert.deepEqual(titulos('Bahia').map((x) => x.ano), [1959, 1988]);
+  // Os dois títulos de 1967 do Palmeiras têm passo 1 (o de 1966 foi do Cruzeiro); 1960 não emenda com o Santos de 1961.
+  assert.deepEqual(titulos('Palmeiras').filter((x) => x.ano <= 1969).map((x) => x.passo), [1, 1, 1, 1]);
+  assert.equal(titulos('Santos').find((x) => x.ano === 1968).passo, 1);
+  assert.equal(base.primeiroAno, 1959);
 });
 
 test('tri do São Paulo', () => {

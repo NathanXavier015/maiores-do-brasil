@@ -62,15 +62,20 @@ export function gerarEventos(base, cfg, opcoes = {}) {
     const passoTitulo = passosDeTitulo(linhas);
     const passoQueda = comp === 'br' ? passosDeQueda(linhas) : null;
 
+    // Edição: ordem da linha entre as do mesmo ano (0 na maioria; 1 no Robertão de 1967 e 1968, no Brasileirão).
+    const vistas = new Map();
+    let edicao = 0;
     const empilhar = (clube, ano, tipo, valorBase, passo, mult) => {
       if (!base.clubes.has(clube)) return;
       const noAlcance = peso.alcance === 'tudo' || TIPOS_TITULO_E_QUEDA.has(tipo);
       const p = peso.ligado && noAlcance ? finito(peso.pesos[blocoDe(ano, base.ultimoAno)], 1) : 1;
       const b = finito(valorBase, 0);
-      eventos.push({ clube, comp, ano, tipo, base: b, peso: p, mult, passo, pontos: b * p * mult });
+      eventos.push({ clube, comp, ano, tipo, base: b, peso: p, mult, passo, pontos: b * p * mult, edicao });
     };
 
     for (const l of linhas) {
+      edicao = vistas.get(l.ano) ?? 0;
+      vistas.set(l.ano, edicao + 1);
       for (const tipo of POSICOES[comp]) {
         for (const clube of l[tipo]) {
           const titulo = tipo === 'campeao';

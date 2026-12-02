@@ -27,7 +27,7 @@ export function larguraDoGrafico(larguraCaixa, total) {
 }
 
 // Posições x dos anos e y das colocações. Com um ano só, ele fica no meio.
-export function geometria(largura, total, compacto = false, clubes = 13) {
+export function geometria(largura, total, compacto = false, clubes = 14) {
   const x0 = larguraRotulo(compacto) + EIXO;
   const x1 = largura - larguraRotulo(compacto) - EIXO;
   const passo = total > 1 ? (x1 - x0) / (total - 1) : 0;

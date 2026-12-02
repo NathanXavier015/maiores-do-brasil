@@ -15,7 +15,7 @@ async function verificarDesktop(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
+  assert.equal(await linhas(page).count(), 14, '14 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
   assert.equal(await totalDa(page, 0), '797');
   assert.equal(await nomeDa(page, 1), 'Flamengo');
@@ -42,8 +42,8 @@ async function verificarDesktop(browser, url) {
 
   // Estaduais e torcida: os cartões não falam em "0 títulos".
   await page.locator('.pill', { hasText: 'Estaduais' }).click();
-  assert.equal(await contexto(page, 'p1'), '50 títulos estaduais');
-  assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
+  assert.equal(await contexto(page, 'p1'), '51 títulos estaduais', 'Bahia');
+  assert.equal(await contexto(page, 'p3'), '46 títulos estaduais', 'Internacional');
   await page.locator('.pill', { hasText: 'Torcida' }).click();
   assert.equal(await contexto(page, 'p1'), '45 mi de torcedores');
   assert.equal(await contexto(page, 'p3'), '12 mi de torcedores');
@@ -90,7 +90,7 @@ async function verificarCelular(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 390, height: 844 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await linhas(page).count(), 13);
+  assert.equal(await linhas(page).count(), 14);
   const largura = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(largura <= 390, `sem rolagem horizontal no celular (scrollWidth ${largura})`);
   for (const sigla of ['CB', 'SUL', 'MUN', 'EST', 'TOR']) {
@@ -141,19 +141,19 @@ async function verificarBaseComErro(browser, url) {
   await ctx.close();
 }
 
-// Clube fora de clubes.csv (Bahia) é só aviso: a página funciona e o ranking o ignora.
+// Clube fora de clubes.csv (Guarani) é só aviso: a página funciona e o ranking o ignora.
 async function verificarClubeNaoAcompanhado(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/brasileirao.csv', async (rota) => {
     const resposta = await rota.fetch();
     const texto = await resposta.text();
     assert.ok(texto.includes('\n1978;;Palmeiras;'), 'linha de 1978 com campeão vazio');
-    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Bahia;Palmeiras;') });
+    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Guarani;Palmeiras;') });
   });
   await page.goto(url);
   await linhas(page).first().waitFor({ timeout: 5000 });
-  assert.equal(await linhas(page).count(), 13, '13 linhas, sem Bahia');
-  assert.equal(await page.locator('#ranking tr.row[data-clube="Bahia"]').count(), 0);
+  assert.equal(await linhas(page).count(), 14, '14 linhas, sem Guarani');
+  assert.equal(await page.locator('#ranking tr.row[data-clube="Guarani"]').count(), 0);
   assert.equal(await nomeDa(page, 0), 'São Paulo');
   assert.equal(await totalDa(page, 0), '797', 'totais não mudam');
   assert.equal(await page.locator('.erro-base').count(), 0, 'sem mensagem de base com problema');

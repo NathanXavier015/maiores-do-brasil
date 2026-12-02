@@ -41,7 +41,7 @@ async function verificarCarregando(browser, url) {
   const caixa = await aviso.boundingBox();
   assert.ok(caixa.y + caixa.height < CELULAR.height, 'aviso de carregando na primeira tela');
   assert.equal(await page.locator('#cartoes .card.esq').count(), 4, 'esqueleto dos cartões');
-  assert.equal(await page.locator('#ranking .esq-linha').count(), 13, 'esqueleto das 13 linhas');
+  assert.equal(await page.locator('#ranking .esq-linha').count(), 14, 'esqueleto das 14 linhas');
   assert.equal(await page.locator('#legenda').isVisible(), false, 'sem "Toque num clube…" antes da tabela');
   const antes = await page.locator('#ranking').boundingBox();
 

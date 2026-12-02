@@ -299,7 +299,7 @@ async function verificarEvolucao(browser, url) {
   assert.ok(anos >= 60, `um ano por opção (${anos})`);
   assert.equal(await evo(page).locator('g.evo-ano').count(), anos, 'um grupo por ano da base');
   assert.match(await evo(page).locator('.evo-intro').textContent(), /pontos na época.*Clique num ano para ver o que mudou/);
-  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1961 a \d{4}: de 54 a [\d.]+ pts; maior ganho em 2021, \+59/);
+  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1959 a \d{4}: de 54 a [\d.]+ pts; maior ganho em 2021, \+59/);
   assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
   assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
     ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso da época tirou 24 pts ao longo do período']);
@@ -353,10 +353,10 @@ async function verificarEvolucao(browser, url) {
   await page.keyboard.press('ArrowLeft');
   assert.equal(await anoMarcado(page), '1970');
   await page.keyboard.press('Home');
-  assert.equal(await anoMarcado(page), '1961');
+  assert.equal(await anoMarcado(page), '1959');
   await page.keyboard.press('End');
   const ultimo = await anoMarcado(page);
-  assert.equal(ultimo, String(1960 + anos));
+  assert.equal(ultimo, String(1958 + anos));
   await page.keyboard.press('Enter');
   await painelEvo(page).waitFor();
   assert.match(await painelEvo(page).locator('h3').textContent(), new RegExp(`Atlético-MG em ${ultimo}`));

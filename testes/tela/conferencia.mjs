@@ -44,12 +44,12 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   await page.route('**/dados/brasileirao.csv', async (rota) => {
     const resposta = await rota.fetch();
     const texto = await resposta.text();
-    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Bahia;Palmeiras;') });
+    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Guarani;Palmeiras;') });
   });
   await page.goto(paginaConferencia(url));
   await page.locator('#ranking tbody tr').first().waitFor();
-  assert.ok((await page.locator('#erros').innerText()).includes('Nenhum erro encontrado'), 'Bahia não é erro');
-  assert.ok((await page.locator('#avisos').innerText()).includes('clube "Bahia" em brasileirao.csv (ano 1978) não está em clubes.csv e será ignorado.'), 'aviso do Bahia');
+  assert.ok((await page.locator('#erros').innerText()).includes('Nenhum erro encontrado'), 'Guarani não é erro');
+  assert.ok((await page.locator('#avisos').innerText()).includes('clube "Guarani" em brasileirao.csv (ano 1978) não está em clubes.csv e será ignorado.'), 'aviso do Guarani');
   assert.deepEqual(erros, []);
   await contexto.close();
 }
