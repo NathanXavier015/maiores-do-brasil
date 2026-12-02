@@ -460,11 +460,13 @@ test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
   const sp = analise('São Paulo').momentos;
   assert.deepEqual(sp.find((m) => m.ano === 1992).conquistas, ['Campeão da Libertadores', 'Campeão Mundial']);
   const s63 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1963);
-  assert.deepEqual(s63.conquistas, ['Tricampeão do Brasileirão', 'Bicampeão da Libertadores', 'Bicampeão Mundial']);
+  assert.deepEqual(s63.conquistas, ['Tricampeão Brasileiro', 'Bicampeão da Libertadores', 'Bicampeão Mundial']);
   const s65 = analisarTime(base, cfg, 'Santos').momentos.find((m) => m.ano === 1965);
-  assert.deepEqual(s65.conquistas, ['Pentacampeão do Brasileirão']);
+  assert.deepEqual(s65.conquistas, ['Pentacampeão Brasileiro']);
   const pal = analisarTime(base, cfg, 'Palmeiras').momentos.find((m) => m.ano === 1967);
-  assert.deepEqual(pal.conquistas, ['Campeão do Brasileirão (Taça Brasil)', 'Campeão do Brasileirão (Robertão)']);
+  assert.deepEqual(pal.conquistas, ['Campeão Brasileiro (Taça Brasil)', 'Campeão Brasileiro (Robertão)']);
+  // Libertadores, Sul-Americana e Copa do Brasil mantêm o "da": "Campeão da Copa do Brasil".
+  assert.deepEqual(analise('Atlético-MG').momentos.find((m) => m.ano === 2021).conquistas, ['Campeão Brasileiro', 'Campeão da Copa do Brasil']);
   // A lista de pontos do card continua com o nome simples.
   assert.ok(s63.pontuacoes.some((x) => x.rotulo === 'Campeão do Brasileirão'));
 });
