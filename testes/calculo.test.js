@@ -15,7 +15,7 @@ test('totais padrão (golden)', () => {
   // Torcida do Datafolha de julho de 2026 (antes, estimativas do autor de 2019–20: São Paulo 812, Flamengo 780, Palmeiras 695…).
   // Com a Taça Brasil de 1959/60 e o Robertão de 1967/68 (antes: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197,
   // Vasco 14). O título do Bahia em 1959 não conta: o Bahia não é acompanhado.
-  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 721, Corinthians: 599, Santos: 513, Internacional: 359, Grêmio: 340, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 201, Botafogo: 109, Vasco: 18, Athletico: -20 };
+  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 721, Corinthians: 599, Santos: 525, Internacional: 359, Grêmio: 340, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 201, Botafogo: 109, Vasco: 18, Athletico: -20 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));
@@ -240,4 +240,14 @@ test('contagem e ordenação por nome no empate', () => {
   assert.deepEqual(linha(r, 'Álamo').contagem, { titulos: 0, vices: 1, outras: 0 });
   const zero = fixture({ clubes: [['Zeta', 0, 0, 1], ['Álamo', 0, 0, 1]] });
   assert.deepEqual(calcularRanking(zero, configPadrao(zero), TUDO).map((l) => [l.clube, l.posicao]), [['Álamo', 1], ['Zeta', 1]]);
+});
+
+test('penta vale mais que tetra: Santos 1961–1965 no Brasileirão', () => {
+  const e = ev(configPadrao(base), (x) => x.clube === 'Santos' && x.comp === 'br' && x.tipo === 'campeao' && x.ano >= 1961 && x.ano <= 1965);
+  assert.deepEqual(e.map((x) => [x.ano, x.passo, x.mult]), [[1961, 1, 1], [1962, 2, 2], [1963, 3, 3], [1964, 4, 4], [1965, 5, 5]]);
+  // Acima do penta, o multiplicador do penta (penta ou mais).
+  const c = configPadrao(base);
+  c.sequencia.titulos = [2, 3, 4, 9];
+  const seis = gerarEventos(base, c).find((x) => x.clube === 'Santos' && x.comp === 'br' && x.ano === 1965 && x.tipo === 'campeao');
+  assert.equal(seis.mult, 9);
 });

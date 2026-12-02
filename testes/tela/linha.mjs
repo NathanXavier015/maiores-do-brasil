@@ -98,12 +98,12 @@ async function verificarTabela(browser, url) {
   assert.ok(rolagem.max > 0 && rolagem.esq >= rolagem.max - 1, `começa no último ano (${JSON.stringify(rolagem)})`);
 
   // Faixa de líderes e fatos.
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1961', 'Santos liderou de 1962 a 2002', 'São Paulo liderou de 2003 a 2025']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1961', 'Santos liderou de 1962 a 2003', 'São Paulo liderou de 2004 a 2025']);
   const fatos = await page.locator('#linha .ld-fato').allTextContents();
   assert.ok(fatos.length >= 2 && fatos.length <= 3, fatos.join(' | '));
-  assert.equal(fatos[0], 'Santos liderou 1962–2002');
+  assert.equal(fatos[0], 'Santos liderou 1962–2003');
   await page.locator('#linha .ld-seg').nth(1).hover();
-  assert.equal(await dica(page).innerText(), 'Santos liderou de 1962 a 2002', 'dica do trecho');
+  assert.equal(await dica(page).innerText(), 'Santos liderou de 1962 a 2003', 'dica do trecho');
 
   // Dica da célula.
   await tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2025"]').hover();

@@ -20,7 +20,7 @@ const COLOCACOES = {
   campeao: 'Campeão', vice: 'Vice', terceiro: '3º lugar', quarto: '4º lugar', semifinal: 'Semifinal',
   queda_b: 'Rebaixamento', queda_c: 'Rebaixamento para a Série C', fora: 'Temporada fora da Série A',
 };
-const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
+const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra', 'penta'];
 
 // Até uma casa decimal, no formato brasileiro; nunca "-0".
 export function formatarPontos(v) {
@@ -50,10 +50,10 @@ const classes = (...lista) => {
   return c ? ` class="${c}"` : '';
 };
 
-// Nome do multiplicador: "tri", "tetra+" nos títulos; "3ª temporada" nas temporadas fora da Série A.
+// Nome do multiplicador: "tri", "penta+" nos títulos; "3ª temporada" nas temporadas fora da Série A.
 function nomeDoPasso(e) {
   if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}ª temporada`;
-  return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
+  return SEQUENCIA[Math.min(e.passo, 5)] + (e.passo > 5 ? '+' : '');
 }
 
 // "12 × peso 3 × tri ×3 = 108", sem os fatores iguais a 1; sem nenhum fator, só o valor (nada de "2 = 2").

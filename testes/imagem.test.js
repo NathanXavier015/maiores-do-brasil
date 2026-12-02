@@ -37,7 +37,7 @@ test('ordem por impacto: competição desligada, pontos, peso, sequência, estad
     c.torcida.relevancia.Vasco = 2;
     c.torcida.relevancia.Santos = 1;
     c.estaduais.pontosPorTitulo = 3;
-    c.sequencia.titulos = [3, 4, 5];
+    c.sequencia.titulos = [3, 4, 5, 6];
     c.pesoHistorico.ligado = false;
     c.pontos.lib.campeao = 25;
     c.competicoes.mun = false;
@@ -46,7 +46,7 @@ test('ordem por impacto: competição desligada, pontos, peso, sequência, estad
     'Mundial não conta',
     'Campeão da Libertadores: 25 pts (padrão 15)',
     'Peso da época desligado',
-    'Bi, tri e tetra: ×3, ×4, ×5 (padrão ×2, ×3, ×4)',
+    'Bi, tri, tetra e penta: ×3, ×4, ×5, ×6 (padrão ×2, ×3, ×4, ×5)',
     'Título estadual: 3 pts (padrão 1)',
     'Relevância internacional alterada em 3 clubes',
   ]);

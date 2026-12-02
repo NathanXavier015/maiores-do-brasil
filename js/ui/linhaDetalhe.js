@@ -48,9 +48,9 @@ export function valoresExibidos(d) {
   return { antes, depois, variacao: alvo / 10, conquistas, reajuste, itens, grupos };
 }
 
-const SEQUENCIA = { 2: 'bi', 3: 'tri' };
+const SEQUENCIA = { 2: 'bi', 3: 'tri', 4: 'tetra' };
 function nomeDaSequencia(e) {
-  if (e.tipo === 'campeao') return SEQUENCIA[e.passo] ?? 'tetra ou mais';
+  if (e.tipo === 'campeao') return SEQUENCIA[e.passo] ?? 'penta ou mais';
   return `${Math.min(e.passo, 4)}ª${e.passo >= 4 ? ' ou mais' : ''} seguida`;
 }
 

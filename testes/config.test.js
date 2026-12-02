@@ -23,7 +23,7 @@ test('padrão igual à spec', () => {
     },
     competicoes: { br: true, lib: true, cb: true, sul: true, mun: true },
     pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: [3, 3, 2, 2, 1, 1, 1] },
-    sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4], quedas: [2, 3, 4] },
+    sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4] },
     estaduais: { ligado: true, pontosPorTitulo: 1 },
     torcida: { ligado: true, relevancia },
   });
@@ -106,13 +106,21 @@ test('chaves desconhecidas em d são ignoradas', () => {
   assert.equal('foo' in r.cfg, false);
 });
 
-test('multiplicadores de sequência têm sempre 3 números', () => {
+test('multiplicadores de sequência: títulos com 4 (bi, tri, tetra, penta+), quedas com 3', () => {
   const m = (s) => mesclarConfig({ sequencia: s }, base).sequencia;
-  assert.deepEqual(m({ titulos: [5, 6, 7], quedas: [8, 9, 10] }), { ligado: true, alcance: 'titulos_quedas', titulos: [5, 6, 7], quedas: [8, 9, 10] });
-  for (const ruim of [[9], [1, 2], [1, 2, 3, 4], [1, 2, 'x'], [1, 2, NaN], 'abc', null]) {
-    assert.deepEqual(m({ titulos: ruim, quedas: ruim }).titulos, [2, 3, 4]);
+  assert.deepEqual(m({ titulos: [5, 6, 7, 8], quedas: [8, 9, 10] }), { ligado: true, alcance: 'titulos_quedas', titulos: [5, 6, 7, 8], quedas: [8, 9, 10] });
+  // Fórmula salva ou link de antes do penta: o "tetra ou mais" antigo vale também para o penta (mesmo resultado de antes).
+  assert.deepEqual(m({ titulos: [5, 6, 7] }).titulos, [5, 6, 7, 7]);
+  // O padrão antigo guardado no navegador vira o padrão novo, e a fórmula volta a ser igual à do autor.
+  assert.deepEqual(m({ titulos: [2, 3, 4] }).titulos, [2, 3, 4, 5]);
+  const antiga = configPadrao(base);
+  antiga.sequencia.titulos = [2, 3, 4];
+  assert.deepEqual(mesclarConfig(antiga, base), configPadrao(base));
+  for (const ruim of [[9], [1, 2], [1, 2, 3, 4, 5], [1, 2, 'x'], [1, 2, NaN, 4], 'abc', null]) {
+    assert.deepEqual(m({ titulos: ruim, quedas: ruim }).titulos, [2, 3, 4, 5]);
     assert.deepEqual(m({ titulos: ruim, quedas: ruim }).quedas, [2, 3, 4]);
   }
+  assert.deepEqual(m({ quedas: [1, 2, 3, 4] }).quedas, [2, 3, 4], 'quedas continuam com 3');
 });
 
 test('nome legado "Galo" vira Atlético-MG (nomeAtualDoClube)', () => {

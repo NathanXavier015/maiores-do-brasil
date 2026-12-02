@@ -59,7 +59,7 @@ export function diferencasFormula(cfg, padrao, base) {
   if (!sq.ligado) linhas.push('Bônus por sequência desligado');
   else {
     if (sq.alcance !== sqp.alcance) linhas.push(sq.alcance === 'titulos' ? 'Bônus por sequência só nos títulos' : 'Bônus por sequência também nos rebaixamentos');
-    if (!igual(sq.titulos, sqp.titulos)) linhas.push(`Bi, tri e tetra: ${mults(sq.titulos)} (padrão ${mults(sqp.titulos)})`);
+    if (!igual(sq.titulos, sqp.titulos)) linhas.push(`Bi, tri, tetra e penta: ${mults(sq.titulos)} (padrão ${mults(sqp.titulos)})`);
     if (sq.alcance === 'titulos_quedas' && !igual(sq.quedas, sqp.quedas)) {
       linhas.push(`Temporadas seguidas fora da Série A: ${mults(sq.quedas)} (padrão ${mults(sqp.quedas)})`);
     }
