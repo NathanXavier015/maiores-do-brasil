@@ -1,10 +1,11 @@
 // Nomes dos eventos em linguagem de torcedor ("Campeão Brasileiro", "Rebaixamento para a Série B"...).
-// Campeão do Brasileirão e do Mundial como o torcedor fala: "Campeão Brasileiro", "Campeão Mundial".
+// Brasileirão e Mundial como o torcedor fala: "Campeão Brasileiro", "Vice-campeão Brasileiro", "Campeão Mundial".
 const CAMPEAO = { br: 'Campeão Brasileiro', mun: 'Campeão Mundial' };
+const VICE = { br: 'Vice-campeão Brasileiro' };
 const NOME = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
 const ROTULO = {
   campeao: (c) => CAMPEAO[c] ?? `Campeão ${NOME[c]}`,
-  vice: (c) => `Vice ${NOME[c]}`,
+  vice: (c) => VICE[c] ?? `Vice ${NOME[c]}`,
   terceiro: (c) => `3º lugar ${NOME[c].replace(/^d/, 'n')}`,
   quarto: (c) => `4º lugar ${NOME[c].replace(/^d/, 'n')}`,
   semifinal: (c) => `Semifinal ${NOME[c]}`,

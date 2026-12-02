@@ -65,7 +65,7 @@ const DA = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Bras
 const NO = { br: 'no Brasileirão', lib: 'na Libertadores', cb: 'na Copa do Brasil', sul: 'na Sul-Americana', mun: 'no Mundial' };
 const CURTO = {
   campeao: (c) => NOME[c],
-  vice: (c) => `vice ${DA[c]}`,
+  vice: (c) => (c === 'br' ? 'vice-campeão brasileiro' : `vice ${DA[c]}`),
   terceiro: (c) => `3º ${NO[c]}`,
   quarto: (c) => `4º ${NO[c]}`,
   semifinal: (c) => `semifinal ${DA[c]}`,

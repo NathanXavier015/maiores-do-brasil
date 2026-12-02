@@ -6,7 +6,7 @@ import { formatarPontos } from './ui/tabela.js';
 const DA = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
 const FOI = { campeao: 'campeão', vice: 'vice', terceiro: '3º colocado', quarto: '4º colocado', semifinal: 'semifinalista' };
 const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
-const CAMPEAO = { br: 'campeão brasileiro', mun: 'campeão mundial' }; // como o torcedor fala
+const COMO_FALA = { campeao: { br: 'campeão brasileiro', mun: 'campeão mundial' }, vice: { br: 'vice-campeão brasileiro' } };
 
 // linhas: calcularRanking com a fórmula do autor (história toda). null se o líder não tiver resultado positivo.
 export function exemploComoFunciona(linhas) {
@@ -25,7 +25,7 @@ export function exemploComoFunciona(linhas) {
     partes.push(`vezes ${n(e.mult)} do bônus por sequência (foi o ${SEQUENCIA[Math.min(e.passo, 4)]})`);
     contas.push(n(e.mult));
   }
-  const resultado = e.tipo === 'campeao' && CAMPEAO[e.comp] ? CAMPEAO[e.comp] : `${FOI[e.tipo]} ${DA[e.comp]}`;
+  const resultado = COMO_FALA[e.tipo]?.[e.comp] ?? `${FOI[e.tipo]} ${DA[e.comp]}`;
   let frase = `Exemplo: o ${lider.clube} foi ${resultado} em ${e.ano}. Na fórmula do autor, ${oQue} vale ${n(e.base)} pontos`;
   if (partes.length) frase += `, ${partes.join(' e ')}: ${contas.join(' × ')} = ${n(e.pontos)} pontos`;
   return `${frase}.`;
