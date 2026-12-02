@@ -82,8 +82,6 @@ test('momentos decisivos', () => {
     const a = analise(clube);
     assert.ok(a.momentos.length <= 5);
     for (const m of a.momentos) {
-      // Empate não é subida: sem ganho de posição, só vale se a distância encurtou.
-      if (m.para >= m.de) assert.ok(m.distanciaDepois < m.distanciaAntes, `${clube} ${m.ano}`);
       // Só anos em que o clube conquistou algo.
       assert.ok(m.conquistas.length > 0, `${clube} ${m.ano}`);
       assert.notEqual(m.alvo, clube);
@@ -96,12 +94,38 @@ test('momentos decisivos', () => {
 // muda quando dados de outros clubes deslocam as posições (como a Taça Brasil de 1959/60 fez com o Atlético-MG).
 test('momentos decisivos: as conquistas que mais valeram, não as que mais mexeram na posição', () => {
   const galo = analise('Atlético-MG').momentos;
-  assert.deepEqual(galo.map((m) => m.ano), [2021, 2013, 1971, 1992, 2014]);
+  assert.deepEqual(galo.map((m) => m.ano), [2021, 2013, 1971, 1997, 1992]);
   assert.ok(!galo.some((m) => m.conquistas.every((c) => /lugar/.test(c))), 'sem 3º ou 4º lugar sozinho');
   for (const clube of CLUBES) {
     const pts = analise(clube).momentos.map((m) => m.pontosNaEpoca);
     assert.deepEqual(pts, [...pts].sort((x, y) => y - x), `${clube}: em ordem de pontos na época`);
   }
+});
+
+// Decisão do autor: momento decisivo é título ou vice. Um 3º/4º lugar ou uma semifinal nunca vira momento, nem
+// aparece no título de um momento (o torcedor não quer ver "4º lugar no Brasileirão" entre os grandes momentos).
+test('momentos decisivos só com títulos e vices, em todos os clubes e fórmulas', () => {
+  const soMenores = configPadrao(base); // fórmula em que 3º/4º e semifinal valem muito mais que título
+  for (const comp of Object.keys(soMenores.pontos)) {
+    for (const tipo of Object.keys(soMenores.pontos[comp])) {
+      soMenores.pontos[comp][tipo] = ['campeao', 'vice'].includes(tipo) ? 1 : 50;
+    }
+  }
+  for (const c of [cfg, soMenores]) {
+    for (const clube of CLUBES) {
+      const momentos = analisarTime(base, c, clube).momentos;
+      assert.equal(momentos.length, 5, `${clube}: todos os clubes têm ao menos 5 anos com título ou vice`);
+      for (const m of momentos) {
+        assert.ok(m.conquistas.length > 0, `${clube} ${m.ano}`);
+        for (const t of m.conquistas) assert.match(t, /^(Campeão|Vice) /, `${clube} ${m.ano}: ${t}`);
+      }
+    }
+  }
+  // Título no mesmo ano de um 4º lugar: o momento fala só do título.
+  const sp1993 = analise('São Paulo').momentos.find((m) => m.ano === 1993);
+  assert.deepEqual(sp1993.conquistas, ['Campeão da Libertadores', 'Campeão do Mundial']);
+  // Título que não mudou a posição também é momento (Athletico 2001: seguiu em 13º).
+  assert.ok(analise('Athletico').momentos.some((m) => m.ano === 2001));
 });
 
 test('empate em 1º no primeiro ano não é subida', () => {

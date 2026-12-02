@@ -84,24 +84,26 @@ const somaPontos = (eventos) => eventos.reduce((s, e) => s + e.pontos, 0);
 
 // distanciaAntes/distanciaDepois: pontos "na época" (linha do tempo) entre o clube e o alvo, em N−1 e em N;
 // negativa = o clube estava à frente do alvo. pontosNaEpoca: o que os resultados do ano N valiam naquele ano.
-// Ordem: as conquistas que valeram mais pontos na época; empate desfeito pelas posições ganhas e pela distância
-// encurtada. Só entram anos em que o clube subiu ou encurtou a distância para o clube logo acima.
+// Momento decisivo é ano com título ou vice (decisão do autor): 3º/4º lugar e semifinal nunca viram momento nem
+// entram no título dele. Ordem: o que o ano valeu na época (os pontos mostrados); empate desfeito pelas posições
+// ganhas e pela distância encurtada para o clube logo acima. Título que não mudou a posição também entra.
+const PRINCIPAIS = ['campeao', 'vice'];
 function momentosDe(lista, clube) {
   const momentos = [];
   for (const p of lista) {
-    const ganhos = p.eventos.filter((e) => e.pontos > 0);
-    if (!ganhos.length) continue;
+    const principais = p.eventos.filter((e) => e.pontos > 0 && PRINCIPAIS.includes(e.tipo))
+      .sort((a, b) => PRINCIPAIS.indexOf(a.tipo) - PRINCIPAIS.indexOf(b.tipo));
+    if (!principais.length) continue;
     const alvo = alvoDe(p.antes, clube);
     if (!alvo) continue;
     const distanciaAntes = alvo.total - p.de.total;
     const distanciaDepois = p.depois.find((l) => l.clube === alvo.clube).total - p.para.total;
     const ganho = p.de.posicao - p.para.posicao;
     const reducao = distanciaAntes - distanciaDepois;
-    if (ganho < 0 || (ganho === 0 && reducao <= 0)) continue;
     momentos.push({
       ano: p.ano,
-      conquistas: ganhos.map((e) => rotuloEvento(e)),
-      comps: unicos(ganhos.map((e) => e.comp)),
+      conquistas: principais.map((e) => rotuloEvento(e)),
+      comps: unicos(principais.map((e) => e.comp)),
       pontosNaEpoca: somaPontos(p.eventos),
       de: p.de.posicao,
       para: p.para.posicao,
