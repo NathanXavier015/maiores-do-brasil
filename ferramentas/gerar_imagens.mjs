@@ -40,7 +40,7 @@ body { width: 1200px; height: 630px; overflow: hidden; font-family: "Barlow", sa
 .txt { position: absolute; left: 72px; top: 64px; width: 640px; }
 .kicker { font-family: "Barlow Condensed"; font-weight: 700; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: #8FE8B2; }
 h1 { font-family: "Barlow Condensed"; font-weight: 800; font-size: 132px; line-height: .88; text-transform: uppercase; margin-top: 14px; letter-spacing: -.01em; white-space: nowrap; }
-h1 em { font-style: normal; color: #E9C254; display: block; }
+h1 em { font-style: normal; color: #E9C254; }
 p { font-size: 30px; line-height: 1.3; font-weight: 500; color: rgba(244,248,243,.86); margin-top: 26px; width: 560px; }
 .url { position: absolute; left: 72px; bottom: 46px; font-family: "Barlow Condensed"; font-weight: 700; font-size: 26px; letter-spacing: .04em; color: rgba(244,248,243,.62); }
 .podio { position: absolute; right: 64px; bottom: 0; display: flex; align-items: flex-end; gap: 14px; }
@@ -52,7 +52,7 @@ p { font-size: 30px; line-height: 1.3; font-weight: 500; color: rgba(244,248,243
 .estrela { position: absolute; top: -96px; left: 50%; transform: translateX(-50%); width: 76px; height: 76px; }
 </style></head><body><div class="grade"></div>
 <div class="txt"><div class="kicker">Ranking histórico do futebol</div>
-<h1>Os maiores <em>do Brasil</em></h1>
+<h1>Os maiores<br>do <em>Brasil</em></h1>
 <p>Quem é o maior clube do país? Monte o ranking com a sua fórmula e compartilhe.</p></div>
 <div class="url">nathanxavier015.github.io/maiores-do-brasil</div>
 <div class="podio">

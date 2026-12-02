@@ -235,28 +235,32 @@ function variacao(ctx, d, xDir, y, tam) {
   triangulo(ctx, xDir - larg - t - 6, y - tam * 0.12, t, d > 0);
 }
 
+// Trecho em branco seguido de "BRASIL" em dourado, centralizados juntos na linha de base `base` (fonte já escolhida).
+export function marcaEmCores(ctx, branco, cx, base) {
+  const x = cx - (ctx.measureText(branco).width + ctx.measureText('BRASIL').width) / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COR.texto;
+  ctx.fillText(branco, x, base);
+  ctx.fillStyle = COR.ouro;
+  ctx.fillText('BRASIL', x + ctx.measureText(branco).width, base);
+}
+
+// Marca "OS MAIORES DO BRASIL", com só "BRASIL" em dourado (como no título do site).
 function marca(ctx, w, y, layout) {
   ctx.textBaseline = 'alphabetic';
   if (layout.marcaEmDuasLinhas) {
     escrever(ctx, 'OS MAIORES', w / 2, y + layout.marca * 0.8, { peso: 800, max: layout.marca, min: 60, largura: w - 160, alinhar: 'center' });
-    escrever(ctx, 'DO BRASIL', w / 2, y + layout.marca * 1.62, { peso: 800, max: layout.marca, min: 60, largura: w - 160, alinhar: 'center', cor: COR.ouro });
+    marcaEmCores(ctx, 'DO ', w / 2, y + layout.marca * 1.62);
     return y + layout.marca * 1.7;
   }
-  // Uma linha: "OS MAIORES" branco + "DO BRASIL" dourado, centralizados juntos.
   let tam = layout.marca;
   const largura = () => {
     ctx.font = fonte(800, tam);
-    return ctx.measureText('OS MAIORES ').width + ctx.measureText('DO BRASIL').width;
+    return ctx.measureText('OS MAIORES DO BRASIL').width;
   };
   while (tam > 60 && largura() > w - 150) tam -= 2;
-  const total = largura();
-  const x = (w - total) / 2;
-  const base = y + tam * 0.8;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = COR.texto;
-  ctx.fillText('OS MAIORES ', x, base);
-  ctx.fillStyle = COR.ouro;
-  ctx.fillText('DO BRASIL', x + ctx.measureText('OS MAIORES ').width, base);
+  largura();
+  marcaEmCores(ctx, 'OS MAIORES DO ', w / 2, y + tam * 0.8);
   return y + tam * 0.9;
 }
 
