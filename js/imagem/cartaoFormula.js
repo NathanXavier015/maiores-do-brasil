@@ -1,7 +1,7 @@
 // Imagem "Minha fórmula" (Canvas 2D), par da imagem do ranking: mesma identidade (verde, dourado, Barlow).
 // Conteúdo de dadosDoCartaoFormula (js/imagem/formula.js): a conta em palavras e fichas, um exemplo do ranking,
 // os parâmetros (alterados em dourado, com um ponto) e o rodapé. Nenhum texto passa da largura: encolhe e corta.
-import { FORMATOS, COR, COND, CORPO, ENDERECO_PADRAO, fonte, carregarFontes, carregarImagem, encaixar, escrever, retangulo, fundo, escudo, rodape, linhaMeta, rotuloFormula } from './cartao.js';
+import { FORMATOS, COR, COND, CORPO, ENDERECO_PADRAO, fonte, carregarFontes, carregarImagem, encaixar, escrever, retangulo, fundo, escudo, rodape, linhaMeta, rotuloFormula, marcaEmCores } from './cartao.js';
 import { enderecoDoSite } from './resumo.js';
 import { dadosDoCartaoFormula } from './formula.js';
 
@@ -411,13 +411,7 @@ export async function gerarImagemFormula({ linhas, base, cfg, padrao, nomeCfg, l
   // Cabeçalho: marca, título e o nome da fórmula.
   let y = chave === 'story' ? 92 : 62;
   ctx.font = fonte(800, l.marca);
-  const wMarca = ctx.measureText('OS MAIORES DO BRASIL').width;
-  const xMarca = (f.w - wMarca) / 2;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = COR.texto;
-  ctx.fillText('OS MAIORES ', xMarca, y + l.marca * 0.8);
-  ctx.fillStyle = COR.ouro;
-  ctx.fillText('DO BRASIL', xMarca + ctx.measureText('OS MAIORES ').width, y + l.marca * 0.8);
+  marcaEmCores(ctx, 'OS MAIORES DO ', f.w / 2, y + l.marca * 0.8);
   y += l.marca + 4;
   escrever(ctx, d.titulo.toUpperCase(), f.w / 2, y + l.titulo * 0.82, { peso: 800, max: l.titulo, min: 60, largura: f.w - 2 * l.m, alinhar: 'center' });
   y += l.titulo * 0.9 + (chave === 'story' ? 52 : 40);
