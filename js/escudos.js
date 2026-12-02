@@ -2,6 +2,21 @@
 
 // Competições com logo em img/competicoes/: chave da competição -> nome do arquivo (.svg ou .png).
 export const LOGOS_DISPONIVEIS = { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png', mun: 'mun.png' };
+// Versões leves (WebP, 64 px de altura) dos logos para a página, onde aparecem com 18 px de altura; os originais
+// ficam para as imagens de compartilhar. Geradas por ferramentas/gerar_miniaturas.mjs.
+export const LOGOS_LEVES = { br: 'p/br.webp', lib: 'p/lib.webp', cb: 'p/cb.webp', sul: 'p/sul.webp', mun: 'p/mun.webp' };
+// Escudos grandes demais para a tabela (os PNG): versão de 128 px de largura (nítida até
+// 40 px na tela em 3×).
+// Largura de cada logo leve com 64 px de altura: com width e height no <img>, o espaço fica reservado antes de a imagem chegar.
+const LARGURA_LEVE_64 = { br: 55, lib: 82, cb: 113, sul: 80, mun: 25 };
+export const ESCUDOS_LEVES = { 'cor.png': 'p/cor.webp', 'san.png': 'p/san.webp' };
+const MAIOR_LEVE = 40;
+
+// Endereço do escudo para a página: a versão leve, se houver e o escudo for pequeno; senão, o original.
+export function srcEscudo(arquivo, tamanho = 30) {
+  const leve = tamanho <= MAIOR_LEVE && Object.hasOwn(ESCUDOS_LEVES, arquivo) ? ESCUDOS_LEVES[arquivo] : arquivo;
+  return `img/escudos/${leve}`;
+}
 
 export const SELOS = {
   br: { sigla: 'BR', nome: 'Brasileirão', cor: '#1F7A3E' },
@@ -19,7 +34,7 @@ export const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => E
 export function htmlEscudo(clube, tamanho = 30) {
   const altura = Math.round(tamanho * 1.15);
   if (clube.escudo) {
-    return `<img class="escudo" src="img/escudos/${escaparHtml(clube.escudo)}" alt="" width="${tamanho}" height="${altura}">`;
+    return `<img class="escudo" src="${escaparHtml(srcEscudo(clube.escudo, tamanho))}" alt="" width="${tamanho}" height="${altura}">`;
   }
   const c1 = escaparHtml(clube.cor1);
   const c2 = escaparHtml(clube.cor2);
@@ -33,9 +48,11 @@ export function htmlEscudo(clube, tamanho = 30) {
 
 export function htmlSelo(comp) {
   const s = SELOS[comp];
-  const arquivo = Object.hasOwn(LOGOS_DISPONIVEIS, comp) ? LOGOS_DISPONIVEIS[comp] : '';
+  const tem = Object.hasOwn(LOGOS_DISPONIVEIS, comp);
+  const arquivo = tem ? (Object.hasOwn(LOGOS_LEVES, comp) ? LOGOS_LEVES[comp] : LOGOS_DISPONIVEIS[comp]) : '';
   if (arquivo) {
-    return `<img class="selo-logo" src="img/competicoes/${escaparHtml(arquivo)}" alt="${s.sigla}" title="${s.nome}" height="18">`;
+    const largura = Object.hasOwn(LARGURA_LEVE_64, comp) ? ` width="${Math.round((LARGURA_LEVE_64[comp] * 18) / 64)}"` : '';
+    return `<img class="selo-logo" src="img/competicoes/${escaparHtml(arquivo)}" alt="${s.sigla}" title="${s.nome}"${largura} height="18">`;
   }
   return `<span class="chip" style="background:${s.cor}" title="${s.nome}">${s.sigla}</span>`;
 }

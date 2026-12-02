@@ -22,8 +22,8 @@ test('13 linhas na ordem do último ano, uma célula por ano', () => {
   const h = html(tudo);
   const linhas = [...h.matchAll(/<tr data-clube="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(linhas, tudo.porAno.at(-1).map((l) => l.clube));
-  assert.equal(contar(h, /<th [^>]*data-ano="/g), 65);
-  assert.equal(contar(h, /<td [^>]*data-ano="/g), 65 * 13);
+  assert.equal(contar(h, /<th [^>]*data-ano="/g), 67);
+  assert.equal(contar(h, /<td [^>]*data-ano="/g), 67 * 13);
   assert.ok(!h.includes('NaN') && !h.includes('undefined'));
 });
 

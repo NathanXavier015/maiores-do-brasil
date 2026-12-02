@@ -1,4 +1,4 @@
-// Painel "Sua fórmula": pontos por competição, peso histórico, sequência, estaduais e torcida.
+// Painel "Sua fórmula": pontos por competição, peso da época, bônus por sequência, estaduais e torcida.
 import { htmlSelo, SELOS, escaparHtml } from '../escudos.js';
 import { configPadrao, mesclarConfig } from '../config.js';
 import { numeroDeBlocos, rotuloBloco } from '../periodos.js';
@@ -6,14 +6,14 @@ import { numeroDeBlocos, rotuloBloco } from '../periodos.js';
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const POSICOES = {
   br: [['campeao', 'Campeão'], ['vice', 'Vice'], ['terceiro', '3º lugar'], ['quarto', '4º lugar'],
-    ['queda_b', 'Queda para a Série B'], ['queda_c', 'Queda para a Série C']],
+    ['queda_b', 'Rebaixamento para a Série B'], ['queda_c', 'Rebaixamento para a Série C']],
   lib: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   cb: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   mun: [['campeao', 'Campeão']],
 };
 const MULT_TITULOS = ['Bicampeão ×', 'Tricampeão ×', 'Tetra ou mais ×'];
-const MULT_QUEDAS = ['2º ano sem subir ×', '3º ano ×', '4º ano ou mais ×'];
+const MULT_QUEDAS = ['2ª temporada fora ×', '3ª temporada fora ×', '4ª ou mais ×'];
 const SECAO_INICIAL = 'pontos';
 
 // Objeto que guarda o campo: "pontos.br" → cfg.pontos.br. A chave (posição, índice ou clube) fica à parte.
@@ -56,20 +56,21 @@ function montarHtml(cfg, base, abertas) {
 
   const ph = cfg.pesoHistorico;
   const blocos = numeroDeBlocos(base.primeiroAno, base.ultimoAno);
-  const peso = chave('pesoHistorico', 'ligado', 'Usar peso histórico') + (ph.ligado
-    ? segmentos('pesoHistorico', 'alcance', 'Alcance do peso', [['titulos_quedas', 'Só títulos e quedas'], ['tudo', 'Todas as colocações']])
+  const peso = '<p class="hint" data-ajuda="peso">Resultados recentes valem mais: os pontos de cada resultado são multiplicados pelo peso do período de 10 anos em que ele aconteceu (só em títulos e rebaixamentos, ou em todas as colocações).</p>'
+    + chave('pesoHistorico', 'ligado', 'Usar peso da época') + (ph.ligado
+    ? segmentos('pesoHistorico', 'alcance', 'Alcance do peso', [['titulos_quedas', 'Só títulos e rebaixamentos'], ['tudo', 'Todas as colocações']])
       + `<div class="grid2">${Array.from({ length: blocos }, (_, i) => num('pesoHistorico.pesos', i, rotuloBloco(i, base.ultimoAno))).join('')}</div>`
     : '');
 
   const sq = cfg.sequencia;
   const multQuedas = sq.ligado && sq.alcance === 'titulos_quedas';
-  const avisoFora = `<p class="hint" data-aviso="fora">Cada ano a mais fora da Série A, sem subir, também tira os pontos da queda para a Série B${
-    multQuedas ? ', multiplicados pelo ano da sequência.' : `${cfg.pesoHistorico.ligado ? ' (× peso)' : ''}, sem multiplicador.`}</p>`;
-  const sequencia = chave('sequencia', 'ligado', 'Bonificar sequências') + avisoFora + (sq.ligado
+  const avisoFora = `<p class="hint" data-aviso="fora">Cada temporada a mais fora da Série A, sem subir, também tira os pontos do rebaixamento para a Série B${
+    multQuedas ? ', multiplicados pela temporada da sequência.' : `${cfg.pesoHistorico.ligado ? ' (× peso da época)' : ''}, sem multiplicador.`}</p>`;
+  const sequencia = chave('sequencia', 'ligado', 'Usar bônus por sequência') + avisoFora + (sq.ligado
     ? segmentos('sequencia', 'alcance', 'Alcance da sequência', [['titulos', 'Só títulos'], ['titulos_quedas', 'Títulos e rebaixamentos']])
       + `<div class="grid2">${subtitulo('Títulos seguidos')}${MULT_TITULOS.map((r, i) => num('sequencia.titulos', i, r)).join('')}`
       + (sq.alcance === 'titulos_quedas'
-        ? subtitulo('Anos seguidos na Série B') + MULT_QUEDAS.map((r, i) => num('sequencia.quedas', i, r)).join('')
+        ? subtitulo('Temporadas seguidas fora da Série A') + MULT_QUEDAS.map((r, i) => num('sequencia.quedas', i, r)).join('')
         : '')
       + '</div>'
     : '');
@@ -86,7 +87,7 @@ function montarHtml(cfg, base, abertas) {
 
   return '<p class="hint">Mude qualquer valor e o ranking se refaz na hora.</p>'
     + secao('pontos', 'Pontos por competição', pontos)
-    + secao('peso', 'Peso histórico', peso)
+    + secao('peso', 'Peso da época', peso)
     + secao('sequencia', 'Bônus por sequência', sequencia)
     + secao('estaduais', 'Estaduais', estaduais)
     + secao('torcida', 'Torcida e relevância internacional', torcida)

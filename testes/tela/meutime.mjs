@@ -42,12 +42,16 @@ async function verificarFluxo(browser, url) {
   assert.equal(await page.locator('tr.row.meu').count(), 1);
 
   await page.locator('#aba-linha').click();
+  // O código da Linha do tempo chega na primeira abertura da aba.
+  await page.locator('#linha button[data-tp-clube="Atlético-MG"][aria-pressed="true"]').waitFor();
   assert.equal(await page.locator('#linha button[data-tp-clube="Atlético-MG"][aria-pressed="true"]').count(), 1, 'Atlético-MG entra nos destaques padrão');
 
   await page.reload();
   await page.locator('#abas').waitFor();
   await page.locator('#aba-meu-time').waitFor();
   assert.deepEqual(await nomesAbas(page), ['Ranking', 'Linha do tempo', 'Meu time'], 'continua depois de recarregar');
+  assert.equal(await page.locator('#aba-linha').getAttribute('aria-selected'), 'true', 'recarregar mantém a aba');
+  await page.locator('#aba-ranking').click();
 
   await controle(page).click();
   await dialogo(page).getByRole('button', { name: 'Remover' }).click();
@@ -173,7 +177,7 @@ async function verificarAnalise(browser, url) {
   assert.match(await m1971.locator('.mt-mom-num small').innerText(), /^\+36 pts na época$/, 'Atlético-MG 1971: +36 pts na época');
   const numeros = await painelMt(page).locator('[data-secao="momentos"] .mt-mom-num small, [data-secao="dificeis"] .mt-mom-num small').allInnerTexts();
   for (const n of numeros) assert.match(n, /pts na época$/, `todo número dos momentos diz "na época" (${n})`);
-  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso histórico/, 'era de ouro sem peso histórico');
+  assert.match(await painelMt(page).locator('[data-secao="era"]').innerText(), /contando todos os anos com o mesmo peso[\s\S]*pts na sua fórmula, sem peso da época/, 'era de ouro sem peso histórico');
   await semLixo(page);
 
   // Campeão do Brasileirão = 50: a análise acompanha a tabela.
@@ -261,7 +265,7 @@ async function verificarFiltroIgnorado(browser, url) {
   await escolher(page, 'Atlético-MG');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
   assert.equal(await primeiro(), 'São Paulo', 'no Meu time os cartões mostram o ranking geral');
-  assert.match(await page.locator('.card.p1 .big').innerText(), /812/);
+  assert.match(await page.locator('.card.p1 .big').innerText(), /797/);
   await page.locator('#aba-ranking').click();
   assert.equal(await page.locator('.pill[data-comp="lib"]').getAttribute('aria-pressed'), 'true', 'filtro lembrado no Ranking');
   assert.notEqual(await primeiro(), 'São Paulo');
@@ -295,10 +299,10 @@ async function verificarEvolucao(browser, url) {
   assert.ok(anos >= 60, `um ano por opção (${anos})`);
   assert.equal(await evo(page).locator('g.evo-ano').count(), anos, 'um grupo por ano da base');
   assert.match(await evo(page).locator('.evo-intro').textContent(), /pontos na época.*Clique num ano para ver o que mudou/);
-  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1961 a \d{4}: de 55 a [\d.]+ pts; maior ganho em 2021, \+59/);
+  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1959 a \d{4}: de 54 a [\d.]+ pts; maior ganho em 2021, \+59/);
   assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
   assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
-    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso histórico tirou 24 pts ao longo do período']);
+    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso da época tirou 24 pts ao longo do período']);
 
   // Período: "Esta década" mostra só 2021 em diante; a contagem continua acumulada (o último total não muda).
   const fim = await evo(page).locator('.evo-fim').first().textContent();
@@ -315,7 +319,7 @@ async function verificarEvolucao(browser, url) {
   await dicaEvo(page).waitFor();
   const dica = await dicaEvo(page).innerText();
   assert.match(dica, /1971/);
-  assert.match(dica, /95 pts/);
+  assert.match(dica, /94 pts/);
   assert.match(dica, /\+36/);
   assert.match(dica, /Campeão do Brasileirão/);
   await page.mouse.move(5, 5);
@@ -344,15 +348,15 @@ async function verificarEvolucao(browser, url) {
   assert.equal(await anoMarcado(page), '1972');
   await dicaEvo(page).waitFor();
   assert.match(await dicaEvo(page).innerText(), /1972[\s\S]*Enter mostra o que mudou/);
-  assert.match(await evo(page).locator('.evo-anuncio').textContent(), /^1972: 95 pts/);
+  assert.match(await evo(page).locator('.evo-anuncio').textContent(), /^1972: 94 pts/);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await anoMarcado(page), '1970');
   await page.keyboard.press('Home');
-  assert.equal(await anoMarcado(page), '1961');
+  assert.equal(await anoMarcado(page), '1959');
   await page.keyboard.press('End');
   const ultimo = await anoMarcado(page);
-  assert.equal(ultimo, String(1960 + anos));
+  assert.equal(ultimo, String(1958 + anos));
   await page.keyboard.press('Enter');
   await painelEvo(page).waitFor();
   assert.match(await painelEvo(page).locator('h3').textContent(), new RegExp(`Atlético-MG em ${ultimo}`));

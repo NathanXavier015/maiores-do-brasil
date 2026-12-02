@@ -2,8 +2,9 @@
 // (abre o diálogo da imagem; o "Copiar link" de lá volta para copiarLink(), daqui).
 import { escaparHtml } from '../escudos.js';
 
-const PADRAO = 'Padrão do autor';
-const local = { formAberto: false, nome: '', link: null, el: null, ctx: null };
+const PADRAO = 'Fórmula do autor (padrão)';
+// maisAberto: no celular, "Minhas fórmulas…" e "Salvar fórmula" ficam atrás do botão ⋯ (no desktop aparecem sempre).
+const local = { formAberto: false, maisAberto: false, nome: '', link: null, el: null, ctx: null };
 
 function selecionarTudo(el) {
   const campo = el.querySelector('input[data-acao="link-manual"]');
@@ -40,12 +41,16 @@ export function renderAcoes(el, ctx) {
   if (local.link) local.link = ctx.montarLink();
   const selecionado = ctx.nomeCfg === PADRAO ? '__padrao' : (ctx.salvaAtual ? `n:${ctx.salvaAtual}` : '');
   const opcao = (valor, texto) => `<option value="${escaparHtml(valor)}"${valor === selecionado ? ' selected' : ''}>${escaparHtml(texto)}</option>`;
-  el.innerHTML = '<label class="vh" for="sel-formulas">Minhas fórmulas…</label>'
+  const mais = local.maisAberto || local.formAberto;
+  el.innerHTML = '<button type="button" class="btn primary" data-acao="compartilhar" aria-haspopup="dialog">Compartilhar</button>'
+    + `<button type="button" class="btn fx-mais" data-acao="mais" aria-expanded="${mais}" aria-controls="fx-sec" aria-label="Minhas fórmulas e salvar">`
+    + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>'
+    + `<div class="fx-sec${mais ? ' aberto' : ''}" id="fx-sec">`
+    + '<label class="vh" for="sel-formulas">Minhas fórmulas…</label>'
     + '<select id="sel-formulas" class="btn" data-acao="selecionar">'
     + `<option value=""${selecionado === '' ? ' selected' : ''} disabled>Minhas fórmulas…</option>`
     + opcao('__padrao', PADRAO) + ctx.nomes.map((n) => opcao(`n:${n}`, n)).join('') + '</select>'
-    + '<button type="button" class="btn" data-acao="abrir-salvar">Salvar fórmula</button>'
-    + '<button type="button" class="btn primary" data-acao="compartilhar" aria-haspopup="dialog">Compartilhar</button>'
+    + '<button type="button" class="btn" data-acao="abrir-salvar">Salvar fórmula</button></div>'
     + (local.formAberto
       ? '<div class="fx-form"><label for="nome-formula">Nome da fórmula</label>'
         + `<input type="text" id="nome-formula" data-acao="nome" maxlength="40" value="${escaparHtml(local.nome)}">`
@@ -72,7 +77,11 @@ export function renderAcoes(el, ctx) {
     const b = e.target.closest('button');
     if (!b) return;
     const refazer = () => renderAcoes(el, ctx);
-    if (b.dataset.acao === 'abrir-salvar') {
+    if (b.dataset.acao === 'mais') {
+      local.maisAberto = !local.maisAberto;
+      refazer();
+      el.querySelector('button[data-acao="mais"]').focus();
+    } else if (b.dataset.acao === 'abrir-salvar') {
       local.formAberto = true;
       local.nome = ctx.sugerirNome();
       refazer();

@@ -1,4 +1,6 @@
 ﻿ano;campeao;vice;terceiro;quarto;rebaixados_serie_b;rebaixados_serie_c;fora_da_serie_a
+1959;;Santos;Grêmio;Vasco;;;
+1960;Palmeiras;;Fluminense;;;;
 1961;Santos;;;;;;
 1962;Santos;Botafogo;Internacional;;;;
 1963;Santos;;Grêmio;Botafogo;;;
@@ -6,7 +8,9 @@
 1965;Santos;Vasco;;Palmeiras;;;
 1966;Cruzeiro;Santos;;Fluminense;;;
 1967;Palmeiras;;Grêmio;Cruzeiro;;;
+1967;Palmeiras;;;;;;
 1968;Botafogo;;Cruzeiro;;;;
+1968;Santos;;;;;;
 1969;Palmeiras;Cruzeiro;Corinthians;Botafogo;;;
 1970;Fluminense;Palmeiras;Atlético-MG;Cruzeiro;;;
 1971;Atlético-MG;São Paulo;Botafogo;Corinthians;;;

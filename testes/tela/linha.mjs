@@ -85,10 +85,10 @@ async function verificarTabela(browser, url) {
   assert.equal(await page.locator('#linha [data-visao="tabela"]').getAttribute('aria-pressed'), 'true', 'tabela é a visão padrão');
   assert.equal(await grafico(page).count(), 0, 'linhas não desenhadas com a tabela aberta');
   assert.equal(await tabela(page).locator('tbody tr').count(), 13, '13 linhas');
-  assert.equal(await colunas(page).count(), 65, 'uma coluna por ano');
-  assert.equal((await celulas(page)).length, 13 * 65, '13 × 65 células');
+  assert.equal(await colunas(page).count(), 67, 'uma coluna por ano (1967 e 1968 com dois torneios, uma coluna cada)');
+  assert.equal((await celulas(page)).length, 13 * 67, '13 × 67 células');
   assert.deepEqual(await destacadosTabela(page), ['Flamengo', 'Palmeiras', 'São Paulo'], '3 primeiros destacados');
-  assert.deepEqual(await intervalo(page), [1961, 2025]);
+  assert.deepEqual(await intervalo(page), [1959, 2025]);
   assert.equal(await page.locator('#linha [data-preset="tudo"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await calculos(page), 1, 'calculada uma vez ao abrir a aba');
   assert.match(await page.locator('section.how').innerText(), /Linha do tempo[^.]*até aquele ano/, 'Como funciona explica a linha do tempo');
@@ -98,7 +98,7 @@ async function verificarTabela(browser, url) {
   assert.ok(rolagem.max > 0 && rolagem.esq >= rolagem.max - 1, `começa no último ano (${JSON.stringify(rolagem)})`);
 
   // Faixa de líderes e fatos.
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou em 1961', 'Santos liderou de 1962 a 2002', 'São Paulo liderou de 2003 a 2025']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1961', 'Santos liderou de 1962 a 2002', 'São Paulo liderou de 2003 a 2025']);
   const fatos = await page.locator('#linha .ld-fato').allTextContents();
   assert.ok(fatos.length >= 2 && fatos.length <= 3, fatos.join(' | '));
   assert.equal(fatos[0], 'Santos liderou 1962–2002');
@@ -123,7 +123,7 @@ async function verificarTabela(browser, url) {
   assert.equal(await colunas(page).count(), 5);
   assert.equal(await page.locator('#linha [data-preset="decada"]').getAttribute('aria-pressed'), 'true');
   await preset(page, 'tudo');
-  assert.deepEqual(await intervalo(page), [1961, 2025]);
+  assert.deepEqual(await intervalo(page), [1959, 2025]);
 
   // Período escolhido nos seletores, invertido: os anos são trocados.
   await page.selectOption('#linha [data-lt-periodo="de"]', '2019');
@@ -154,11 +154,11 @@ async function verificarTabela(browser, url) {
   assert.equal(await chaveTor.isChecked(), false, 'só dentro do período desliga a torcida');
   assert.notDeepEqual(await celulas(page), comEstaduais, 'contagem só no período muda as posições');
   assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
-  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2004.
+  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2005.
   await chaveEst.click();
   await chaveTor.click();
   assert.equal(await chaveEst.isChecked(), true);
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2005', 'São Paulo liderou de 2006 a 2019']);
   await chaveTor.click();
   // Voltar aos pontos acumulados devolve o que a fórmula diz (ligados).
   await page.locator('#linha [data-contagem="acumulada"]').click();
@@ -219,16 +219,16 @@ async function verificarTabela(browser, url) {
   assert.notDeepEqual(await celulas(page), antes, 'alguma célula muda com a fórmula');
   assert.equal(await calculos(page), n + 1, 'recalcula uma vez quando a fórmula muda');
 
-  // Toda a história (colunas estreitas): Home rola até 1961.
+  // Toda a história (colunas estreitas): Home rola até 1959.
   await preset(page, 'tudo');
   await caixaTabela.focus();
   await page.keyboard.press('Home');
   const visivel = await page.evaluate(() => {
     const c = document.querySelector('#linha .tp-caixa').getBoundingClientRect();
-    const th = document.querySelector('#linha th[data-ano="1961"]').getBoundingClientRect();
+    const th = document.querySelector('#linha th[data-ano="1959"]').getBoundingClientRect();
     return th.left >= c.left && th.right <= c.right;
   });
-  assert.equal(visivel, true, 'Home traz 1961 à vista');
+  assert.equal(visivel, true, 'Home traz 1959 à vista');
 
   // Competição sem eventos nos primeiros anos.
   await page.locator('.pill[data-comp="cb"]').click();
@@ -329,7 +329,7 @@ async function verificarCorrida(browser, url) {
   await visao(page, 'linhas');
   await grafico(page).waitFor();
 
-  assert.equal(await regua(page).getAttribute('min'), '1961', 'régua começa no primeiro ano');
+  assert.equal(await regua(page).getAttribute('min'), '1959', 'régua começa no primeiro ano');
   assert.equal(await regua(page).getAttribute('max'), '2025', 'régua termina no último ano');
   assert.deepEqual(await anos(page), { regua: 2025, rotulo: 2025, grafico: null }, 'régua no último ano, nada marcado');
   assert.equal(await page.locator('#linha .cr-linha').count(), 13, '13 barras');
@@ -464,6 +464,13 @@ function verificarCelular(largura) {
       const caixa = document.querySelector(s);
       return { pagina: document.documentElement.scrollWidth, conteudo: caixa.scrollWidth, caixa: caixa.clientWidth };
     }, seletor);
+    // Controle de contagem: caixa e botões (overflow:hidden esconderia o corte) cabem na largura da tela.
+    const seg = await page.locator('#linha .lt-seg').first().evaluate((e) => ({
+      caixa: e.getBoundingClientRect().right,
+      botoes: [...e.querySelectorAll('button')].map((b) => ({ direita: b.getBoundingClientRect().right, cortado: b.scrollWidth > b.clientWidth })),
+    }));
+    assert.ok(seg.caixa <= largura, `controle de contagem dentro da tela em ${largura}px (${JSON.stringify(seg)})`);
+    assert.ok(seg.botoes.every((b) => b.direita <= Math.min(seg.caixa, largura) + 0.5 && !b.cortado), `rótulos da contagem inteiros em ${largura}px (${JSON.stringify(seg)})`);
     const t = await medir('#linha .tp-caixa');
     assert.ok(t.pagina <= largura, `tabela: sem rolagem horizontal da página em ${largura}px (${JSON.stringify(t)})`);
     assert.ok(t.conteudo > t.caixa, `tabela rola dentro da caixa (${JSON.stringify(t)})`);
@@ -515,14 +522,15 @@ async function verificarToqueNaBorda(browser, url) {
   await caixa.evaluate((c) => { c.scrollLeft = 0; });
   await caixa.scrollIntoViewIfNeeded();
   const r = await caixa.boundingBox();
-  await page.touchscreen.tap(r.x + r.width - 20, r.y + r.height / 2);
+  // Entre duas posições (as linhas ficam a 40 px ou mais), longe dos pontos: o toque marca o ano sem abrir o detalhe.
+  await page.touchscreen.tap(r.x + r.width - 20, r.y + r.height / 2 + 20);
   await quadro(page).waitFor();
   assert.match(await quadro(page).innerText(), /Ano 19\d\d/, 'toque marca um ano');
   assert.equal(await rolagem(), 0, 'toque perto da borda não rola a caixa');
   await moverRegua(page, 2025);
   assert.ok(await rolagem() > 0, 'a régua leva o ano marcado à vista');
   await caixa.evaluate((c) => { c.scrollLeft = 0; });
-  await moverRegua(page, 1961);
+  await moverRegua(page, 1959);
   assert.equal(await rolagem(), 0, 'ano inicial já está à vista');
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -690,9 +698,10 @@ async function verificarDetalhe(browser, url) {
   assert.match(texto, /Campeão do Brasileirão/);
   assert.match(texto, /12 × peso 3 = 36/, 'conta do título na época');
   assert.match(texto, /Conquistas de 1971/i);
-  assert.match(texto, /Reajuste do peso histórico/i);
+  assert.match(texto, /Reajuste do peso da época/i);
   assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
-  assert.match(texto, /Subiu \d+ posiç(ão|ões): passou o /, 'quem passou');
+  // Com a torcida do Datafolha 2026, o Atlético-MG começa 1971 empatado em 9º (com Internacional e São Paulo).
+  assert.match(texto, /Estava empatado em 9º com [^;]+; subiu para 6º[\s\S]*passou o /, 'quem passou');
   assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
 
   // Fechar devolve o foco à tabela.
@@ -718,7 +727,8 @@ async function verificarDetalhe(browser, url) {
   assert.equal(await focoNoPainel(page), true);
   const t91 = await painel(page).innerText();
   assert.match(t91, /Atlético-MG em 1991/);
-  assert.match(t91, /Resultados de 1971 passaram para o bloco de peso 2/, 'virada de bloco explicada');
+  assert.match(t91, /Resultados de 1971 passaram para o peso 2/, 'mudança de peso explicada');
+  assert.match(t91, /foi ultrapassado pelo Fluminense/, 'ultrapassado "pelo", não "por o"');
   assert.match(t91, /Campeão do Brasileirão 1971\s*36 → 24 pts\s*−12/);
   assert.match(t91, /3º lugar no Brasileirão/);
   assert.match(t91, /Variação\s*−8 pts/);
@@ -727,7 +737,7 @@ async function verificarDetalhe(browser, url) {
   assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco volta à tabela depois do Esc');
 
   // Primeiro ano mostrado com extras ligados: a nota dos extras aparece.
-  await tabela(page).locator('tr[data-clube="Atlético-MG"] td[data-ano="1961"]').click();
+  await tabela(page).locator('tr[data-clube="Atlético-MG"] td[data-ano="1959"]').click();
   await painel(page).waitFor();
   assert.match(await painel(page).innerText(), /Estaduais \(50 pts\) e torcida \([\d.,]+ pts\) não têm ano/);
   // Período que não tem o ano fecha o painel.

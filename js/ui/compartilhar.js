@@ -1,8 +1,16 @@
 // Diálogo "Compartilhar": prévia das duas imagens (ranking e "Minha fórmula", story ou post), compartilhar as imagens,
 // baixar e copiar o link. As imagens são geradas ao abrir e ao trocar o formato; o clique só chama navigator.share
 // (que exige o gesto do usuário).
-import { gerarImagem } from '../imagem/cartao.js';
-import { gerarImagemFormula } from '../imagem/cartaoFormula.js';
+// O código das imagens (canvas) só é baixado na primeira abertura do diálogo.
+let modulosImagem = null;
+const imagens = () => {
+  modulosImagem ??= Promise.all([import('../imagem/cartao.js'), import('../imagem/cartaoFormula.js')])
+    .then(([c, f]) => ({ gerarImagem: c.gerarImagem, gerarImagemFormula: f.gerarImagemFormula }))
+    .catch((e) => { modulosImagem = null; throw e; });
+  return modulosImagem;
+};
+const gerarImagem = (dados) => imagens().then((m) => m.gerarImagem(dados));
+const gerarImagemFormula = (dados) => imagens().then((m) => m.gerarImagemFormula(dados));
 
 export const NOME_ARQUIVO = 'meu-ranking-maiores-do-brasil.png';
 export const NOME_ARQUIVO_FORMULA = 'minha-formula-maiores-do-brasil.png';

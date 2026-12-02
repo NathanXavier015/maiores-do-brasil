@@ -31,7 +31,7 @@ function conferir(d, rotulo) {
 }
 
 test('a decomposição fecha para todos os clubes em vários anos (inclui viradas de bloco)', () => {
-  for (const ano of [1961, 1962, 1971, 1981, 1986, 1991, 1994, 2003, 2013, 2025]) {
+  for (const ano of [1959, 1960, 1961, 1962, 1967, 1968, 1971, 1981, 1986, 1991, 1994, 2003, 2013, 2025]) {
     for (const clube of CLUBES) conferir(detalharAno(base, cfg, 'todas', {}, clube, ano), `${clube} ${ano}`);
   }
 });
@@ -60,6 +60,17 @@ test('Atlético-MG 1971: campeão do Brasileirão vale 12 × peso 3 = 36 na épo
   assert.equal(d.variacao, 36);
   assert.ok(d.depois.posicao < d.antes.posicao, 'o Atlético-MG sobe');
   assert.ok(d.passou.length > 0, 'e passa alguém');
+});
+
+test('Palmeiras 1967: dois títulos do Brasileirão, Taça Brasil e Robertão, cada um com o seu nome', () => {
+  const d = detalharAno(base, cfg, 'todas', {}, 'Palmeiras', 1967);
+  const titulos = d.conquistas.itens.filter((e) => e.comp === 'br' && e.tipo === 'campeao');
+  assert.deepEqual(titulos.map((e) => [e.rotulo, e.pontos, e.mult]),
+    [['Campeão do Brasileirão (Taça Brasil)', 36, 1], ['Campeão do Brasileirão (Robertão)', 36, 1]]);
+  const gremio = detalharAno(base, cfg, 'todas', {}, 'Grêmio', 1967).conquistas.itens.map((e) => e.rotulo);
+  assert.deepEqual(gremio, ['3º lugar no Brasileirão (Taça Brasil)']);
+  const outro = detalharAno(base, cfg, 'todas', {}, 'Palmeiras', 1969).conquistas.itens.map((e) => e.rotulo);
+  assert.deepEqual(outro, ['Campeão do Brasileirão'], 'nos outros anos, sem o nome do torneio');
 });
 
 test('Atlético-MG 1991: o título de 1971 passa para o bloco de peso 2 (−12)', () => {
@@ -142,17 +153,17 @@ test('só dentro do período: o ano anterior ao início não conta nada e o reaj
 });
 
 test('extras aparecem só no primeiro ano mostrado e quando ligados', () => {
-  const primeiro = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1961);
+  const primeiro = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1959);
   assert.equal(primeiro.primeiroDoPeriodo, true);
   assert.deepEqual(primeiro.extras, { estaduais: 50, torcida: primeiro.extras.torcida });
   assert.ok(primeiro.extras.torcida > 0);
-  assert.equal(primeiro.antes.total, primeiro.extras.estaduais + primeiro.extras.torcida, '1960: só os extras');
-  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1962).extras, null, 'depois do primeiro ano, não');
-  const sem = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, 'Atlético-MG', 1961);
+  assert.equal(primeiro.antes.total, primeiro.extras.estaduais + primeiro.extras.torcida, '1958: só os extras');
+  assert.equal(detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1960).extras, null, 'depois do primeiro ano, não');
+  const sem = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, 'Atlético-MG', 1959);
   assert.equal(sem.extras, null, 'desligados, não');
-  const so = detalharAno(base, cfg, 'todas', { incluirTorcida: false }, 'Atlético-MG', 1961);
+  const so = detalharAno(base, cfg, 'todas', { incluirTorcida: false }, 'Atlético-MG', 1959);
   assert.deepEqual(so.extras, { estaduais: 50, torcida: null });
-  const lib = detalharAno(base, cfg, 'lib', {}, 'Atlético-MG', 1961);
+  const lib = detalharAno(base, cfg, 'lib', {}, 'Atlético-MG', 1959);
   assert.equal(lib.extras, null, 'filtro de uma competição: extras não entram');
 });
 
@@ -203,14 +214,14 @@ test('todos empatados no ano anterior: sem "subiu/caiu" e sem listas', () => {
     assert.match(t, new RegExp(`Todos começaram empatados; terminou o ano em ${d.depois.posicao}º\\.`), clube);
     assert.doesNotMatch(t, /Caiu|Subiu|Manteve|passou|ultrapassado/, clube);
   }
-  // 1961 sem extras: antes de 1961 todos têm 0.
+  // 1959 (1º ano da base) sem extras: antes de 1959 todos têm 0.
   const semExtras = { incluirEstaduais: false, incluirTorcida: false };
-  assert.match(texto(detalharAno(base, cfg, 'todas', semExtras, 'Santos', 1961)), /Todos começaram empatados; terminou o ano em 1º\./);
+  assert.match(texto(detalharAno(base, cfg, 'todas', semExtras, 'Santos', 1959)), /Todos começaram empatados; terminou o ano em 1º\./);
 });
 
 test('posição dividida no ano anterior: "Estava empatado em Pº"', () => {
   let vistos = 0;
-  for (let ano = 1962; ano <= 2025; ano++) {
+  for (let ano = 1960; ano <= 2025; ano++) {
     for (const clube of CLUBES) {
       const d = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, clube, ano);
       if (d.todosEmpatadosAntes || !d.empatadosAntes.length) continue;
@@ -234,7 +245,7 @@ test('valores exibidos fecham a conta mesmo com fórmula fracionária', () => {
   assert.notEqual(r(cor.conquistas.total) + r(cor.reajuste.total), r(cor.variacao));
   const somaD = (lista) => lista.reduce((s, x) => s + Math.round(x * 10), 0);
   for (const clube of CLUBES) {
-    for (let ano = 1961; ano <= 2025; ano++) {
+    for (let ano = 1959; ano <= 2025; ano++) {
       for (const op of [{}, { de: 2001, desde: 2001 }]) {
         const d = detalharAno(base, frac, 'todas', op, clube, ano);
         if (!d) continue;

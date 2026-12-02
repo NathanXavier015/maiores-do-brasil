@@ -1,4 +1,5 @@
-// Cartões de destaque: pódio (ouro, prata, bronze) e quem mais subiu com a fórmula do usuário.
+// Cartões de destaque: pódio (ouro, prata, bronze) e quem mais subiu com a fórmula do usuário (ou, se ninguém subiu,
+// o 4º colocado e a distância para o 3º: a distância do líder já está no cartão do 2º).
 import { htmlEscudo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 
@@ -9,7 +10,7 @@ function contextoDoPodio(linha, base, visao) {
   const clube = base.clubes.get(linha.clube);
   if (visao.competicao === 'est') return clube.estaduais === 1 ? '1 título estadual' : `${clube.estaduais} títulos estaduais`;
   if (visao.competicao === 'tor') return `${formatarPontos(clube.torcida)} mi de torcedores`;
-  return `${titulos(linha)} no recorte`;
+  return `${titulos(linha)} nesta visão`;
 }
 
 function cartao(classe, rotulo, linha, base, numero, contexto) {
@@ -22,9 +23,10 @@ function cartao(classe, rotulo, linha, base, numero, contexto) {
   </div>`;
 }
 
-export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
+// opcoes.deAmigo: vendo a fórmula de um link ("esta fórmula", não "a sua").
+export function renderCartoes(el, linhas, linhasPadrao, base, visao, opcoes = {}) {
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
-  const [a, b, c] = linhas;
+  const [a, b, c, d] = linhas;
   const vantagem = a && b ? a.total - b.total : 0;
 
   let subiu = null;
@@ -40,8 +42,8 @@ export function renderCartoes(el, linhas, linhasPadrao, base, visao) {
     cartao('p2', '2º lugar', b, base, pts(b), b ? `${formatarPontos(vantagem)} pts atrás do líder` : ''),
     cartao('p3', '3º lugar', c, base, pts(c), c ? contextoDoPodio(c, base, visao) : ''),
     subiu
-      ? cartao('mv', 'Quem mais subiu com a sua fórmula', subiu, base, `+${melhor}`,
+      ? cartao('mv', `Quem mais subiu com ${opcoes.deAmigo ? 'esta' : 'a sua'} fórmula`, subiu, base, `+${melhor}`,
         `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)
-      : cartao('mv', 'Distância do 1º para o 2º', a, base, `+${formatarPontos(vantagem)}`, 'pontos de vantagem do líder'),
+      : cartao('mv', '4º lugar', d, base, pts(d), d && c ? `${formatarPontos(c.total - d.total)} pts atrás do 3º` : ''),
   ].join('');
 }

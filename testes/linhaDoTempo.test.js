@@ -24,10 +24,10 @@ test('último ano igual ao ranking atual', () => {
 
 test('anos completos', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base));
-  assert.equal(lt.anos[0], 1961);
+  assert.equal(lt.anos[0], 1959);
   assert.equal(lt.anos.at(-1), 2025);
-  assert.equal(lt.anos.length, 65);
-  assert.equal(lt.porAno.length, 65);
+  assert.equal(lt.anos.length, 67, 'um ano só por temporada, mesmo com duas linhas em 1967 e 1968');
+  assert.equal(lt.porAno.length, 67);
   for (const r of lt.porAno) assert.equal(r.length, 13);
 });
 
@@ -69,7 +69,7 @@ test('competição sem eventos ainda', () => {
 test('serieDoClube', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base));
   const serie = serieDoClube(lt, 'Santos');
-  assert.equal(serie.length, 65);
+  assert.equal(serie.length, 67);
   serie.forEach((s, i) => {
     const l = lt.porAno[i].find((x) => x.clube === 'Santos');
     assert.deepEqual(s, { ano: lt.anos[i], posicao: l.posicao, total: l.total });

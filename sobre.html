@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sobre os dados e o método · Os maiores do Brasil</title>
+<meta name="description" content="De onde vêm os dados do ranking Os maiores do Brasil, o que conta em cada competição, como a torcida é calculada e como avisar de um erro.">
+<link rel="canonical" href="https://nathanxavier015.github.io/maiores-do-brasil/sobre.html">
+<meta name="theme-color" content="#F7F9F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1310" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="preload" href="fontes/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/sobre.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Sobre os dados <em>e o método</em></h1>
+      <p class="assinatura">Os maiores do Brasil · por <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Nathan Xavier</a></p>
+    </div>
+    <div class="actions"><a class="btn" href="./">Voltar ao ranking</a></div>
+  </header>
+
+  <main class="pagina-texto sobre">
+    <nav class="sobre-indice" aria-label="Nesta página">
+      <a href="#o-que-e">O que é</a> · <a href="#clubes">Clubes</a> · <a href="#competicoes">Competições</a> ·
+      <a href="#pontos">Pontos</a> · <a href="#torcida">Torcida</a> · <a href="#relevancia">Relevância</a> ·
+      <a href="#estaduais">Estaduais</a> · <a href="#erro">Achou um erro?</a>
+    </nav>
+
+    <section id="o-que-e">
+      <h2>O que é este site</h2>
+      <p>Um ranking dos maiores clubes do futebol brasileiro, montado a partir dos resultados de cada clube desde <span data-primeiro-ano>1959</span>, ano da primeira Taça Brasil, até a última temporada (<span data-ultimo-ano>2025</span>). Cada título, vice, semifinal ou rebaixamento vira pontos por uma fórmula. A fórmula padrão é a do autor, mas você pode mudar qualquer peso em "Sua fórmula", ver o ranking mudar na hora e compartilhar o seu.</p>
+      <p>Feito por <b>Nathan Xavier</b>. Acompanhe o autor no <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Instagram @nathanxavier015</a> e no <a href="https://x.com/natsxc" target="_blank" rel="noopener">X @natsxc</a>.</p>
+    </section>
+
+    <section id="clubes">
+      <h2>Os clubes</h2>
+      <p>O ranking compara os 13 clubes acompanhados pelo autor: os 12 clubes tradicionalmente chamados de "grandes" e o Athletico. Outros clubes não pontuam, mesmo quando aparecem nos resultados (por exemplo, o título do Bahia na Taça Brasil de 1959 e o vice do Fortaleza na de 1960 não contam para ninguém). Novos clubes podem ser incluídos no futuro.</p>
+      <p><b>Por que esses 13 clubes?</b> O ponto de partida são os 12 clubes tradicionalmente chamados de "grandes" do futebol brasileiro: os quatro de São Paulo, os quatro do Rio, os dois de Minas e os dois do Rio Grande do Sul. O Athletico entrou depois, pelo que fez neste século:</p>
+      <ul>
+        <li>É o único clube fora desse grupo que já foi campeão brasileiro (2001) e campeão de um torneio continental (Sul-Americana de 2018 e 2021).</li>
+        <li>Desde 2000, ganhou 4 títulos nas competições que o site conta (Brasileirão 2001, Sul-Americana 2018 e 2021 e Copa do Brasil 2019): tantos quanto Santos, Internacional, Fluminense e Atlético-MG, e mais que Grêmio, Vasco e Botafogo.</li>
+        <li>Chegou a duas finais de Libertadores (2005 e 2022).</li>
+      </ul>
+      <p>Outros campeões brasileiros, como Bahia, Guarani, Coritiba e Sport, têm títulos importantes, mas não reúnem esse histórico recente e internacional. A lista é uma escolha do autor e pode crescer se outro clube chegar a esse patamar.</p>
+      <ul class="sobre-clubes" id="lista-clubes">
+        <li>Athletico</li><li>Atlético-MG</li><li>Botafogo</li><li>Corinthians</li><li>Cruzeiro</li><li>Flamengo</li><li>Fluminense</li>
+        <li>Grêmio</li><li>Internacional</li><li>Palmeiras</li><li>Santos</li><li>São Paulo</li><li>Vasco</li>
+      </ul>
+    </section>
+
+    <section id="competicoes">
+      <h2>O que conta em cada competição</h2>
+      <ul>
+        <li><b>Brasileirão:</b> a Taça Brasil (1959–1968), o Robertão (1967–1970) e o Campeonato Brasileiro a partir de 1971. Em 1967 e 1968 houve os dois torneios e os dois contam, como reconhece a unificação feita pela CBF em 2010 (no Robertão desses dois anos, a base registra só o campeão). Contam campeão, vice, 3º e 4º colocados (na Taça Brasil, os dois semifinalistas eliminados, na ordem da classificação final) e os rebaixamentos.</li>
+        <li><b>Libertadores:</b> a partir de 1961. Na primeira edição, em 1960, o único brasileiro foi o Bahia, eliminado na 1ª fase. Contam campeão, vice e semifinalistas.</li>
+        <li><b>Copa do Brasil:</b> desde 1989. Contam campeão, vice e semifinalistas.</li>
+        <li><b>Sul-Americana:</b> inclui as antecessoras Copa Conmebol (1992–1999) e Copa Mercosul (1998–2001). Em 1998 e 1999 houve as duas; em 1998 há clube acompanhado nas duas, então esse ano tem duas edições na base. A Copa Merconorte (1998–2001) não entra.</li>
+        <li><b>Mundial:</b> os títulos de clubes brasileiros na Copa Intercontinental e no Mundial de Clubes da FIFA (incluindo o de 2000): <span id="lista-mundiais">Santos (1962 e 1963), Flamengo (1981), Grêmio (1983), São Paulo (1992, 1993 e 2005), Corinthians (2000 e 2012) e Internacional (2006)</span>. A Copa Rio de 1951 não entra.</li>
+      </ul>
+    </section>
+
+    <section id="pontos">
+      <h2>Como os pontos são contados</h2>
+      <p>Só entram as colocações registradas na base (as listadas acima). Os dados vão até a temporada <b data-ultimo-ano>2025</b> e são atualizados pelo autor ao fim de cada ano.</p>
+      <p>Sobre os pesos (peso da época, bônus por sequência) e um exemplo de conta, veja <a href="./#como-funciona">Como funciona</a> na página do ranking.</p>
+      <p><b>Por que um clube pode ter total negativo?</b> Rebaixamentos tiram pontos, e cada temporada a mais fora da Série A tira de novo. Um clube com poucos títulos nas competições contadas e alguns rebaixamentos pode ficar abaixo de zero. Isso não diz que o clube é "pequeno": diz que, por essa fórmula, as quedas pesaram mais que as conquistas.</p>
+    </section>
+
+    <section id="torcida">
+      <h2>Torcida</h2>
+      <p>Os números vêm da <b>pesquisa Datafolha de julho de 2026</b> sobre o time de preferência, com 2.004 entrevistas em todo o país (pessoas de 16 anos ou mais, em 139 municípios, nos dias 22 e 23 de julho, divulgada em 1º de agosto de 2026). Convertemos o percentual de cada clube em milhões usando a população do Censo 2022 do IBGE (203,1 milhões) e arredondamos para números inteiros. A pesquisa ouviu só quem tem 16 anos ou mais: aplicamos a mesma proporção à população inteira, como aproximação. Margem de erro de 2 pontos percentuais: para clubes com 1% a 2%, a estimativa é bem imprecisa.</p>
+      <p>Reportagens sobre a pesquisa: <a href="https://www.lance.com.br/futebol-nacional/flamengo-segue-com-ampla-vantagem-sobre-o-corinthians-no-ranking-de-torcidas.html" target="_blank" rel="noopener">Lance!</a> e <a href="https://www.jornalopcao.com.br/variedades/flamengo-mantem-lideranca-como-maior-torcida-do-brasil-diz-nova-pesquisa-datafolha-854773/" target="_blank" rel="noopener">Jornal Opção</a>.</p>
+      <p>Na fórmula, a torcida vale <i>milhões × relevância internacional</i>. Se você acha que torcida não deve contar, desligue "Contar torcida" em "Sua fórmula", ou mude a relevância de cada clube.</p>
+      <div class="tablebox">
+        <table class="sobre-tabela">
+          <caption>Torcida usada no site</caption>
+          <thead><tr><th scope="col" class="l">Clube</th><th scope="col">% Datafolha</th><th scope="col">Milhões</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Flamengo</th><td>22%</td><td>45</td></tr>
+            <tr><th scope="row">Corinthians</th><td>14%</td><td>28</td></tr>
+            <tr><th scope="row">Palmeiras</th><td>7%</td><td>14</td></tr>
+            <tr><th scope="row">São Paulo</th><td>6%</td><td>12</td></tr>
+            <tr><th scope="row">Cruzeiro</th><td>4%</td><td>8</td></tr>
+            <tr><th scope="row">Vasco</th><td>3%</td><td>6</td></tr>
+            <tr><th scope="row">Grêmio</th><td>3%</td><td>6</td></tr>
+            <tr><th scope="row">Atlético-MG</th><td>2%</td><td>4</td></tr>
+            <tr><th scope="row">Internacional</th><td>2%</td><td>4</td></tr>
+            <tr><th scope="row">Santos</th><td>2%</td><td>4</td></tr>
+            <tr><th scope="row">Fluminense</th><td>2%</td><td>4</td></tr>
+            <tr><th scope="row">Botafogo</th><td>1%</td><td>2</td></tr>
+            <tr><th scope="row">Athletico</th><td>1%</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="relevancia">
+      <h2>Relevância internacional</h2>
+      <p>Uma nota de 1 a 3 dada pelo autor a cada clube, que multiplica a torcida. É uma avaliação subjetiva, não um dado oficial. As notas do autor:</p>
+      <ul class="sobre-notas">
+        <li data-relevancia="3"><b>Nota 3:</b> Corinthians, Flamengo, Santos e São Paulo.</li>
+        <li data-relevancia="2"><b>Nota 2:</b> Botafogo, Cruzeiro, Grêmio, Internacional e Palmeiras.</li>
+        <li data-relevancia="1"><b>Nota 1:</b> Athletico, Atlético-MG, Fluminense e Vasco.</li>
+      </ul>
+      <p>Não concorda? Em "Sua fórmula", na parte "Torcida e relevância internacional", dá para mudar a nota de cada clube.</p>
+    </section>
+
+    <section id="estaduais">
+      <h2>Estaduais</h2>
+      <p>Conta a quantidade de títulos estaduais de cada clube, sem o ano de cada um. Por isso os estaduais (e a torcida) ficam fora dos rankings por período, como "Décadas" e "Blocos de 10 anos".</p>
+    </section>
+
+    <section id="erro">
+      <h2>Achou um erro ou tem uma sugestão?</h2>
+      <p class="contato">Encontrou um erro ou tem uma sugestão? Escreva para <a href="mailto:nathanxc015@gmail.com">nathanxc015@gmail.com</a>.</p>
+      <p>Este é um projeto de fã, sem fins comerciais e sem ligação oficial com clubes, federações ou a CBF. Escudos e logos pertencem aos respectivos clubes e entidades.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="autoria">
+      <span>Criado por <b>Nathan Xavier</b></span>
+      <a class="rede" href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener" title="Instagram @nathanxavier015"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@nathanxavier015</span></a>
+      <a class="rede" href="https://x.com/natsxc" target="_blank" rel="noopener" title="X @natsxc"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg><span>@natsxc</span></a>
+    </div>
+    <p>Escudos e logos pertencem aos respectivos clubes e entidades. Projeto de fã, sem fins comerciais.</p>
+  </footer>
+</div>
+</body>
+</html>

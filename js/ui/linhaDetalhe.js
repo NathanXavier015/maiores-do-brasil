@@ -1,5 +1,5 @@
 // Painel "Detalhe do ano" (abaixo das visões da linha do tempo): o que mudou para um clube de N−1 para N,
-// a partir de detalharAno (js/linhaDetalhe.js). Conquistas do ano + reajuste do peso histórico = variação.
+// a partir de detalharAno (js/linhaDetalhe.js). Conquistas do ano + reajuste do peso da época = variação.
 import { htmlEscudo, htmlSelo, escaparHtml } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 
@@ -8,8 +8,8 @@ const pts = (v) => formatarPontos(v).replace(/^-/, '−');
 const comSinal = (v) => (v > 0 ? `+${pts(v)}` : pts(v));
 const classeSinal = (v) => (v > 0 ? ' ltd-pos' : v < 0 ? ' ltd-neg' : '');
 const o = (clube) => `o ${esc(clube)}`; // clubes da base no masculino ("o Atlético-MG")
-const lista = (nomes) => {
-  const itens = nomes.map(o);
+const lista = (nomes, artigo = o) => {
+  const itens = nomes.map(artigo);
   return itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
 };
 const MAX_ITENS_GRUPO = 4;
@@ -69,7 +69,7 @@ const linhaItem = (selo, nome, detalhe, valor) => `<li class="ltd-item">${selo}`
 // "Conquistas" ou, se o ano teve rebaixamento ou temporada fora, "Resultados" (a soma usa o mesmo nome).
 const nomeDoAno = (d) => (d.conquistas.itens.some((e) => e.pontos < 0) ? 'Resultados' : 'Conquistas');
 
-function htmlConquistas(d, v) {
+function htmlConquistas(d, v, deAmigo) {
   const { itens } = d.conquistas;
   const total = v.conquistas;
   const corpo = itens.length
@@ -77,7 +77,7 @@ function htmlConquistas(d, v) {
       e.base === e.pontos ? '' : `${conta(e)} = ${pts(v.itens[k])}`, v.itens[k])).join('')}</ul>`
     : `<p class="ltd-vazio">Nenhum resultado em ${d.ano} nas competições contadas.</p>`;
   return `<div class="ltd-parte"><h4><span>${nomeDoAno(d)} de ${d.ano}</span><b class="${classeSinal(total).trim()}">${comSinal(total)}</b></h4>`
-    + `<p class="ltd-expl">Cada resultado do ano vale os pontos da sua fórmula × o peso da época × o bônus de sequência.</p>${corpo}</div>`;
+    + `<p class="ltd-expl">Cada resultado do ano vale os pontos ${deAmigo ? 'desta' : 'da sua'} fórmula × o peso da época × o bônus por sequência.</p>${corpo}</div>`;
 }
 
 function htmlGrupo(g, vg) {
@@ -87,8 +87,8 @@ function htmlGrupo(g, vg) {
     + `<small>${pts(i.pontosAntes)} → ${pts(i.pontosDepois)} pts</small><b>${comSinal(vg.itens[k])}</b></li>`).join('')
     + (resto > 0 ? `<li class="ltd-resto">e mais ${resto} ${resto === 1 ? 'resultado' : 'resultados'}</li>` : '');
   return `<li class="ltd-item ltd-grupo"><span class="ltd-nome">`
-    + `<span>Resultados de ${g.ano} passaram para o bloco de peso ${pts(g.pesoDepois)}</span>`
-    + `<small>Agora no bloco de ${g.idade} a ${g.idade + 9} anos atrás (antes, peso ${pts(g.pesoAntes)})</small>`
+    + `<span>Resultados de ${g.ano} passaram para o peso ${pts(g.pesoDepois)}</span>`
+    + `<small>Agora entre ${g.idade} e ${g.idade + 9} anos atrás (antes, peso ${pts(g.pesoAntes)})</small>`
     + `<ul class="ltd-sub">${itens}</ul></span><b class="ltd-val${classeSinal(vg.pontos)}">${comSinal(vg.pontos)}</b></li>`;
 }
 
@@ -97,11 +97,11 @@ function htmlReajuste(d, v) {
   const total = v.reajuste;
   let corpo;
   if (grupos.length) corpo = `<ul class="ltd-itens">${grupos.map((g, k) => htmlGrupo(g, v.grupos[k])).join('')}</ul>`;
-  else if (!d.pesoLigado) corpo = '<p class="ltd-vazio">Peso histórico desligado: os resultados antigos valem sempre o mesmo.</p>';
+  else if (!d.pesoLigado) corpo = '<p class="ltd-vazio">Peso da época desligado: os resultados antigos valem sempre o mesmo.</p>';
   else corpo = `<p class="ltd-vazio">Nenhum resultado antigo d${o(d.clube)} mudou de peso em ${d.ano}.</p>`;
-  return `<div class="ltd-parte"><h4><span>Reajuste do peso histórico</span><b class="${classeSinal(total).trim()}">${comSinal(total)}</b></h4>`
-    + '<p class="ltd-expl">Os blocos de 10 anos do peso histórico são contados a partir de cada ano: a cada temporada, '
-    + 'os resultados de 10, 20, 30… anos atrás entram num bloco mais antigo e passam a valer o peso dele.</p>'
+  return `<div class="ltd-parte"><h4><span>Reajuste do peso da época</span><b class="${classeSinal(total).trim()}">${comSinal(total)}</b></h4>`
+    + '<p class="ltd-expl">O peso da época anda junto com o tempo: a cada temporada, '
+    + 'os resultados de 10, 20, 30… anos atrás passam para um período mais antigo e valem o peso dele.</p>'
     + `${corpo}</div>`;
 }
 
@@ -124,7 +124,7 @@ function textoPosicao(d) {
   else s = `Manteve o ${depois.posicao}º lugar`;
   const partes = [];
   if (passou.length) partes.push(`passou ${lista(passou)}`);
-  if (passaram.length) partes.push(`foi ultrapassado por ${lista(passaram)}`);
+  if (passaram.length) partes.push(`foi ultrapassado ${lista(passaram, (c) => `pelo ${esc(c)}`)}`);
   return partes.length ? `${s}: ${partes.join('; ')}.` : `${s}.`;
 }
 
@@ -143,7 +143,8 @@ function notas(d, base) {
 }
 
 // idTitulo: id do título do painel (a região aponta para ele com aria-labelledby; um por painel na página).
-export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo' } = {}) {
+// deAmigo: vendo a fórmula de um link ("desta fórmula", não "da sua").
+export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo', deAmigo = false } = {}) {
   const clube = base.clubes.get(d.clube);
   const v = valoresExibidos(d);
   const pos = (p) => `${p}º`;
@@ -160,7 +161,7 @@ export function htmlDetalhe(d, base, { idTitulo = 'lt-detalhe-titulo' } = {}) {
     + `<span class="ltd-seta" aria-hidden="true">→</span><span class="vh"> para </span>${pts(v.depois)}</span>`
     + `<span class="ltd-ctx"><b class="${classeSinal(v.variacao).trim()}">${comSinal(v.variacao)} pts</b> de ${d.ano - 1} para ${d.ano}</span></div>`
     + '</div>'
-    + htmlConquistas(d, v)
+    + htmlConquistas(d, v, deAmigo)
     + htmlReajuste(d, v)
     + `<p class="ltd-soma"><span>${nomeDoAno(d)} <b>${comSinal(v.conquistas)}</b></span>`
     + `<span><i aria-hidden="true">+</i><span class="vh">mais</span> Reajuste <b>${comSinal(v.reajuste)}</b></span>`

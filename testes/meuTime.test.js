@@ -22,25 +22,25 @@ const analise = (clube) => {
 test('posição atual, de cima e de baixo', () => {
   const sp = analise('São Paulo');
   assert.equal(sp.atual.posicao, 1);
-  assert.equal(sp.atual.total, 812);
+  assert.equal(sp.atual.total, 797);
   assert.equal(sp.atual.acima, null);
   assert.equal(sp.atual.abaixo.clube, 'Flamengo');
-  assert.equal(sp.atual.abaixo.vantagem, 32);
+  assert.equal(sp.atual.abaixo.vantagem, 8);
   assert.equal(sp.atual.equivalentes, null);
 
   const fla = analise('Flamengo');
   assert.equal(fla.atual.posicao, 2);
   assert.equal(fla.atual.acima.clube, 'São Paulo');
-  assert.equal(fla.atual.acima.distancia, 32);
+  assert.equal(fla.atual.acima.distancia, 8);
   assert.equal(fla.atual.abaixo.clube, 'Palmeiras');
-  // Libertadores hoje: 15 × peso 3 = 45 pts; 32 / 45 arredondado para cima = 1.
+  // Libertadores hoje: 15 × peso 3 = 45 pts; 8 / 45 arredondado para cima = 1.
   assert.deepEqual(fla.atual.equivalentes, { titulosLibertadores: 1 });
 
   const cap = analise('Athletico');
   assert.equal(cap.atual.posicao, 13);
   assert.equal(cap.atual.abaixo, null);
   assert.equal(cap.atual.acima.clube, 'Vasco');
-  assert.equal(cap.atual.acima.distancia, 36);
+  assert.equal(cap.atual.acima.distancia, 38);
 });
 
 test('equivalentes somem sem Libertadores', () => {
@@ -92,17 +92,17 @@ test('momentos decisivos', () => {
 });
 
 test('empate em 1º no primeiro ano não é subida', () => {
-  // Sem estaduais e torcida, antes de 1961 todos estão empatados em 1º com 0 ponto.
+  // Sem estaduais e torcida, antes de 1959 todos estão empatados em 1º com 0 ponto.
   const semExtras = configPadrao(base);
   semExtras.estaduais.ligado = false;
   semExtras.torcida.ligado = false;
-  const m1961 = analisarTime(base, semExtras, 'Santos').momentos.find((m) => m.ano === 1961);
-  assert.equal(m1961.de, 1);
-  assert.equal(m1961.para, 1);
-  assert.equal(m1961.distanciaAntes, 0);
-  assert.ok(m1961.distanciaDepois < 0);
-  // Quem não pontuou em 1961 não tem momento nesse ano.
-  assert.equal(analisarTime(base, semExtras, 'Internacional').momentos.some((m) => m.ano === 1961), false);
+  const m1959 = analisarTime(base, semExtras, 'Santos').momentos.find((m) => m.ano === 1959);
+  assert.equal(m1959.de, 1);
+  assert.equal(m1959.para, 1);
+  assert.equal(m1959.distanciaAntes, 0);
+  assert.ok(m1959.distanciaDepois < 0);
+  // Quem não pontuou em 1959 não tem momento nesse ano.
+  assert.equal(analisarTime(base, semExtras, 'Internacional').momentos.some((m) => m.ano === 1959), false);
 });
 
 test('momentos difíceis', () => {
@@ -119,7 +119,7 @@ test('galeria de títulos', () => {
   for (const ano of [2006, 2007, 2008]) assert.ok(sp.galeria.br.titulos.includes(ano));
   assert.ok(sp.galeria.br.sequencias.some((s) => s.de === 2006 && s.ate === 2008));
   assert.equal(sp.galeria.estaduais.titulos, 22);
-  assert.equal(sp.galeria.torcida.milhoes, 17);
+  assert.equal(sp.galeria.torcida.milhoes, 12);
 });
 
 test('composição e décadas', () => {
@@ -134,7 +134,7 @@ test('composição e décadas', () => {
     const extras = a.composicao.filter((c) => c.comp === 'est' || c.comp === 'tor').reduce((s, c) => s + c.pontos, 0);
     assert.equal(a.porDecada.reduce((s, d) => s + d.pontos, 0), total - extras);
   }
-  assert.equal(analise('São Paulo').porDecada[0].decada, 1961);
+  assert.equal(analise('São Paulo').porDecada[0].decada, 1951, 'a base começa em 1959: década 1951–1960');
 });
 
 test('era de ouro', () => {
@@ -146,13 +146,13 @@ test('era de ouro', () => {
 
 test('era de ouro conta todos os anos com o mesmo peso (sem viés para as décadas recentes)', () => {
   const santos = analise('Santos');
-  assert.equal(santos.eraDeOuro.de, 1961);
-  assert.equal(santos.eraDeOuro.ate, 1970);
+  assert.equal(santos.eraDeOuro.de, 1959);
+  assert.equal(santos.eraDeOuro.ate, 1968);
   // Pontos sem peso histórico (demais regras da fórmula iguais): os da janela com peso 1.
   const semPeso = configPadrao(base);
   semPeso.pesoHistorico.ligado = false;
   const evs = calcularRanking(base, semPeso, { competicao: 'todas', modo: 'tudo', periodo: 0 })
-    .find((l) => l.clube === 'Santos').eventos.filter((e) => e.ano >= 1961 && e.ano <= 1970);
+    .find((l) => l.clube === 'Santos').eventos.filter((e) => e.ano >= 1959 && e.ano <= 1968);
   assert.equal(santos.eraDeOuro.pontos, evs.reduce((s, e) => s + e.pontos, 0));
   const chaves = (lista) => lista.map((t) => `${t.ano} ${t.comp}`).sort();
   assert.deepEqual(chaves(santos.eraDeOuro.titulos), chaves(evs.filter((e) => e.tipo === 'campeao')));
@@ -186,7 +186,7 @@ test('outras fórmulas', () => {
     assert.equal(a.top3EmFormulas, a.formulas.filter((f) => f.posicao <= 3).length);
   }
   const nomes = analise('Atlético-MG').formulas.map((f) => f.nome);
-  assert.deepEqual(nomes, ['Sua fórmula', 'Padrão do autor', 'Sem peso histórico', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
+  assert.deepEqual(nomes, ['Sua fórmula', 'Fórmula do autor (padrão)', 'Sem peso da época', 'Sem estaduais e torcida', 'Só títulos', 'Só nacionais', 'Só internacionais']);
   // A fórmula do usuário não é alterada pelas variações.
   assert.deepEqual(cfg, configPadrao(base));
 });
@@ -258,11 +258,11 @@ test('linha do tempo desatualizada é recalculada', () => {
 });
 
 test('equivalentes sem erro de arredondamento', () => {
-  // Libertadores 0,6 × peso 3: a conta dá 4,000000000000002 para o Athletico, que precisa ser 4.
+  // Libertadores 0,2 × peso 3: a conta dá 14,000000000000007 para o Athletico, que precisa ser 14.
   const c = configPadrao(base);
-  c.pontos.lib.campeao = 0.6;
+  c.pontos.lib.campeao = 0.2;
   c.pesoHistorico.pesos[0] = 3;
-  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 4);
+  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 14);
 });
 
 test('valores fixos: São Paulo 1992 e variações de fórmula', () => {
@@ -374,4 +374,26 @@ test('seta da posição: lida como "de Xº para Yº"', () => {
   const html = paginaCom(cfg, 'Atlético-MG');
   assert.match(html, /<span class="mt-seta" aria-hidden="true">→<\/span><span class="mt-sr">para<\/span>/);
   assert.doesNotMatch(html, /mt-seta" aria-label/);
+});
+
+test('vendo a fórmula de um amigo, a página não diz "sua fórmula" em lugar nenhum', () => {
+  const c = configPadrao(base);
+  for (const clube of ['Cruzeiro', 'São Paulo', 'Athletico']) {
+    const el = { innerHTML: '' };
+    renderMeuTime(el, analisarTime(base, c, clube), base, { cfg: c, deAmigo: true });
+    assert.doesNotMatch(el.innerHTML, /sua fórmula/i, clube);
+    assert.match(el.innerHTML, /<b>Fórmula do amigo<\/b>/, clube);
+    assert.match(paginaCom(c, clube), /<b>Sua fórmula<\/b>/, 'sem o link, continua "Sua fórmula"');
+  }
+});
+
+test('galeria: dois títulos no mesmo ano (Taça Brasil e Robertão de 1967) aparecem como um ano com "2 títulos"', () => {
+  const pal = analise('Palmeiras');
+  assert.equal(pal.galeria.br.titulos.length, 12);
+  assert.equal(pal.galeria.br.titulos.filter((a) => a === 1967).length, 2);
+  const h = paginaCom(cfg, 'Palmeiras');
+  assert.match(h, /<span class="mt-num">12<\/span> títulos/);
+  assert.match(h, /<span>Títulos<\/span><span>1960, 1967 \(2 títulos\), 1969, 1972/);
+  // Os dois títulos de 1967 não formam um "bi": 1972–1973 e 1993–1994 e 2022–2023 sim.
+  assert.deepEqual(pal.galeria.br.sequencias.map((s) => `${s.de}–${s.ate}`), ['1972–1973', '1993–1994', '2022–2023']);
 });

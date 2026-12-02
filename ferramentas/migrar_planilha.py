@@ -10,21 +10,40 @@ import sys
 import openpyxl
 
 CLUBES = [
-    # nome, sigla, estaduais, torcida_milhoes, relevancia, cor_primaria, cor_secundaria
-    ("Atlético-MG", "CAM", 50, 5, 1, "#111111", "#FFFFFF"),
-    ("Athletico", "CAP", 26, 3, 1, "#C8102E", "#111111"),
-    ("Botafogo", "BOT", 21, 2, 2, "#111111", "#FFFFFF"),
-    ("Corinthians", "COR", 31, 30, 3, "#FFFFFF", "#111111"),
-    ("Cruzeiro", "CRU", 38, 9, 2, "#0033A0", "#FFFFFF"),
-    ("Flamengo", "FLA", 39, 42, 3, "#C8102E", "#111111"),
-    ("Fluminense", "FLU", 33, 2, 1, "#7A1E3A", "#00704A"),
-    ("Grêmio", "GRE", 43, 9, 2, "#0D80BF", "#111111"),
-    ("Internacional", "INT", 46, 7, 2, "#D7141A", "#FFFFFF"),
-    ("Palmeiras", "PAL", 26, 13, 2, "#006437", "#FFFFFF"),
-    ("São Paulo", "SAO", 22, 17, 3, "#FFFFFF", "#D7141A"),
-    ("Santos", "SAN", 22, 7, 3, "#FFFFFF", "#111111"),
-    ("Vasco", "VAS", 24, 9, 1, "#111111", "#FFFFFF"),
+    # nome, sigla, estaduais, relevancia, cor_primaria, cor_secundaria (a torcida vem de TORCIDA_DATAFOLHA_2026)
+    ("Atlético-MG", "CAM", 50, 1, "#111111", "#FFFFFF"),
+    ("Athletico", "CAP", 26, 1, "#C8102E", "#111111"),
+    ("Botafogo", "BOT", 21, 2, "#111111", "#FFFFFF"),
+    ("Corinthians", "COR", 31, 3, "#FFFFFF", "#111111"),
+    ("Cruzeiro", "CRU", 38, 2, "#0033A0", "#FFFFFF"),
+    ("Flamengo", "FLA", 39, 3, "#C8102E", "#111111"),
+    ("Fluminense", "FLU", 33, 1, "#7A1E3A", "#00704A"),
+    ("Grêmio", "GRE", 43, 2, "#0D80BF", "#111111"),
+    ("Internacional", "INT", 46, 2, "#D7141A", "#FFFFFF"),
+    ("Palmeiras", "PAL", 26, 2, "#006437", "#FFFFFF"),
+    ("São Paulo", "SAO", 22, 3, "#FFFFFF", "#D7141A"),
+    ("Santos", "SAN", 22, 3, "#FFFFFF", "#111111"),
+    ("Vasco", "VAS", 24, 1, "#111111", "#FFFFFF"),
 ]
+# Torcida em milhões, por sigla: pesquisa Datafolha nacional de julho de 2026 sobre o time de preferência (2.004
+# entrevistas, 16 anos ou mais, 139 municípios, campo em 22 e 23/07/2026, divulgada em 01/08/2026, margem de erro de
+# 2 pontos percentuais). Percentual × população do Censo 2022 do IBGE (203,1 milhões), arredondado para inteiro.
+# Não vem mais da planilha (as estimativas antigas do autor eram de 2019–2020).
+TORCIDA_DATAFOLHA_2026 = {
+    "FLA": 45,  # 22%
+    "COR": 28,  # 14%
+    "PAL": 14,  # 7%
+    "SAO": 12,  # 6%
+    "CRU": 8,   # 4%
+    "VAS": 6,   # 3%
+    "GRE": 6,   # 3%
+    "CAM": 4,   # 2%
+    "INT": 4,   # 2%
+    "SAN": 4,   # 2%
+    "FLU": 4,   # 2%
+    "BOT": 2,   # 1%
+    "CAP": 2,   # 1%
+}
 # Arquivo do escudo em img/escudos/, por sigla (sigla minúscula + extensão).
 ESCUDOS = {
     "BOT": "bot.svg", "CAM": "cam.svg", "CAP": "cap.svg", "COR": "cor.png", "CRU": "cru.svg",
@@ -42,6 +61,23 @@ CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes", "relevancia_inter
 
 # Nomes da planilha que viram o nome oficial do clube.
 NORMALIZACAO_NOMES = {"Gremio": "Grêmio", "Galo": "Atlético-MG"}
+
+# Brasileirão: linhas que a planilha não tem (títulos que a CBF unificou em 2010). Fonte: pt.wikipedia, artigos
+# "Campeonato Brasileiro de Futebol de 1959", "... de 1960", "... de 1967 (Torneio Roberto Gomes Pedrosa)" e
+# "... de 1968 (Torneio Roberto Gomes Pedrosa)". Só os clubes acompanhados (Bahia, Fortaleza e Santa Cruz ficam vazios).
+# Taça Brasil 1959 e 1960: campeão, vice, 3º e 4º da classificação final, como nos outros anos de Taça Brasil.
+# Robertão 1967 e 1968: segunda linha do ano (a primeira é a Taça Brasil), só com o campeão, por decisão do autor.
+BR_LINHAS_EXTRAS = {
+    # ano: linhas a pôr antes (anos que a planilha não tem) ou depois da linha do ano na planilha
+    1959: ["1959", "", "Santos", "Grêmio", "Vasco", "", "", ""],
+    1960: ["1960", "Palmeiras", "", "Fluminense", "", "", "", ""],
+}
+BR_SEGUNDA_LINHA = {
+    1967: ["1967", "Palmeiras", "", "", "", "", "", ""],  # Robertão 1967
+    1968: ["1968", "Santos", "", "", "", "", "", ""],     # Robertão 1968
+}
+CAB_BR = ["ano", "campeao", "vice", "terceiro", "quarto",
+          "rebaixados_serie_b", "rebaixados_serie_c", "fora_da_serie_a"]
 
 # colunas (índice 0) de cada aba
 B, C, E, G, I, K, M, O = 1, 2, 4, 6, 8, 10, 12, 14
@@ -88,6 +124,19 @@ def totais_times(ws):
     return totais
 
 
+def linhas_brasileirao(ws):
+    da_planilha = [[ano, celula(r[C]), celula(r[E]), celula(r[G]), celula(r[I]),
+                    celula(r[K]), "", juntar(r[M], r[O])]
+                   for ano, r in linhas_da_aba(ws)]
+    primeiro = int(da_planilha[0][0])
+    linhas = [l for ano, l in sorted(BR_LINHAS_EXTRAS.items()) if ano < primeiro]
+    for l in da_planilha:
+        linhas.append(l)
+        if int(l[0]) in BR_SEGUNDA_LINHA:
+            linhas.append(BR_SEGUNDA_LINHA[int(l[0])])
+    return linhas
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -95,14 +144,10 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     wb = openpyxl.load_workbook(xlsx, data_only=True)
 
-    escrever(pasta, "clubes.csv", CAB_CLUBES, [c + (ESCUDOS[c[1]], ESTADOS[c[1]]) for c in CLUBES])
+    escrever(pasta, "clubes.csv", CAB_CLUBES,
+             [(n, sg, est, TORCIDA_DATAFOLHA_2026[sg], rel, c1, c2, ESCUDOS[sg], ESTADOS[sg]) for n, sg, est, rel, c1, c2 in CLUBES])
 
-    escrever(pasta, "brasileirao.csv",
-             ["ano", "campeao", "vice", "terceiro", "quarto",
-              "rebaixados_serie_b", "rebaixados_serie_c", "fora_da_serie_a"],
-             [[ano, celula(r[C]), celula(r[E]), celula(r[G]), celula(r[I]),
-               celula(r[K]), "", juntar(r[M], r[O])]
-              for ano, r in linhas_da_aba(wb["Brasileirão"])])
+    escrever(pasta, "brasileirao.csv", CAB_BR, linhas_brasileirao(wb["Brasileirão"]))
 
     for aba, arq in [("Libertadores", "libertadores.csv"),
                      ("Copa do Brasil", "copa_do_brasil.csv"),

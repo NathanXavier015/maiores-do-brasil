@@ -15,7 +15,7 @@ Os dados ficam na pasta `dados/`, em seis arquivos:
 
 Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão em `clubes.csv`** (mesmas letras, mesmos acentos). Quando houver mais de um clube na mesma célula, separe com uma barra, assim: `Botafogo/Vasco`. Célula vazia, ou só com `-`, quer dizer ninguém.
 
-**E um clube que não está em `clubes.csv`?** Por exemplo o Bahia. Pode escrever o nome normalmente, inclusive numa célula com dois clubes (`Bahia/Flamengo`). O site simplesmente ignora esse clube no ranking, e a página de conferência mostra um **aviso** (não um erro). Mas atenção: um clube que **está** em `clubes.csv` escrito de outro jeito (por exemplo `Gremio` em vez de `Grêmio`, ou `são paulo` em minúsculas) é **erro**, e o site só volta a funcionar depois da correção.
+**E um clube que não está em `clubes.csv`?** Por exemplo o Fortaleza. Pode escrever o nome normalmente, inclusive numa célula com dois clubes (`Fortaleza/Flamengo`). O site simplesmente ignora esse clube no ranking, e a página de conferência mostra um **aviso** (não um erro). Mas atenção: um clube que **está** em `clubes.csv` escrito de outro jeito (por exemplo `Gremio` em vez de `Grêmio`, ou `são paulo` em minúsculas) é **erro**, e o site só volta a funcionar depois da correção.
 
 ---
 
@@ -100,7 +100,7 @@ Cruzeiro;CRU;38;9;2;#0033A0;#FFFFFF;;MG
 
 Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar. Um `-` na célula também quer dizer ninguém.
 
-**Atenção:** o `sul_americana.csv` pode ter o mesmo ano em duas linhas. Em 1998, por exemplo, houve a Conmebol e a Mercosul, então há duas linhas com `1998`. Isso é permitido nesse arquivo, e só nele.
+**Atenção:** o `sul_americana.csv` pode ter o mesmo ano em duas linhas. Em 1998, por exemplo, houve a Conmebol e a Mercosul, então há duas linhas com `1998`. No `brasileirao.csv`, só 1967 e 1968 têm duas linhas (a primeira é a Taça Brasil, a segunda o Robertão, os dois reconhecidos pela CBF). Em qualquer outro ano e arquivo, um ano repetido é erro.
 
 ---
 
@@ -142,13 +142,22 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
    - `nome`: o nome como será escrito em todos os outros arquivos;
    - `sigla`: 3 letras maiúsculas, sem repetir a de outro clube (ex.: `CRU`);
    - `estaduais`: quantidade de títulos estaduais;
-   - `torcida_milhoes`: tamanho da torcida, em milhões;
+   - `torcida_milhoes`: tamanho da torcida, em milhões inteiros (veja "Como atualizar a torcida");
    - `relevancia_internacional`: número de 1 a 3 (veja os clubes já cadastrados para comparar);
    - `cor_primaria` e `cor_secundaria`: cores em formato `#RRGGBB`, como `#0033A0`;
    - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores;
    - `estado`: sigla do estado do clube, com 2 letras maiúsculas (ex.: `MG`, `SP`, `RJ`). Pode ficar **vazio**, mas então o clube não aparece no mini-ranking "No seu estado" da aba Meu time.
 3. Salve como CSV mantendo o `;` e envie (passos 3, 4 e 5 do roteiro).
 4. Se tiver o arquivo do escudo, veja a próxima seção.
+
+## Como atualizar a torcida quando sair uma pesquisa nova
+
+Hoje a coluna `torcida_milhoes` de `clubes.csv` vem da **pesquisa Datafolha de julho de 2026** (time de preferência, em todo o país). Quando sair uma pesquisa nacional nova:
+
+1. Anote o percentual de cada um dos clubes de `clubes.csv` na pesquisa.
+2. Para cada clube, faça a conta **percentual × população do Brasil**, em milhões, e arredonde para o número inteiro mais próximo. Com o Censo 2022 do IBGE (203,1 milhões): 22% → 0,22 × 203,1 = 44,7 → **45**; 1% → 2,03 → **2**. Se o IBGE divulgar uma população mais nova, use-a.
+3. Escreva os números na coluna `torcida_milhoes` e envie o arquivo como no roteiro (passos 3 a 6).
+4. Atualize a seção "Torcida" de `sobre.html` (nome da pesquisa, data, número de entrevistas, margem de erro, links e a tabela "Torcida usada no site"). Se tiver ajuda de quem programa, peça também para atualizar `TORCIDA_DATAFOLHA_2026` em `ferramentas/migrar_planilha.py` e os totais esperados nos testes.
 
 ## Como adicionar um escudo
 
@@ -157,14 +166,16 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
 3. No GitHub, abra a pasta `img`, depois `escudos`. Clique em **Add file → Upload files**, arraste a imagem e clique em **Commit changes**.
 4. Abra o `clubes.csv` e, na linha do clube, escreva o nome do arquivo na coluna `escudo` (exemplo: `cru.svg`). Salve e envie como no roteiro.
 5. Espere cerca de 1 minuto e confira no site. Clube sem nome de arquivo na coluna `escudo` continua com o escudo desenhado pelo site.
+6. **Trocou o PNG do Corinthians ou do Santos?** A tabela usa uma cópia leve deles (`img/escudos/p/cor.webp` e `san.webp`). Apague a cópia leve do clube na pasta `img/escudos/p` e a linha dele em `ESCUDOS_LEVES`, no `js/escudos.js` (o site passa a usar o arquivo novo), ou peça a quem programa para rodar `node ferramentas/gerar_miniaturas.mjs`.
 
 ## Como adicionar o logo de uma competição
 
-Brasileirão (`br`), Mundial (`mun`), Estaduais (`est`) e Torcida (`tor`) usam um selo colorido desenhado pelo site; Libertadores, Copa do Brasil e Sul-Americana já têm logo. Para trocar ou incluir um logo:
+Brasileirão, Libertadores, Copa do Brasil, Sul-Americana e Mundial já têm logo; Estaduais (`est`) e Torcida (`tor`) usam um selo colorido desenhado pelo site. Para trocar ou incluir um logo:
 
 1. Envie a imagem (SVG ou PNG) para a pasta `img/competicoes`, como nos escudos.
 2. Em `js/escudos.js`, acrescente a competição em `LOGOS_DISPONIVEIS`, que é um mapa da chave da competição para o nome do arquivo: `{ lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png' }`. A chave é uma de `br`, `lib`, `cb`, `sul`, `mun`, `est`, `tor`.
 3. O logo aparece com 18 px de altura (e no máximo 40 px de largura). Competição fora do mapa continua com o selo colorido.
+4. A página mostra uma cópia leve de cada logo (`img/competicoes/p/*.webp`, listada em `LOGOS_LEVES`); as imagens de compartilhar usam o original. Ao trocar um logo, apague a linha da competição em `LOGOS_LEVES` (a página passa a usar o original) ou peça para rodar `node ferramentas/gerar_miniaturas.mjs`.
 
 ---
 
@@ -175,9 +186,9 @@ A página `conferencia.html` lista **erros** (o site não aceita os dados até s
 | Mensagem (parte dela) | O que significa | O que fazer |
 |---|---|---|
 | `clube "X" não existe em clubes.csv — você quis dizer "Y"?` | O nome é de um clube de `clubes.csv` (o "Y"), escrito com outro acento ou maiúscula, ou com os acentos estragados pelo Excel (`SÃ£o Paulo`) | Escreva exatamente como "Y". Se apareceu `Ã`, veja o passo 2 do roteiro e salve como no passo 3 |
-| `clube "X" em ARQUIVO (ano N) não está em clubes.csv e será ignorado.` (aviso) | O clube não está em `clubes.csv` e não conta no ranking (por exemplo o Bahia) | Nada, se for um clube não acompanhado. Se for um clube da lista com erro de digitação (`Flamego`), corrija. Se quiser que ele conte no ranking, acrescente-o em `clubes.csv` |
+| `clube "X" em ARQUIVO (ano N) não está em clubes.csv e será ignorado.` (aviso) | O clube não está em `clubes.csv` e não conta no ranking (por exemplo o Fortaleza) | Nada, se for um clube não acompanhado. Se for um clube da lista com erro de digitação (`Flamego`), corrija. Se quiser que ele conte no ranking, acrescente-o em `clubes.csv` |
 | `clube "X" aparece em duas posições` ou `repetido` | O mesmo clube foi escrito duas vezes no mesmo ano (por exemplo campeão e vice) | Apague a repetição |
-| `ano N duplicado` | Há duas linhas com o mesmo ano | Apague uma das linhas (só `sul_americana.csv` pode repetir ano) |
+| `ano N duplicado` | Há duas linhas com o mesmo ano | Apague uma das linhas (só `sul_americana.csv` pode repetir ano; no `brasileirao.csv`, só 1967 e 1968, com no máximo duas linhas) |
 | `ano inválido` | A coluna `ano` tem texto ou está vazia | Escreva só o número, como `2023` |
 | `coluna "..." faltando no cabeçalho` | A primeira linha foi alterada ou o separador ficou errado | Confira o cabeçalho no Bloco de Notas (passo 4 do roteiro) |
 | `valor inválido em "..."` | Em `clubes.csv`, um número ou uma cor está errado | Use números nas colunas numéricas e cores como `#0033A0` |

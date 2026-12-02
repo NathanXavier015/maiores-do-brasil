@@ -1,6 +1,6 @@
 // Gráfico de linhas das posições (bump chart) em SVG: 1º no topo, segmentos retos entre anos.
 // Destacados (poucos) nas cores do clube, por cima, com escudo e nome nas duas pontas; os demais, finos e apagados.
-import { htmlEscudo, escaparHtml } from '../escudos.js';
+import { htmlEscudo, escaparHtml, srcEscudo } from '../escudos.js';
 import { formatarPontos } from './tabela.js';
 import { estiloCores } from './cores.js';
 
@@ -77,7 +77,7 @@ function escudo(clube, x, y) {
   const altura = Math.round(ESCUDO * 1.15);
   const [ex, ey] = [r1(x), r1(y - altura / 2)];
   if (clube.escudo) {
-    return `<image href="img/escudos/${escaparHtml(clube.escudo)}" x="${ex}" y="${ey}" `
+    return `<image href="${escaparHtml(srcEscudo(clube.escudo, ESCUDO))}" x="${ex}" y="${ey}" `
       + `width="${ESCUDO}" height="${altura}" preserveAspectRatio="xMidYMid meet"/>`;
   }
   return `<g transform="translate(${ex} ${ey})">${htmlEscudo(clube, ESCUDO)}</g>`;

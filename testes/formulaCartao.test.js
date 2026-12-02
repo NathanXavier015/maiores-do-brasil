@@ -20,12 +20,12 @@ const itens = (d) => d.parametros.flatMap((g) => g.linhas.flatMap((l) => [l, ...
 const linha = (d, rotulo) => d.parametros.flatMap((g) => g.linhas).find((l) => l.rotulo === rotulo);
 
 test('fórmula padrão: nada marcado como alterado, todas as peças da conta', () => {
-  const d = dados(padrao, 'Padrão do autor');
-  assert.equal(d.nome, 'Padrão do autor');
+  const d = dados(padrao, 'Fórmula do autor (padrão)');
+  assert.equal(d.nome, 'Fórmula do autor (padrão)');
   assert.equal(d.temAlteracao, false);
   assert.deepEqual(itens(d).filter((i) => i.alterado), []);
   assert.deepEqual(d.conta.fatores.map((f) => f.id), ['pontos', 'peso', 'sequencia']);
-  assert.deepEqual(d.conta.fatores.map((f) => f.texto), ['Pontos da colocação', 'Peso da época', 'Bônus de sequência']);
+  assert.deepEqual(d.conta.fatores.map((f) => f.texto), ['Pontos da colocação', 'Peso da época', 'Bônus por sequência']);
   assert.deepEqual(d.conta.extras.map((f) => [f.id, f.detalhe]), [['estaduais', 'títulos × 1 pt'], ['torcida', 'milhões × relevância']]);
   assert.deepEqual(d.conta.notas, []);
 });
@@ -33,13 +33,13 @@ test('fórmula padrão: nada marcado como alterado, todas as peças da conta', (
 test('parâmetros: pontos por competição e posição, peso por bloco, sequência, estaduais e torcida', () => {
   const d = dados(padrao);
   const br = linha(d, 'Brasileirão');
-  assert.deepEqual(br.itens.map((i) => `${i.rotulo} ${i.valor}`), ['1º 12', '2º 6', '3º 4', '4º 4', 'Queda B −12', 'Queda C −24']);
+  assert.deepEqual(br.itens.map((i) => `${i.rotulo} ${i.valor}`), ['1º 12', '2º 6', '3º 4', '4º 4', 'Rebaix. B −12', 'Rebaix. C −24']);
   assert.deepEqual(linha(d, 'Libertadores').itens.map((i) => `${i.rotulo} ${i.valor}`), ['Campeão 15', 'Vice 10', 'Semi 5']);
   assert.deepEqual(linha(d, 'Mundial').itens.map((i) => `${i.rotulo} ${i.valor}`), ['Campeão 20']);
   assert.deepEqual(linha(d, 'Peso da época').itens.map((i) => `${i.rotulo} ${i.valor}`),
     ['2016–2025 ×3', '2006–2015 ×3', '1996–2005 ×2', '1986–1995 ×2', '1976–1985 ×1', '1966–1975 ×1', '1956–1965 ×1']);
   assert.deepEqual(linha(d, 'Títulos seguidos').itens.map((i) => `${i.rotulo} ${i.valor}`), ['bi ×2', 'tri ×3', 'tetra+ ×4']);
-  assert.deepEqual(linha(d, 'Anos fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2º ano ×2', '3º ano ×3', '4º+ ×4']);
+  assert.deepEqual(linha(d, 'Fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2ª ×2', '3ª ×3', '4ª+ ×4']);
   assert.deepEqual(linha(d, 'Estaduais').itens.map((i) => `${i.rotulo} ${i.valor}`), ['por título 1 pt']);
   assert.equal(linha(d, 'Torcida').nota, 'relevância padrão');
 });
@@ -68,7 +68,7 @@ test('fórmula alterada: marcas, fatores que somem e notas em linguagem simples'
   assert.match(peso.nota, /desligado/);
   assert.equal(peso.alterado, true);
   assert.deepEqual(peso.itens, []);
-  const seq = linha(d, 'Bônus de sequência');
+  const seq = linha(d, 'Bônus por sequência');
   assert.match(seq.nota, /desligado/);
   assert.equal(seq.alterado, true);
   assert.equal(linha(d, 'Títulos seguidos'), undefined);
@@ -92,7 +92,7 @@ test('extras desligados somem da conta; competição sem pontos alterados não �
 test('sequência só nos títulos: anos fora sem multiplicador', () => {
   const d = dados(comMudanca((c) => { c.sequencia.alcance = 'titulos'; }));
   assert.deepEqual(d.conta.fatores.map((f) => f.id), ['pontos', 'peso', 'sequencia']);
-  const fora = linha(d, 'Anos fora da Série A');
+  const fora = linha(d, 'Fora da Série A');
   assert.deepEqual(fora.itens, []);
   assert.match(fora.nota, /sem multiplicador/);
   assert.equal(fora.alterado, true);
@@ -154,11 +154,11 @@ test('time do coração sem resultado positivo na visão (ou desconhecido): volt
 test('ficha do peso e da sequência dizem o alcance', () => {
   const d = dados(padrao);
   const ficha = (id) => d.conta.fatores.find((f) => f.id === id).detalhe;
-  assert.match(ficha('peso'), /títulos e quedas/);
-  assert.match(ficha('sequencia'), /quedas/);
+  assert.match(ficha('peso'), /títulos e rebaix\./);
+  assert.match(ficha('sequencia'), /rebaixamentos/);
   const tudo = dados(comMudanca((c) => { c.pesoHistorico.alcance = 'tudo'; c.sequencia.alcance = 'titulos'; }));
-  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'peso').detalhe, /títulos e quedas/);
-  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'sequencia').detalhe, /quedas/);
+  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'peso').detalhe, /títulos e rebaix/);
+  assert.doesNotMatch(tudo.conta.fatores.find((f) => f.id === 'sequencia').detalhe, /rebaixamentos/);
 });
 
 test('recorte por período ou competição: o total não soma estaduais e torcida', () => {

@@ -26,8 +26,8 @@ export const TITULOS = [
 const ORDEM_TITULO = Object.fromEntries(TITULOS.map(([c], i) => [c, i]));
 const PARTES = [
   ['conquistas', 'Conquistas'],
-  ['reajuste', 'Reajuste do peso histórico'],
-  ['quedas', 'Rebaixamentos e anos fora da Série A'],
+  ['reajuste', 'Reajuste do peso da época'],
+  ['quedas', 'Rebaixamentos e temporadas fora da Série A'],
 ];
 
 const TOPO = 40; // espaço para os títulos acima da linha
@@ -241,7 +241,7 @@ export function htmlDica(p, comparado, nomeComparado, convite) {
   const itens = p.eventos.map((e) => ({ rotulo: e.rotulo, pontos: e.pontos, parte: TIPOS_QUEDA.has(e.tipo) ? 'quedas' : 'conquistas' }))
     .sort((a, b) => Math.abs(b.pontos) - Math.abs(a.pontos));
   const mostrados = itens.slice(0, MAX_DICA);
-  if (limpo(p.reajuste)) mostrados.push({ rotulo: 'Reajuste do peso histórico', pontos: p.reajuste, parte: 'reajuste' });
+  if (limpo(p.reajuste)) mostrados.push({ rotulo: 'Reajuste do peso da época', pontos: p.reajuste, parte: 'reajuste' });
   const resto = itens.length - Math.min(itens.length, MAX_DICA);
   const lista = mostrados.map((i) => `<li><i class="evo-q evo-q-${i.parte}" aria-hidden="true"></i><span>${esc(i.rotulo)}</span><b>${comSinal(i.pontos)}</b></li>`).join('')
     + (resto > 0 ? `<li class="evo-dica-resto">e mais ${resto}</li>` : '');
@@ -270,7 +270,7 @@ function htmlTabela(nome, janela) {
     + `<td>${comSinal(p.reajuste)}</td><td>${comSinal(p.quedas)}</td></tr>`).join('');
   return `<caption>Pontuação d${o(nome)} ano a ano, em pontos na época</caption>`
     + '<thead><tr><th scope="col">Ano</th><th scope="col">Total</th><th scope="col">Conquistas</th>'
-    + '<th scope="col">Reajuste do peso histórico</th><th scope="col">Rebaixamentos e anos fora da Série A</th></tr></thead>'
+    + '<th scope="col">Reajuste do peso da época</th><th scope="col">Rebaixamentos e temporadas fora da Série A</th></tr></thead>'
     + `<tbody>${linhas}</tbody>`;
 }
 
@@ -317,7 +317,7 @@ function htmlDestaques(lista) {
 
 export function introEvolucao(nome, convite = 'Clique') {
   return `A linha é o total d${oTexto(nome)} no fim de cada ano. As barras mostram o que mudou em cada ano: as conquistas (verde) `
-    + 'somam, os rebaixamentos e os anos fora da Série A (vermelho) tiram, e o reajuste do peso histórico (cinza) muda o valor '
+    + 'somam, os rebaixamentos e as temporadas fora da Série A (vermelho) tiram, e o reajuste do peso da época (cinza) muda o valor '
     + 'dos resultados antigos conforme eles envelhecem. Tudo em pontos na época, como na Linha do tempo. '
     + `${convite} num ano para ver o que mudou.`;
 }
@@ -463,7 +463,7 @@ function renderDetalhe(el, dados, base, aoMudar) {
     detalheMostrado = null;
     return;
   }
-  trocar(painel, htmlDetalhe(dados.detalhe, base, { idTitulo: 'evo-detalhe-titulo' }));
+  trocar(painel, htmlDetalhe(dados.detalhe, base, { idTitulo: 'evo-detalhe-titulo', deAmigo: Boolean(dados.deAmigo) }));
   painel.hidden = false;
   const chave = `${dados.clube}|${dados.detalhe.ano}`;
   if (detalheMostrado !== chave) {

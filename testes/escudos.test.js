@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlEscudo, htmlSelo, LOGOS_DISPONIVEIS } from '../js/escudos.js';
+import { existsSync, statSync } from 'node:fs';
+import { htmlEscudo, htmlSelo, LOGOS_DISPONIVEIS, LOGOS_LEVES, ESCUDOS_LEVES, srcEscudo } from '../js/escudos.js';
 
 const clube = (extra) => ({ nome: 'Teste', sigla: 'TES', cor1: '#0033A0', cor2: '#FFFFFF', escudo: '', ...extra });
 
@@ -50,11 +51,33 @@ test('LOGOS_DISPONIVEIS mapeia competição para o arquivo do logo', () => {
   assert.deepEqual(LOGOS_DISPONIVEIS, { br: 'br.png', lib: 'lib.svg', cb: 'cb.png', sul: 'sul.png', mun: 'mun.png' });
 });
 
-test('selo usa o arquivo mapeado, com a extensão certa', () => {
-  assert.match(htmlSelo('br'), /<img[^>]+src="img\/competicoes\/br\.png"/);
-  assert.match(htmlSelo('lib'), /<img[^>]+src="img\/competicoes\/lib\.svg"/);
-  assert.match(htmlSelo('cb'), /<img[^>]+src="img\/competicoes\/cb\.png"/);
-  assert.match(htmlSelo('sul'), /<img[^>]+src="img\/competicoes\/sul\.png"/);
+test('selo da página usa a versão leve do logo (64 px de altura), com o nome da competição', () => {
+  assert.match(htmlSelo('br'), /<img[^>]+src="img\/competicoes\/p\/br\.webp"/);
+  assert.match(htmlSelo('lib'), /<img[^>]+src="img\/competicoes\/p\/lib\.webp"/);
+  assert.match(htmlSelo('cb'), /<img[^>]+src="img\/competicoes\/p\/cb\.webp"/);
+  assert.match(htmlSelo('sul'), /<img[^>]+src="img\/competicoes\/p\/sul\.webp"/);
+  assert.match(htmlSelo('br'), /alt="BR"/);
+});
+
+test('versões leves existem, são pequenas, e os originais continuam (imagens de compartilhar)', () => {
+  for (const k of Object.keys(LOGOS_DISPONIVEIS)) {
+    assert.ok(existsSync(`img/competicoes/${LOGOS_DISPONIVEIS[k]}`), `original ${k}`);
+    const leve = `img/competicoes/${LOGOS_LEVES[k]}`;
+    assert.ok(existsSync(leve), leve);
+    assert.ok(statSync(leve).size < 8 * 1024, `${leve} com menos de 8 KB`);
+  }
+  for (const [orig, leve] of Object.entries(ESCUDOS_LEVES)) {
+    assert.ok(existsSync(`img/escudos/${orig}`), orig);
+    assert.ok(statSync(`img/escudos/${leve}`).size < 16 * 1024, `${leve} com menos de 16 KB`);
+  }
+});
+
+test('escudo pequeno (até 40 px) usa a versão leve; grande ou sem versão leve, o original', () => {
+  assert.equal(srcEscudo('cor.png', 30), 'img/escudos/p/cor.webp');
+  assert.equal(srcEscudo('cor.png', 40), 'img/escudos/p/cor.webp');
+  assert.equal(srcEscudo('cor.png', 64), 'img/escudos/cor.png');
+  assert.equal(srcEscudo('fla.svg', 30), 'img/escudos/fla.svg');
+  assert.match(htmlEscudo(clube({ escudo: 'san.png' })), /src="img\/escudos\/p\/san\.webp"/);
 });
 
 test('competição sem logo mantém o chip colorido', () => {

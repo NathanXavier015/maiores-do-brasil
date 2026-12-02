@@ -292,7 +292,8 @@ async function verificarImagemAntiga(browser, url) {
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__compartilhado = { file: d.files[0], texto: d.text }; } });
   });
-  await page.goto(url);
+  // O escudo preso também está na tabela: o evento load só viria depois de liberar.
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
   await linhas(page).first().waitFor();
   await botaoCompartilhar(page).click(); // começa a gerar com a fórmula padrão (presa no escudo do Atlético-MG)
   await dialogo(page).waitFor();

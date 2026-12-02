@@ -16,9 +16,9 @@ async function verificarPainel(browser, url) {
   const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.goto(url);
   await linhas(page).first().waitFor();
-  assert.equal(await totalSP(page), '812');
+  assert.equal(await totalSP(page), '797');
 
-  for (const secao of ['Pontos por competição', 'Peso histórico', 'Bônus por sequência', 'Estaduais', 'Torcida e relevância internacional']) {
+  for (const secao of ['Pontos por competição', 'Peso da época', 'Bônus por sequência', 'Estaduais', 'Torcida e relevância internacional']) {
     assert.equal(await painel(page).locator('summary', { hasText: secao }).count(), 1, `seção ${secao}`);
   }
   for (const nome of ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Mundial']) {
@@ -30,54 +30,55 @@ async function verificarPainel(browser, url) {
   // Digitar vários dígitos sem perder o foco: campeão do Brasileirão = 50.
   const campeaoBR = campo(page, 'pontos.br', 'campeao');
   await campeaoBR.fill('');
-  assert.equal(await totalSP(page), '812', 'campo vazio não altera a configuração');
+  assert.equal(await totalSP(page), '797', 'campo vazio não altera a configuração');
   await campeaoBR.pressSequentially('50');
   assert.equal(await focoEm(page, 'pontos.br', 'campeao'), true, 'foco continua no campo enquanto digita');
   assert.equal(await campeaoBR.inputValue(), '50');
-  assert.equal(await totalSP(page), '1.686', 'campeão do Brasileirão a 50 muda o total do São Paulo');
+  assert.equal(await totalSP(page), '1.671', 'campeão do Brasileirão a 50 muda o total do São Paulo');
 
   // Apagar o campo: nada de NaN e, ao sair, o valor anterior volta.
   await campeaoBR.fill('');
   assert.ok(!(await textoDaTabela(page)).includes('NaN'), 'sem NaN com campo vazio');
-  assert.equal(await totalSP(page), '1.686', 'campo vazio mantém o último valor válido');
+  assert.equal(await totalSP(page), '1.671', 'campo vazio mantém o último valor válido');
   await campeaoBR.blur();
   assert.equal(await campeaoBR.inputValue(), '50', 'campo volta ao último valor válido ao perder o foco');
 
-  // Peso histórico desligado esconde os pesos por bloco; a seção continua aberta.
-  await painel(page).locator('summary', { hasText: 'Peso histórico' }).click();
+  // Peso da época desligado esconde os pesos por bloco; a seção continua aberta.
+  await painel(page).locator('summary', { hasText: 'Peso da época' }).click();
+  assert.match(await painel(page).locator('[data-ajuda="peso"]').innerText(), /Resultados recentes valem mais/, 'ajuda do peso da época');
   assert.equal(await page.getByLabel('2016–2025').count(), 1, 'peso do bloco mais recente');
   assert.equal(await page.getByRole('button', { name: 'Todas as colocações' }).count(), 1, 'alcance do peso');
-  await page.getByLabel('Usar peso histórico').uncheck();
+  await page.getByLabel('Usar peso da época').uncheck();
   assert.equal(await page.getByLabel('2016–2025').count(), 0, 'pesos por bloco escondidos');
   assert.equal(await page.getByRole('button', { name: 'Todas as colocações' }).count(), 0, 'alcance escondido');
   assert.equal(await focoEm(page, 'pesoHistorico', 'ligado'), true, 'foco continua no interruptor');
   assert.equal(await painel(page).locator('details[data-secao="peso"]').evaluate((d) => d.open), true, 'seção continua aberta');
-  await page.getByLabel('Usar peso histórico').check();
+  await page.getByLabel('Usar peso da época').check();
   assert.equal(await page.getByLabel('2016–2025').count(), 1, 'pesos por bloco voltam');
 
   // Sequência: multiplicadores de queda só no alcance "Títulos e rebaixamentos".
   await painel(page).locator('summary', { hasText: 'Bônus por sequência' }).click();
-  assert.equal(await page.getByLabel('2º ano sem subir ×').count(), 1);
+  assert.equal(await page.getByLabel('2ª temporada fora ×').count(), 1);
   await page.getByRole('button', { name: 'Só títulos', exact: true }).click();
-  assert.equal(await page.getByLabel('2º ano sem subir ×').count(), 0, 'multiplicadores de queda escondidos');
+  assert.equal(await page.getByLabel('2ª temporada fora ×').count(), 0, 'multiplicadores de queda escondidos');
   assert.equal(await page.getByLabel('Tricampeão ×').count(), 1);
-  assert.match(await painel(page).locator('[data-aviso="fora"]').innerText(), /fora da Série A.*sem multiplicador/,
+  assert.match(await painel(page).locator('[data-aviso="fora"]').innerText(), /temporada a mais fora da Série A.*sem multiplicador/,
     'sem a sequência de quedas, cada ano fora ainda custa a queda');
 
   // Restaurar padrão.
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
-  assert.equal(await totalSP(page), '812', 'restaurar padrão volta ao 812');
+  assert.equal(await totalSP(page), '797', 'restaurar padrão volta ao 797');
   assert.equal(await campeaoBR.inputValue(), '12', 'campo volta ao padrão');
-  assert.equal(await page.getByLabel('2º ano sem subir ×').count(), 1, 'alcance padrão restaurado');
+  assert.equal(await page.getByLabel('2ª temporada fora ×').count(), 1, 'alcance padrão restaurado');
 
   // Negativo no campeão da Libertadores é aceito.
   const campeaoLib = campo(page, 'pontos.lib', 'campeao');
   await campeaoLib.fill('-5');
   await campeaoLib.blur();
   assert.equal(await campeaoLib.inputValue(), '-5', 'negativo aceito');
-  assert.equal(await totalSP(page), '652', 'negativo entra na conta');
+  assert.equal(await totalSP(page), '637', 'negativo entra na conta');
   await page.getByRole('button', { name: 'Restaurar padrão' }).click();
-  assert.equal(await totalSP(page), '812');
+  assert.equal(await totalSP(page), '797');
 
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();
@@ -115,14 +116,19 @@ async function verificarDetalhamento(browser, url) {
   assert.match(tri.texto, /12 × peso 3 × tri ×3 = 108/, 'conta do tri');
   const comFatorUm = comAno.filter((d) => / × 1 /.test(d.texto) || /×1 /.test(d.texto) || /peso 1\b/.test(d.texto));
   assert.deepEqual(comFatorUm.map((d) => d.texto), [], 'fatores iguais a 1 omitidos');
-  assert.equal(await page.locator('#ranking tr.row[data-clube="São Paulo"]').getAttribute('aria-expanded'), 'true');
+  // Sem nenhum fator, só o valor: nada de "2 = 2".
+  const triviais = dados.filter((d) => /(-?[\d.,]+) = \1$/.test(d.texto.trim()));
+  assert.deepEqual(triviais.map((d) => d.texto), [], 'sem contas do tipo "2 = 2"');
+  const semi = comAno.find((d) => /Semifinal/.test(d.texto) && !/peso|×/.test(d.texto));
+  assert.ok(semi && /Semifinal\s+\d+$/.test(semi.texto.trim()), `semifinal sem fatores mostra só o valor (${semi?.texto})`);
+  assert.equal(await page.locator('#ranking tr.row[data-clube="São Paulo"] button.abrir').getAttribute('aria-expanded'), 'true');
 
   // Rebaixamentos do Cruzeiro.
   await page.locator('#ranking tr.row[data-clube="Cruzeiro"]').click();
   assert.equal(await page.locator('#ranking tr.det').count(), 1, 'só um detalhamento aberto');
   const cru = await itens.allInnerTexts();
-  assert.ok(cru.some((t) => /2019/.test(t) && /Rebaixado/.test(t) && /-12 × peso 3 = -36/.test(t)), 'queda de 2019');
-  assert.ok(cru.some((t) => /2020/.test(t) && /Seguiu na Série B/.test(t) && /-12 × peso 3 × 2º ano ×2 = -72/.test(t)), 'temporada fora de 2020');
+  assert.ok(cru.some((t) => /2019/.test(t) && /Rebaixamento/.test(t) && /-12 × peso 3 = -36/.test(t)), 'queda de 2019');
+  assert.ok(cru.some((t) => /2020/.test(t) && /Temporada fora da Série A/.test(t) && /-12 × peso 3 × 2ª temporada ×2 = -72/.test(t)), 'temporada fora de 2020');
   await page.screenshot({ path: '/tmp/formula-detalhe.png', fullPage: true });
   assert.deepEqual(erros, [], 'sem erros de console');
   await contexto.close();

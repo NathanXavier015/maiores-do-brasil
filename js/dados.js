@@ -32,8 +32,12 @@ const POSICOES = {
 };
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
-// sul_americana.csv repete anos legitimamente (Copa Conmebol e Copa Mercosul em 1998).
-const PERMITE_ANO_REPETIDO = new Set(['sul']);
+// Anos que podem ter mais de uma linha, por competição (null: qualquer ano).
+// sul_americana.csv: Copa Conmebol e Copa Mercosul em 1998 (em 1999 a Conmebol não teve clube acompanhado).
+// brasileirao.csv: em 1967 e 1968 houve Taça Brasil e Robertão, os dois reconhecidos pela CBF (2010); até 2 linhas.
+// Em qualquer outro ano, uma segunda linha é erro (provavelmente digitada por engano).
+const PERMITE_ANO_REPETIDO = new Map([['sul', null], ['br', new Set([1967, 1968])]]);
+const MAX_LINHAS_ANO_REPETIDO = { br: 2 };
 // mundial.csv lista só os anos com campeão brasileiro: lacunas são normais.
 const SEM_AVISO_ANO_FALTANDO = new Set(['mun']);
 
@@ -189,10 +193,12 @@ export function validarBase(base) {
     // Anos duplicados e anos faltando.
     const contagem = new Map();
     for (const l of linhas) contagem.set(l.ano, (contagem.get(l.ano) ?? 0) + 1);
-    if (!PERMITE_ANO_REPETIDO.has(k)) {
-      for (const [ano, n] of contagem) {
-        if (n > 1) erros.push(`${arquivo}: ano ${ano} duplicado (${n} linhas).`);
-      }
+    const repetiveis = PERMITE_ANO_REPETIDO.has(k) ? PERMITE_ANO_REPETIDO.get(k) : new Set();
+    const maximo = MAX_LINHAS_ANO_REPETIDO[k] ?? Infinity;
+    for (const [ano, n] of contagem) {
+      if (n < 2) continue;
+      if (repetiveis !== null && !repetiveis.has(ano)) erros.push(`${arquivo}: ano ${ano} duplicado (${n} linhas).`);
+      else if (n > maximo) erros.push(`${arquivo}: ano ${ano} com ${n} linhas (o máximo é ${maximo}).`);
     }
     if (!SEM_AVISO_ANO_FALTANDO.has(k) && contagem.size > 0) {
       const anos = [...contagem.keys()];

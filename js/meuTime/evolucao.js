@@ -91,12 +91,12 @@ function motivo(p, sinal) {
   const doAno = doSinal(p.eventos, sinal);
   const titulos = doAno.filter((e) => e.tipo === 'campeao');
   const nomes = (sinal > 0 && titulos.length ? titulos : doAno).map(nomeCurto);
-  if (Math.sign(p.reajuste) === sinal) nomes.push('reajuste do peso histórico');
+  if (Math.sign(p.reajuste) === sinal) nomes.push('reajuste do peso da época');
   return juntar(nomes);
 }
 
 // Até 3 frases sobre os anos de..ate (padrão: a série inteira): o maior ganho, o ano mais difícil e o saldo do peso
-// histórico. Cada uma: { tipo: 'ganho' | 'dificil' | 'peso', ano (null se não houver), valor, texto }.
+// da época. Cada uma: { tipo: 'ganho' | 'dificil' | 'peso', ano (null se não houver), valor, texto }.
 // Empates: o ano mais recente.
 export function destaquesDaEvolucao(serie, { de = -Infinity, ate = Infinity, pesoLigado = true } = {}) {
   const janela = serie.filter((p) => p.ano >= de && p.ano <= ate);
@@ -111,9 +111,9 @@ export function destaquesDaEvolucao(serie, { de = -Infinity, ate = Infinity, pes
     : { tipo: 'dificil', ano: null, valor: 0, texto: 'Nenhum ano com perda de pontos no período' };
   const total = janela.reduce((s, p) => s + p.reajuste, 0);
   let texto;
-  if (!pesoLigado) texto = 'Peso histórico desligado: os resultados antigos valem sempre o mesmo';
-  else if (total < 0) texto = `O peso histórico tirou ${pts(-total)} pts ao longo do período`;
-  else if (total > 0) texto = `O peso histórico devolveu ${pts(total)} pts ao longo do período`;
-  else texto = 'O peso histórico não mudou o total ao longo do período';
+  if (!pesoLigado) texto = 'Peso da época desligado: os resultados antigos valem sempre o mesmo';
+  else if (total < 0) texto = `O peso da época tirou ${pts(-total)} pts ao longo do período`;
+  else if (total > 0) texto = `O peso da época devolveu ${pts(total)} pts ao longo do período`;
+  else texto = 'O peso da época não mudou o total ao longo do período';
   return [ganho, dificil, { tipo: 'peso', ano: null, valor: total, texto }];
 }

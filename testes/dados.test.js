@@ -109,6 +109,23 @@ test('sul_americana.csv pode repetir ano; outras competições não', () => {
   assert.ok(validar(t3).erros.some((e) => /brasileirao\.csv/.test(e) && /2002/.test(e)));
 });
 
+// Em 1967 e 1968 houve Taça Brasil e Robertão, os dois reconhecidos pela CBF como Brasileirão: duas linhas por ano.
+test('brasileirao.csv aceita duas linhas só em 1967 e 1968 (Taça Brasil e Robertão)', () => {
+  const t = ok();
+  t.br += '1967;Alfa;Beta;;;;;\n1967;Alfa;;;;;;\n1968;Beta;;;;;;\n1968;Gama;;;;;;\n';
+  const r = validar(t);
+  assert.deepEqual(r.erros, [], 'o mesmo campeão nas duas linhas do ano não é "repetido"');
+  const t2 = ok();
+  t2.br += '1967;Alfa;;;;;;\n1967;Beta;;;;;;\n1967;Gama;;;;;;\n';
+  assert.ok(validar(t2).erros.some((e) => /brasileirao\.csv/.test(e) && /1967/.test(e) && /3 linhas/.test(e)), 'três linhas em 1967 é erro');
+  const t3 = ok();
+  t3.br += '1969;Alfa;;;;;;\n1969;Beta;;;;;;\n';
+  assert.ok(validar(t3).erros.some((e) => /brasileirao\.csv/.test(e) && /1969/.test(e) && /duplicado/.test(e)), 'outro ano repetido é erro');
+  const t4 = ok();
+  t4.br += '1967;Alfa;;Beta;;;;\n1967;Gama;;;Alfa/Alfa;;;\n';
+  assert.ok(validar(t4).erros.some((e) => /1967/.test(e) && /repetido/.test(e)), 'a conferência por linha continua valendo');
+});
+
 test('erro: clube em duas posições', () => {
   const t = ok();
   t.cb = t.cb.replace('2000;Alfa;Beta;Gama/Delta', '2000;Alfa;Beta;Alfa/Delta');

@@ -17,7 +17,7 @@ async function verificarDesktop(browser, url) {
   await linhas(page).first().waitFor();
   assert.equal(await linhas(page).count(), 13, '13 linhas no ranking');
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '812');
+  assert.equal(await totalDa(page, 0), '797');
   assert.equal(await nomeDa(page, 1), 'Flamengo');
   assert.equal(await page.locator('.card').count(), 4, 'quatro cartões');
   assert.match(await page.locator('h1').innerText(), /OS MAIORES DO BRASIL/i);
@@ -45,19 +45,29 @@ async function verificarDesktop(browser, url) {
   assert.equal(await contexto(page, 'p1'), '50 títulos estaduais');
   assert.equal(await contexto(page, 'p3'), '43 títulos estaduais');
   await page.locator('.pill', { hasText: 'Torcida' }).click();
-  assert.equal(await contexto(page, 'p1'), '42 mi de torcedores');
-  assert.equal(await contexto(page, 'p3'), '17 mi de torcedores');
+  assert.equal(await contexto(page, 'p1'), '45 mi de torcedores');
+  assert.equal(await contexto(page, 'p3'), '12 mi de torcedores');
   await page.locator('.pill', { hasText: 'Todas' }).click();
-  assert.match(await contexto(page, 'p1'), /^\d+ títulos no recorte$/, 'títulos no recorte nas demais visões');
+  assert.match(await contexto(page, 'p1'), /^\d+ títulos nesta visão$/, 'títulos nesta visão nas demais visões');
 
-  // Linha da tabela: Enter abre o detalhamento e o foco fica na mesma linha.
-  await linhas(page).nth(1).focus();
+  // Linha da tabela: o botão com o nome do clube abre o detalhamento (Enter/Espaço) e o foco fica nele.
+  // aria-expanded fica no botão, nunca no <tr> (axe: aria-conditional-attr).
+  assert.equal(await page.locator('#ranking tr[aria-expanded]').count(), 0, 'sem aria-expanded em <tr>');
+  assert.equal(await page.locator('#ranking tr[tabindex]').count(), 0, 'linhas não são focáveis (o botão é)');
+  const botao = linhas(page).nth(1).locator('button.abrir');
+  assert.equal(await botao.getAttribute('aria-expanded'), 'false');
+  await botao.focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#ranking tr.det').count(), 1, 'detalhamento aberto com Enter');
-  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Enter');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Enter');
+  const aberto = linhas(page).nth(1).locator('button.abrir');
+  assert.equal(await aberto.getAttribute('aria-expanded'), 'true');
+  const controla = await aberto.getAttribute('aria-controls');
+  assert.equal(await page.locator(`#${controla}.det`).count(), 1, 'aria-controls aponta para o detalhamento');
   await page.keyboard.press(' ');
   assert.equal(await page.locator('#ranking tr.det').count(), 0, 'detalhamento fechado com Espaço');
-  assert.deepEqual(await focado(page), { tag: 'TR', clube: 'Flamengo' }, 'foco fica na linha após Espaço');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', abrir: 'Flamengo' }, 'foco fica no botão após Espaço');
+  assert.equal(await linhas(page).nth(1).locator('button.abrir').getAttribute('aria-expanded'), 'false');
 
   await page.locator('.pill', { hasText: 'Blocos de 10 anos' }).click();
   assert.equal(await aviso.isVisible(), true, 'aviso de período nos blocos');
@@ -122,28 +132,30 @@ async function verificarBaseComErro(browser, url) {
   const { contexto: ctx, page } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/mundial.csv', (r) => r.fulfill({ status: 404, body: 'não encontrado' }));
   await page.goto(url);
-  const msg = page.getByText('A base de dados tem problemas e o ranking não pôde ser calculado. Avise o responsável pelo site.');
+  const msg = page.locator('.erro-base');
   await msg.waitFor({ timeout: 5000 });
+  assert.equal(await msg.innerText(), 'A base de dados tem problemas e o ranking não pôde ser calculado. Por favor, avise escrevendo para nathanxc015@gmail.com.');
+  assert.equal(await msg.locator('a').getAttribute('href'), 'mailto:nathanxc015@gmail.com', 'contato do autor');
   assert.equal(await linhas(page).count(), 0, 'sem tabela com base quebrada');
   assert.equal(await page.locator('#cartoes').isVisible(), false, 'cartões escondidos com base quebrada');
   await ctx.close();
 }
 
-// Clube fora de clubes.csv (Bahia) é só aviso: a página funciona e o ranking o ignora.
+// Clube fora de clubes.csv (Guarani) é só aviso: a página funciona e o ranking o ignora.
 async function verificarClubeNaoAcompanhado(browser, url) {
   const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
   await page.route('**/dados/brasileirao.csv', async (rota) => {
     const resposta = await rota.fetch();
     const texto = await resposta.text();
     assert.ok(texto.includes('\n1978;;Palmeiras;'), 'linha de 1978 com campeão vazio');
-    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Bahia;Palmeiras;') });
+    await rota.fulfill({ response: resposta, body: texto.replace('\n1978;;Palmeiras;', '\n1978;Guarani;Palmeiras;') });
   });
   await page.goto(url);
   await linhas(page).first().waitFor({ timeout: 5000 });
-  assert.equal(await linhas(page).count(), 13, '13 linhas, sem Bahia');
-  assert.equal(await page.locator('#ranking tr.row[data-clube="Bahia"]').count(), 0);
+  assert.equal(await linhas(page).count(), 13, '13 linhas, sem Guarani');
+  assert.equal(await page.locator('#ranking tr.row[data-clube="Guarani"]').count(), 0);
   assert.equal(await nomeDa(page, 0), 'São Paulo');
-  assert.equal(await totalDa(page, 0), '812', 'totais não mudam');
+  assert.equal(await totalDa(page, 0), '797', 'totais não mudam');
   assert.equal(await page.locator('.erro-base').count(), 0, 'sem mensagem de base com problema');
   assert.deepEqual(erros, [], 'sem erros de console');
   await ctx.close();

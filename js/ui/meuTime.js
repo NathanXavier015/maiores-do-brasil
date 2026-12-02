@@ -18,8 +18,8 @@ export function descricaoFormula(nome, cfg) {
   const tor = cfg.torcida.ligado ? ['torcida'] : [];
   switch (nome) {
     case 'Sua fórmula': return 'Do jeito que você montou';
-    case 'Padrão do autor': return 'A fórmula original do site';
-    case 'Sem peso histórico': return 'Todos os anos valem igual';
+    case 'Fórmula do autor (padrão)': return 'A fórmula original do site';
+    case 'Sem peso da época': return 'Todos os anos valem igual';
     case 'Sem estaduais e torcida': return 'Só as competições principais, sem estaduais nem torcida';
     case 'Só títulos': return 'Vices e semifinais valem 0';
     case 'Só nacionais': return juntar(['Brasileirão', 'Copa do Brasil', ...(cfg.estaduais.ligado ? ['estaduais'] : []), ...tor]);
@@ -49,7 +49,7 @@ function faixasDeAnos(anos) {
   return partes.length < 2 ? partes.join('') : `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`;
 }
 
-const secao = (id, titulo, frase, corpo) => `<section class="mt-sec" data-secao="${id}">`
+const secao = (id, titulo, frase, corpo) => `<section class="mt-sec" data-secao="${id}" tabindex="-1">`
   + `<h3>${titulo}</h3>${frase ? `<p class="mt-frase">${frase}</p>` : ''}${corpo}</section>`;
 const vazio = (texto) => `<p class="mt-vazio">${texto}</p>`;
 const escudoDe = (base, nome, tamanho) => {
@@ -163,7 +163,25 @@ export function fraseMomento(m) {
 }
 
 const NOTA_EPOCA = '<p class="mt-nota">Pontos na época: o que cada resultado valia no próprio ano, com o peso da época '
-  + '(blocos de 10 anos contados a partir dele, como na Linha do tempo).</p>';
+  + 'daquele momento (como na Linha do tempo).</p>';
+
+// Listas longas mostram os 3 primeiros e "Ver mais N" (o que a pessoa abriu continua aberto ao redesenhar).
+const MOSTRAR = 3;
+const listasAbertas = new Set();
+function listaRecolhivel(id, itens, n) {
+  if (n <= MOSTRAR) return `<ol class="mt-momentos">${itens}</ol>`;
+  const aberta = listasAbertas.has(id);
+  return `<ol class="mt-momentos${aberta ? '' : ' recolhida'}" id="mt-lista-${id}">${itens}</ol>`
+    + `<button type="button" class="btn mt-mais" data-mais="${id}" aria-expanded="${aberta}" aria-controls="mt-lista-${id}">`
+    + `${aberta ? 'Ver menos' : `Ver mais ${n - MOSTRAR}`}</button>`;
+}
+
+// Índice fixo no topo da aba: atalhos para cada seção (o atual fica marcado ao rolar).
+const INDICE = [['evolucao', 'Evolução'], ['recordes', 'Recordes'], ['momentos', 'Momentos'], ['galeria', 'Títulos'],
+  ['composicao', 'Pontos'], ['era', 'Era de ouro'], ['rivais', 'Rivais'], ['formulas', 'Fórmulas']];
+const htmlIndice = () => '<nav class="mt-indice" aria-label="Seções do Meu time"><div class="mt-indice-in">'
+  + INDICE.map(([id, nome]) => `<button type="button" class="mt-chip" data-ir="${id}">${nome}</button>`).join('')
+  + '</div></nav>';
 
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
@@ -174,7 +192,7 @@ function momentos(a, nome) {
     + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
     + `<div class="mt-mom-num">${posicaoBadge(m.de, m.para)}<small>${comSinal(m.pontosNaEpoca)} pts na época</small></div></li>`).join('');
   return secao('momentos', 'Momentos decisivos', `Os anos em que ${o(nome)} mais ganhou no ranking com o que conquistou.`,
-    `<ol class="mt-momentos">${itens}</ol>${NOTA_EPOCA}`);
+    listaRecolhivel('momentos', itens, lista.length) + NOTA_EPOCA);
 }
 
 // 4. Momentos difíceis (até 3).
@@ -198,7 +216,12 @@ function dificeis(a, nome) {
 // 5. Galeria de títulos: por competição, com bi/tri seguidos; estaduais e torcida.
 function galeria(a, nome, cfg) {
   const g = a.galeria;
-  const linhaAnos = (rotulo, anos) => (anos.length ? `<div class="mt-gal-linha"><span>${rotulo}</span><span>${anos.join(', ')}</span></div>` : '');
+  // Ano repetido (Taça Brasil e Robertão em 1967 e 1968) aparece uma vez só: "1967 (2 títulos)".
+  const juntarAnos = (anos, nome) => [...new Set(anos)].map((a) => {
+    const n = anos.filter((x) => x === a).length;
+    return n > 1 ? `${a} (${n} ${nome})` : String(a);
+  }).join(', ');
+  const linhaAnos = (rotulo, anos, nome = 'vezes') => (anos.length ? `<div class="mt-gal-linha"><span>${rotulo}</span><span>${juntarAnos(anos, nome)}</span></div>` : '');
   const com = COMPETICOES.filter((c) => g[c].titulos.length || g[c].vices.length || g[c].semis.length);
   const sem = COMPETICOES.filter((c) => !com.includes(c));
   const cartoes = com.map((c) => {
@@ -210,7 +233,7 @@ function galeria(a, nome, cfg) {
     return `<div class="mt-gal" style="--cor:${SELOS[c].cor}"><div class="mt-gal-topo">${htmlSelo(c)}<span>${NOME_COMP[c]}</span></div>`
       + `<div class="mt-gal-num"><span class="mt-num">${x.titulos.length}</span> ${x.titulos.length === 1 ? 'título' : 'títulos'}</div>`
       + (seq ? `<div class="mt-seqs">${seq}</div>` : '')
-      + linhaAnos('Títulos', x.titulos) + linhaAnos('Vices', x.vices) + linhaAnos(c === 'br' ? '3º e 4º' : 'Semifinais', x.semis)
+      + linhaAnos('Títulos', x.titulos, 'títulos') + linhaAnos('Vices', x.vices) + linhaAnos(c === 'br' ? '3º e 4º' : 'Semifinais', x.semis)
       + '</div>';
   }).join('');
   const extras = `<div class="mt-gal mt-gal-extra" style="--cor:${SELOS.est.cor}"><div class="mt-gal-topo">${htmlSelo('est')}<span>Estaduais</span></div>`
@@ -250,7 +273,7 @@ function composicao(a, nome) {
   const maior = positivas.reduce((m, p) => (!m || p.fracao > m.fracao ? p : m), null);
   const frase = maior ? `${Math.round(maior.fracao * 100)}% dos pontos que ${o(nome)} soma vêm ${daComp(maior.comp)}.` : '';
   return secao('composicao', 'De onde vêm os pontos', frase, corpo + decadas(a)
-    + '<p class="mt-nota">Pontos de hoje, como na aba Ranking: cada resultado com o peso histórico atual.</p>');
+    + '<p class="mt-nota">Pontos de hoje, como na aba Ranking: cada resultado com o peso da época atual.</p>');
 }
 
 function decadas(a) {
@@ -278,7 +301,7 @@ function eraDeOuro(a, nome) {
     ? `Os 10 anos mais vitoriosos d${o(nome)}, contando todos os anos com o mesmo peso: ${plural(e.titulos.length, 'título', 'títulos')} e ${pts(e.pontos)} pts.`
     : `Os 10 anos com mais pontos d${o(nome)}, contando todos os anos com o mesmo peso.`;
   return secao('era', 'Era de ouro', frase, `<div class="mt-era"><div class="mt-era-anos"><span class="mt-num">${e.de}–${e.ate}</span>`
-    + `<small>${comSinal(e.pontos)} pts na sua fórmula, sem peso histórico</small></div>${titulos}</div>`);
+    + `<small>${comSinal(e.pontos)} pts na sua fórmula, sem peso da época</small></div>${titulos}</div>`);
 }
 
 // 8. Rivais: o rival direto (mais trocas de posição na época) e o mini-ranking do estado.
@@ -328,22 +351,85 @@ function formulas(a, nome, cfg) {
     + `<span class="mt-f-nome"><b>${esc(f.nome)}</b><small>${esc(descricaoFormula(f.nome, cfg))}</small></span>`
     + (f.posicao <= 3 ? '<span class="mt-top3">Top 3</span>' : '')
     + `<span class="mt-f-pts">${pts(f.total)} pts</span></li>`).join('');
-  return `<section class="mt-sec" data-secao="formulas"><h3>Em outras fórmulas</h3>`
+  return `<section class="mt-sec" data-secao="formulas" tabindex="-1"><h3>Em outras fórmulas</h3>`
     + `<p class="mt-formulas-frase"><span class="mt-num">${n}</span><span>${frase}</span></p>`
     + `<ol class="mt-formulas">${itens}</ol>`
     + '<p class="mt-nota">Cada variação parte da sua fórmula e muda só uma coisa (a padrão é a original do site).</p></section>';
 }
 
-// el: contêiner da aba; analise: analisarTime(...); base; estado: { cfg }.
+// Vendo a fórmula de um link: "esta fórmula" no lugar de "a sua fórmula" (com as contrações do português).
+const FORMULA_DO_AMIGO = [[/<b>Sua fórmula<\/b><small>[^<]*<\/small>/g, '<b>Fórmula do amigo</b><small>A do link do seu amigo</small>'],
+  [/com a sua fórmula/g, 'com esta fórmula'], [/na sua fórmula/g, 'nesta fórmula'], [/da sua fórmula/g, 'desta fórmula']];
+export const textoDoAmigo = (html) => FORMULA_DO_AMIGO.reduce((h, [de, para]) => h.replace(de, para), html);
+
+// Seção atual: a última cujo topo já passou da faixa do índice.
+function marcarAtual(el) {
+  const nav = el.querySelector('.mt-indice');
+  if (!nav || el.hidden) return;
+  const limite = nav.getBoundingClientRect().bottom + 40;
+  let atual = null;
+  for (const [id] of INDICE) {
+    const sec = el.querySelector(`[data-secao="${id}"]`);
+    if (sec && sec.getBoundingClientRect().top <= limite) atual = id;
+  }
+  for (const b of nav.querySelectorAll('[data-ir]')) {
+    const ativo = b.dataset.ir === atual;
+    if (ativo === (b.getAttribute('aria-current') === 'true')) continue;
+    if (ativo) {
+      b.setAttribute('aria-current', 'true');
+      // Chip fora da faixa visível (celular): a faixa rola na horizontal até ele.
+      const faixa = nav.querySelector('.mt-indice-in');
+      const fb = faixa.getBoundingClientRect();
+      const bb = b.getBoundingClientRect();
+      if (bb.left < fb.left || bb.right > fb.right) faixa.scrollLeft += bb.left - fb.left - (fb.width - bb.width) / 2;
+    } else b.removeAttribute('aria-current');
+  }
+}
+
+let rolagemLigada = false;
+function ligarRolagem(el) {
+  if (rolagemLigada) return;
+  rolagemLigada = true;
+  let pedido = 0;
+  addEventListener('scroll', () => {
+    cancelAnimationFrame(pedido);
+    pedido = requestAnimationFrame(() => marcarAtual(el));
+  }, { passive: true });
+}
+
+function aoClicar(e) {
+  const el = e.currentTarget;
+  const ir = e.target.closest('[data-ir]');
+  if (ir) {
+    const sec = el.querySelector(`[data-secao="${ir.dataset.ir}"]`);
+    if (!sec) return;
+    const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'instant' });
+    sec.focus({ preventScroll: true });
+    return;
+  }
+  const mais = e.target.closest('[data-mais]');
+  if (mais) {
+    const id = mais.dataset.mais;
+    const aberta = !listasAbertas.has(id);
+    if (aberta) listasAbertas.add(id); else listasAbertas.delete(id);
+    el.querySelector(`#mt-lista-${id}`).classList.toggle('recolhida', !aberta);
+    mais.setAttribute('aria-expanded', String(aberta));
+    const n = el.querySelectorAll(`#mt-lista-${id} > li`).length;
+    mais.textContent = aberta ? 'Ver menos' : `Ver mais ${n - MOSTRAR}`;
+  }
+}
+
+// el: contêiner da aba; analise: analisarTime(...); base; estado: { cfg, deAmigo }.
 export function renderMeuTime(el, analise, base, estado) {
   const clube = base.clubes.get(analise.clube);
   const nome = analise.clube;
-  el.innerHTML = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
-    + `<p class="mt-intro">A história d${o(nome)} no ranking, com a sua fórmula: recordes e momentos com as posições e os pontos de cada época; `
-    + 'galeria e origem dos pontos com os pontos de hoje; a era de ouro conta todos os anos com o mesmo peso.</p>'
+  const html = `<h2 class="mt-titulo">${htmlEscudo(clube, 40)}<span>${esc(clube.nome)}</span></h2>`
+    + `<p class="mt-intro">Tudo sobre ${o(nome)} no ranking, com a sua fórmula.</p>`
+    + htmlIndice()
     + cabecalho(analise, base, clube)
     // Evolução da pontuação: preenchida por js/ui/evolucao.js (renderEvolucao), com estado próprio.
-    + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo"></section>'
+    + '<section class="mt-sec mt-evo" data-secao="evolucao" aria-labelledby="evo-titulo" tabindex="-1"></section>'
     + '<div class="mt-secoes">'
     + recordes(analise, nome, base.clubes.size)
     + momentos(analise, nome)
@@ -354,4 +440,9 @@ export function renderMeuTime(el, analise, base, estado) {
     + rivais(analise, base, nome)
     + formulas(analise, nome, estado.cfg)
     + '</div>';
+  el.innerHTML = estado.deAmigo ? textoDoAmigo(html) : html;
+  el.onclick = aoClicar;
+  if (typeof window === 'undefined') return; // testes sem navegador
+  ligarRolagem(el);
+  requestAnimationFrame(() => marcarAtual(el));
 }

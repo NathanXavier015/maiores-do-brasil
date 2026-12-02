@@ -12,7 +12,7 @@ const POSICOES = {
   sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   mun: [['campeao', 'Campeão']],
 };
-const QUEDAS = { queda_b: 'Queda para a Série B', queda_c: 'Queda para a Série C' };
+const QUEDAS = { queda_b: 'Rebaixamento para a Série B', queda_c: 'Rebaixamento para a Série C' };
 
 // Até uma casa decimal, formato brasileiro, com sinal de menos tipográfico; nunca "−0".
 export function numero(v) {
@@ -24,7 +24,7 @@ const mults = (lista) => lista.map((m) => `×${numero(m)}`).join(', ');
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Diferenças da fórmula em relação ao padrão, em português curto, numa ordem fixa por tipo de regra:
-// competições desligadas, pontos por colocação, peso histórico, sequência, estaduais e torcida.
+// competições desligadas, pontos por colocação, peso da época, bônus por sequência, estaduais e torcida.
 export function diferencasFormula(cfg, padrao, base) {
   const linhas = [];
   for (const k of COMPETICOES) if (!cfg.competicoes[k]) linhas.push(`${SELOS[k].nome} não conta`);
@@ -40,26 +40,26 @@ export function diferencasFormula(cfg, padrao, base) {
   }
 
   const ph = cfg.pesoHistorico;
-  if (!ph.ligado) linhas.push('Peso histórico desligado');
+  if (!ph.ligado) linhas.push('Peso da época desligado');
   else {
     if (ph.alcance !== padrao.pesoHistorico.alcance) {
-      linhas.push(ph.alcance === 'tudo' ? 'Peso histórico em todas as colocações' : 'Peso histórico só em títulos e quedas');
+      linhas.push(ph.alcance === 'tudo' ? 'Peso da época em todas as colocações' : 'Peso da época só em títulos e rebaixamentos');
     }
     const mudados = ph.pesos.map((v, i) => i).filter((i) => ph.pesos[i] !== padrao.pesoHistorico.pesos[i]);
     if (mudados.length === 1) {
       const i = mudados[0];
       linhas.push(`Peso de ${rotuloBloco(i, base.ultimoAno)}: ${numero(ph.pesos[i])} (padrão ${numero(padrao.pesoHistorico.pesos[i])})`);
-    } else if (mudados.length > 1) linhas.push(`Pesos por época alterados em ${mudados.length} blocos`);
+    } else if (mudados.length > 1) linhas.push(`Peso da época alterado em ${mudados.length} períodos`);
   }
 
   const sq = cfg.sequencia;
   const sqp = padrao.sequencia;
   if (!sq.ligado) linhas.push('Bônus por sequência desligado');
   else {
-    if (sq.alcance !== sqp.alcance) linhas.push(sq.alcance === 'titulos' ? 'Sequência só nos títulos' : 'Sequência também nos rebaixamentos');
+    if (sq.alcance !== sqp.alcance) linhas.push(sq.alcance === 'titulos' ? 'Bônus por sequência só nos títulos' : 'Bônus por sequência também nos rebaixamentos');
     if (!igual(sq.titulos, sqp.titulos)) linhas.push(`Bi, tri e tetra: ${mults(sq.titulos)} (padrão ${mults(sqp.titulos)})`);
     if (sq.alcance === 'titulos_quedas' && !igual(sq.quedas, sqp.quedas)) {
-      linhas.push(`Anos seguidos na Série B: ${mults(sq.quedas)} (padrão ${mults(sqp.quedas)})`);
+      linhas.push(`Temporadas seguidas fora da Série A: ${mults(sq.quedas)} (padrão ${mults(sqp.quedas)})`);
     }
   }
 
@@ -83,6 +83,15 @@ export function diferencasFormula(cfg, padrao, base) {
 export function linhasDoResumo(difs, max = 3) {
   if (difs.length <= max) return difs.slice();
   return [...difs.slice(0, max - 1), `+${difs.length - max + 1} outras alterações`];
+}
+
+// Aviso de quem abre o link de um amigo: até `max` diferenças e "+N outras alterações" para o resto.
+export function resumoDoAmigo(difs, max = 3) {
+  const resto = difs.length - max;
+  return {
+    linhas: difs.slice(0, max),
+    mais: resto <= 0 ? '' : `+${resto} ${resto === 1 ? 'outra alteração' : 'outras alterações'}`,
+  };
 }
 
 export function resumoChaves(cfg) {

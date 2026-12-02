@@ -4,62 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Os maiores do Brasil</title>
-<meta name="description" content="Ranking histórico dos maiores clubes do futebol brasileiro, montado com a sua fórmula.">
+<meta name="description" content="Quem é o maior clube do Brasil? Veja o ranking histórico desde 1959, mude os pesos do seu jeito e compartilhe o seu.">
+<link rel="canonical" href="https://nathanxavier015.github.io/maiores-do-brasil/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Os maiores do Brasil">
+<meta property="og:title" content="Os maiores do Brasil">
+<meta property="og:description" content="Quem é o maior clube do Brasil? Veja o ranking histórico desde 1959, mude os pesos do seu jeito e compartilhe o seu.">
+<meta property="og:url" content="https://nathanxavier015.github.io/maiores-do-brasil/">
+<meta property="og:image" content="https://nathanxavier015.github.io/maiores-do-brasil/img/compartilhar-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Os maiores do Brasil: ranking histórico do futebol, com um pódio dourado, prateado e bronze.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Os maiores do Brasil">
+<meta name="twitter:description" content="Quem é o maior clube do Brasil? Veja o ranking histórico desde 1959, mude os pesos do seu jeito e compartilhe o seu.">
+<meta name="twitter:image" content="https://nathanxavier015.github.io/maiores-do-brasil/img/compartilhar-og.png">
+<meta name="twitter:image:alt" content="Os maiores do Brasil: ranking histórico do futebol, com um pódio dourado, prateado e bronze.">
+<meta name="theme-color" content="#F7F9F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1310" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fontes/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
-<script type="module" src="js/app.js"></script>
+<!-- Primeira tela: os módulos e os dados baixam em paralelo, sem esperar a cascata de imports (testes/tela/navegacao.mjs confere a lista). -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/dados.js">
+<link rel="modulepreload" href="js/csv.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/periodos.js">
+<link rel="modulepreload" href="js/armazenamento.js">
+<link rel="modulepreload" href="js/calculo.js">
+<link rel="modulepreload" href="js/link.js">
+<link rel="modulepreload" href="js/escudos.js">
+<link rel="modulepreload" href="js/ui/cartoes.js">
+<link rel="modulepreload" href="js/ui/tabela.js">
+<link rel="modulepreload" href="js/ui/filtros.js">
+<link rel="modulepreload" href="js/ui/abas.js">
+<link rel="modulepreload" href="js/ui/formula.js">
+<link rel="modulepreload" href="js/ui/acoes.js">
+<link rel="modulepreload" href="js/ui/compartilhar.js">
+<link rel="modulepreload" href="js/ui/meuTimeEscolha.js">
+<link rel="modulepreload" href="js/ui/miniRanking.js">
+<link rel="modulepreload" href="js/imagem/resumo.js">
+<link rel="preload" href="dados/clubes.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/brasileirao.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/libertadores.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/copa_do_brasil.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/sul_americana.csv" as="fetch" crossorigin>
+<link rel="preload" href="dados/mundial.csv" as="fetch" crossorigin>
+<script>
+// Se o código do site não chegar (falha de rede, navegador sem módulos), o "Carregando…" vira um aviso em vez de girar para sempre.
+window.falhaDeCarga = function (texto) {
+  var a = document.getElementById('atualizado');
+  if (!a || !document.body.classList.contains('carregando')) return;
+  document.body.classList.add('carga-falhou');
+  a.textContent = texto || 'Não foi possível carregar o ranking. Verifique a conexão e recarregue a página.';
+  a.setAttribute('role', 'alert');
+};
+setTimeout(function () { window.falhaDeCarga('O ranking está demorando para carregar. Verifique a conexão e recarregue a página.'); }, 20000);
+</script>
+<script type="module" src="js/app.js" onerror="falhaDeCarga()"></script>
+<script nomodule>addEventListener('DOMContentLoaded', function () { falhaDeCarga('Este navegador é antigo demais para o site. Atualize-o ou use outro navegador.'); });</script>
 </head>
-<body>
+<body class="carregando">
+<noscript><p class="erro-base sem-js">Este site precisa de JavaScript para montar o ranking. Ative o JavaScript no navegador e recarregue a página.</p></noscript>
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Os maiores <em>do Brasil</em></h1>
       <p class="assinatura">por <a href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener">Nathan Xavier</a></p>
-      <p class="sub" id="subtitulo">Ranking histórico com a <b>sua</b> fórmula</p>
-      <p class="atualizado" id="atualizado" hidden></p>
+      <p class="intro">O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe. <a href="#como-funciona">Como funciona?</a></p>
+      <p class="sub" id="subtitulo">Ranking de 1959 a 2025 · Em uso: <span id="nome-cfg">Fórmula do autor (padrão)</span></p>
+      <p class="atualizado" id="atualizado" role="status"><span class="girando" aria-hidden="true"></span>Carregando o ranking…</p>
     </div>
     <div class="actions" id="acoes">
       <button type="button" class="btn btn-time" data-acao="meu-time" id="meu-time-controle">Meu time do coração</button>
       <a class="btn mob-cfg" href="#formula" data-acao="ajustar-formula">Ajustar fórmula</a>
-      <div class="fx-acoes" id="acoes-fx"></div>
+      <div class="fx-acoes" id="acoes-fx"><span class="btn primary esq-btn" aria-hidden="true">Compartilhar</span></div>
     </div>
   </header>
 
   <div id="faixa"></div>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-  <section class="cards" id="cartoes" aria-label="Destaques"></section>
+  <section class="cards" id="cartoes" aria-label="Destaques"><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div><div class="card esq" aria-hidden="true"></div></section>
 
   <div class="layout">
     <main>
-      <div id="abas"></div>
+      <div id="abas"><div class="abas esq-abas" aria-hidden="true"><span class="aba">Ranking</span><span class="aba">Linha do tempo</span></div></div>
       <div id="filtros"></div>
       <div id="painel-ranking" role="tabpanel" aria-labelledby="aba-ranking">
-        <div class="tablebox" id="ranking"></div>
-        <p class="sub legenda" id="legenda">Clique num clube para ver de onde vem cada ponto. A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
+        <div class="tablebox" id="ranking"><div class="carregando-tabela" aria-hidden="true"><div class="esq-cab"></div><div class="esq-linhas"><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div><div class="esq-linha"></div></div></div></div>
+        <p class="sub legenda" id="legenda" hidden><span class="so-ponteiro">Clique num clube para ver de onde vem cada ponto.</span><span class="so-toque">Toque num clube para ver todos os pontos dele.</span> A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.</p>
       </div>
       <!-- Linha do tempo: preenchida por js/ui/linhaDoTempo.js quando a aba é aberta. -->
       <section id="meu-time" role="tabpanel" aria-labelledby="aba-meu-time" hidden></section>
       <div class="lt" id="linha" role="tabpanel" aria-labelledby="aba-linha" hidden></div>
 
-      <section class="how">
+      <section class="how" id="como-funciona" tabindex="-1">
         <h3>Como funciona</h3>
-        <p>Cada colocação vira pontos: <i>pontos da colocação × peso da época × bônus de sequência</i>. Depois somam-se estaduais (títulos × pontos por título) e torcida (milhões × relevância internacional do clube).</p>
+        <p>Cada resultado de um clube vira pontos: ser campeão, vice ou chegar à semifinal soma; ser rebaixado tira. Somando tudo, sai o ranking.</p>
+        <p class="exemplo" id="exemplo-conta">Exemplo: o São Paulo foi campeão do Brasileirão em 2008. Na fórmula do autor, esse título vale 12 pontos, vezes 3 do peso da época e vezes 3 do bônus por sequência (foi o tri): 12 × 3 × 3 = 108 pontos.</p>
         <ul>
-          <li><b>Peso da época:</b> blocos de 10 anos contados a partir da última temporada da base.</li>
-          <li><b>Sequência:</b> bi, tri e tetra seguidos valem mais. No rebaixamento, cada ano a mais fora da Série A sem subir também tira pontos (os da queda) e, com a sequência de quedas ligada, pesa mais.</li>
-          <li><b>Linha do tempo:</b> cada ano é calculado só com os dados até aquele ano, e os blocos do peso da época são contados a partir dele: mostra quem era o maior naquele momento.</li>
+          <li><b>Peso da época:</b> resultados recentes valem mais. O peso muda a cada 10 anos, contando da temporada mais recente para trás.</li>
+          <li><b>Bônus por sequência:</b> bi, tri e tetra seguidos valem mais. No rebaixamento é o contrário: cada temporada a mais fora da Série A tira mais pontos.</li>
+          <li><b>Estaduais e torcida:</b> entram à parte. Cada título estadual vale alguns pontos, e a torcida (em milhões) é multiplicada pela relevância internacional do clube.</li>
+          <li><b>Não concorda?</b> Mude qualquer valor em "Sua fórmula" e o ranking muda na hora. Depois é só compartilhar.</li>
+          <li><b>Linha do tempo:</b> mostra quem era o maior em cada ano, contando só os resultados até aquele ano.</li>
         </ul>
+        <p><a href="sobre.html">Sobre os dados e o método</a></p>
       </section>
     </main>
 
     <aside class="panel" id="formula" aria-label="Sua fórmula">
-      <h2>Sua fórmula</h2>
+      <h2 id="formula-titulo">Sua fórmula</h2>
       <!-- Controles da fórmula: preenchidos por js/ui/formula.js. -->
-      <div id="formula-corpo"></div>
+      <div id="formula-corpo"><p class="hint carregando-msg">Carregando a fórmula…</p></div>
     </aside>
   </div>
+
+  <!-- Mini-ranking do celular, fixo no topo enquanto o painel da fórmula está na tela: js/ui/miniRanking.js. -->
+  <div class="mini" id="mini-ranking" role="region" aria-label="Top 3 do ranking" hidden></div>
 
   <footer class="rodape">
     <div class="autoria">
@@ -67,6 +137,7 @@
       <a class="rede" href="https://www.instagram.com/nathanxavier015/" target="_blank" rel="noopener" title="Instagram @nathanxavier015"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@nathanxavier015</span></a>
       <a class="rede" href="https://x.com/natsxc" target="_blank" rel="noopener" title="X @natsxc"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg><span>@natsxc</span></a>
     </div>
+    <p><a href="sobre.html">Sobre os dados e o método</a> · Encontrou um erro ou tem uma sugestão? Escreva para <a href="mailto:nathanxc015@gmail.com">nathanxc015@gmail.com</a>.</p>
     <p>Escudos e logos pertencem aos respectivos clubes e entidades. Projeto de fã, sem fins comerciais.</p>
   </footer>
 </div>
