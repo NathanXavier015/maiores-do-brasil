@@ -186,7 +186,7 @@ const htmlIndice = () => '<nav class="mt-indice" aria-label="Seções do Meu tim
 // 3. Momentos decisivos (até 5).
 function momentos(a, nome) {
   const lista = a.momentos;
-  if (!lista.length) return secao('momentos', 'Momentos decisivos', '', vazio(`Ainda sem uma conquista que tenha feito ${o(nome)} subir no ranking.`));
+  if (!lista.length) return secao('momentos', 'Momentos decisivos', '', vazio(`Ainda sem título ou vice que valha pontos nesta fórmula para ${o(nome)}.`));
   const itens = lista.map((m) => `<li class="mt-momento">`
     + `<div class="mt-mom-ano"><span>${m.ano}</span><span class="mt-selos">${m.comps.map((c) => htmlSelo(c)).join('')}</span></div>`
     + `<div class="mt-mom-texto"><b>${m.conquistas.map(esc).join(' + ')}</b><span>${fraseMomento(m)}</span></div>`
