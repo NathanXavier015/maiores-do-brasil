@@ -34,5 +34,5 @@ test('trecho estreito esconde o nome e o período', () => {
   const h = htmlLideres({ linha: lt, base, largura: 360 });
   const flamengo = /<li class="ld-seg[^"]*"[^>]*data-dica="Flamengo liderou de 1959 a 1961"[^>]*>(.*?)<\/li>/.exec(h)[1];
   assert.ok(!flamengo.includes('ld-sigla'), 'três anos em 360 px: sem sigla');
-  assert.match(h, /data-dica="Santos liderou de 1962 a 2002"[^>]*>.*?ld-sigla.*?1962–2002/);
+  assert.match(h, /data-dica="Santos liderou de 1962 a 2003"[^>]*>.*?ld-sigla.*?1962–2003/);
 });

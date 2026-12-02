@@ -5,7 +5,7 @@ import { formatarPontos } from './ui/tabela.js';
 
 const DA = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial' };
 const FOI = { campeao: 'campeão', vice: 'vice', terceiro: '3º colocado', quarto: '4º colocado', semifinal: 'semifinalista' };
-const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
+const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra', 'penta'];
 const COMO_FALA = { campeao: { br: 'campeão brasileiro', mun: 'campeão mundial' }, vice: { br: 'vice-campeão brasileiro' } };
 
 // linhas: calcularRanking com a fórmula do autor (história toda). null se o líder não tiver resultado positivo.
@@ -22,7 +22,7 @@ export function exemploComoFunciona(linhas) {
     contas.push(n(e.peso));
   }
   if (e.mult !== 1) {
-    partes.push(`vezes ${n(e.mult)} do bônus por sequência (foi o ${SEQUENCIA[Math.min(e.passo, 4)]})`);
+    partes.push(`vezes ${n(e.mult)} do bônus por sequência (foi o ${SEQUENCIA[Math.min(e.passo, 5)]})`);
     contas.push(n(e.mult));
   }
   const resultado = COMO_FALA[e.tipo]?.[e.comp] ?? `${FOI[e.tipo]} ${DA[e.comp]}`;

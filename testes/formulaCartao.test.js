@@ -38,7 +38,7 @@ test('parâmetros: pontos por competição e posição, peso por bloco, sequênc
   assert.deepEqual(linha(d, 'Mundial').itens.map((i) => `${i.rotulo} ${i.valor}`), ['Campeão 20']);
   assert.deepEqual(linha(d, 'Peso da época').itens.map((i) => `${i.rotulo} ${i.valor}`),
     ['2016–2025 ×3', '2006–2015 ×3', '1996–2005 ×2', '1986–1995 ×2', '1976–1985 ×1', '1966–1975 ×1', '1956–1965 ×1']);
-  assert.deepEqual(linha(d, 'Títulos seguidos').itens.map((i) => `${i.rotulo} ${i.valor}`), ['bi ×2', 'tri ×3', 'tetra+ ×4']);
+  assert.deepEqual(linha(d, 'Títulos seguidos').itens.map((i) => `${i.rotulo} ${i.valor}`), ['bi ×2', 'tri ×3', 'tetra ×4', 'penta+ ×5']);
   assert.deepEqual(linha(d, 'Fora da Série A').itens.map((i) => `${i.rotulo} ${i.valor}`), ['2ª ×2', '3ª ×3', '4ª+ ×4']);
   assert.deepEqual(linha(d, 'Estaduais').itens.map((i) => `${i.rotulo} ${i.valor}`), ['por título 1 pt']);
   assert.equal(linha(d, 'Torcida').nota, 'relevância padrão');

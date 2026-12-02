@@ -14,9 +14,9 @@ const POSICOES = {
   sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semi']],
   mun: [['campeao', 'Campeão']],
 };
-const SEQ_TITULOS = ['bi', 'tri', 'tetra+'];
+const SEQ_TITULOS = ['bi', 'tri', 'tetra', 'penta+'];
 const SEQ_QUEDAS = ['2ª', '3ª', '4ª+'];
-const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra'];
+const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra', 'penta'];
 
 const pts = (v) => `${numero(v)} ${Math.abs(v) === 1 ? 'pt' : 'pts'}`;
 const vezes = (v) => `×${numero(v)}`;
@@ -25,10 +25,10 @@ const item = (rotulo, valor, alterado) => ({ rotulo, valor, alterado });
 // Uma linha da tabela de parâmetros: itens (rótulo + valor) ou uma nota no lugar deles.
 const linha = (rotulo, itens, { nota = '', alterado = false, comp = null } = {}) => ({ rotulo, comp, itens, nota, alterado });
 
-// Nome do passo da sequência: "tri", "tetra+" nos títulos; "3º ano" nas quedas.
+// Nome do passo da sequência: "tri", "penta+" nos títulos; "3ª temporada" nas quedas.
 function nomeDoPasso(e) {
   if (e.tipo === 'fora' || e.tipo === 'queda_c') return `${e.passo}ª temporada`;
-  return SEQUENCIA[Math.min(e.passo, 4)] + (e.passo > 4 ? '+' : '');
+  return SEQUENCIA[Math.min(e.passo, 5)] + (e.passo > 5 ? '+' : '');
 }
 
 // O resultado que mais valeu para um clube da visão (o maior positivo; empate: o mais recente), ou null.

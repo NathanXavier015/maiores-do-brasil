@@ -12,7 +12,7 @@ const POSICOES = {
   sul: [['campeao', 'Campeão'], ['vice', 'Vice'], ['semifinal', 'Semifinal']],
   mun: [['campeao', 'Campeão']],
 };
-const MULT_TITULOS = ['Bicampeão ×', 'Tricampeão ×', 'Tetra ou mais ×'];
+const MULT_TITULOS = ['Bicampeão ×', 'Tricampeão ×', 'Tetracampeão ×', 'Penta ou mais ×'];
 const MULT_QUEDAS = ['2ª temporada fora ×', '3ª temporada fora ×', '4ª ou mais ×'];
 const SECAO_INICIAL = 'pontos';
 

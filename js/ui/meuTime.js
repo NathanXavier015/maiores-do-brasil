@@ -7,7 +7,7 @@ import { rotuloDecada } from '../periodos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const NOME_COMP = { br: 'Brasileirão', lib: 'Libertadores', cb: 'Copa do Brasil', sul: 'Sul-Americana', mun: 'Mundial', est: 'Estaduais', tor: 'Torcida' };
-const SEQUENCIA = ['', '', 'Bi', 'Tri', 'Tetra'];
+const SEQUENCIA = ['', '', 'Bi', 'Tri', 'Tetra', 'Penta', 'Hexa', 'Hepta'];
 const DE_COMP = { br: 'do Brasileirão', lib: 'da Libertadores', cb: 'da Copa do Brasil', sul: 'da Sul-Americana', mun: 'do Mundial', est: 'dos estaduais', tor: 'da torcida' };
 // "do Brasileirão", "da Libertadores", "dos estaduais": o nome da competição já contraído com "de".
 export const daComp = (comp) => DE_COMP[comp];
