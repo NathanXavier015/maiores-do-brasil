@@ -65,7 +65,7 @@ Total do clube:
 ```
 total = Σ pontos(eventos do clube nas competições ligadas)
       + (estaduais ligados ? títulosEstaduais × pontosPorEstadual : 0)
-      + (torcida ligada   ? torcidaMilhões × relevânciaInternacional(clube) : 0)
+      + (torcida ligada   ? torcidaMilhões : 0)   // 1 ponto por milhão
 ```
 
 ### 5.2 Pontos base por competição (configuráveis)
@@ -104,10 +104,11 @@ Rebaixamentos têm valor negativo. O usuário também pode **desligar uma compet
 - Liga/desliga. Pontos = quantidade de títulos estaduais × pontos por título (configurável).
 - Sem ano por título: não recebem peso da época nem bônus, e **não aparecem nos rankings por período**. A interface avisa isso onde for relevante.
 
-### 5.6 Torcida e relevância internacional
+### 5.6 Torcida
 
-- Liga/desliga. Pontos = torcida (milhões) × relevância internacional do clube.
-- A torcida é dado da base (mantido pelo autor; desde 2026-12, da pesquisa Datafolha de julho de 2026, veja §6). A relevância internacional é **configurável por clube** pelo usuário, com padrão = valor da planilha.
+- Liga/desliga. Pontos = torcida (milhões): 1 ponto por milhão.
+- A torcida é dado da base (mantido pelo autor; desde 2026-12, da pesquisa Datafolha de julho de 2026, veja §6).
+- **Relevância internacional removida (decisão do autor, 2026-12-02):** era uma nota de 1 a 3 por clube que multiplicava a torcida, o único parâmetro 100% subjetivo num projeto objetivo. Saiu das contas, da fórmula, das imagens, da página "Sobre" e de `clubes.csv`. Fórmulas guardadas e links antigos com `torcida.relevancia` continuam abrindo, e a relevância é ignorada; uma coluna `relevancia_internacional` num CSV antigo também é ignorada.
 - Sem ano: mesmo tratamento dos estaduais nos rankings por período.
 
 ## 6. Valores padrão
@@ -129,28 +130,27 @@ Reproduzem a planilha, exceto onde indicado.
 | Multiplicadores rebaixamento 2ª / 3ª / 4ª / 5ª+ temporada fora | 2 / 3 / 4 / 5 (5ª+ adicionada em 2026-12-02, junto com o penta+) |
 | Estaduais | ligado, 1 ponto por título |
 | Torcida | ligada |
-| Relevância internacional | por clube, conforme planilha |
 | Competições | todas ligadas |
 
-Dados por clube: estaduais e relevância vindos da planilha; torcida da **pesquisa Datafolha de julho de 2026** (*pedido do autor, 2026-12-01*; substitui as estimativas do autor de 2019–2020): percentual de preferência × população do Censo 2022 do IBGE (203,1 milhões), arredondado para milhões inteiros. Pesquisa nacional com 2.004 entrevistas (16 anos ou mais, 139 municípios, campo em 22–23/07/2026, divulgada em 01/08/2026), margem de erro de 2 pontos percentuais. No script de migração, `TORCIDA_DATAFOLHA_2026`.
+Dados por clube: estaduais vindos da planilha; torcida da **pesquisa Datafolha de julho de 2026** (*pedido do autor, 2026-12-01*; substitui as estimativas do autor de 2019–2020): percentual de preferência × população do Censo 2022 do IBGE (203,1 milhões), arredondado para milhões inteiros. Pesquisa nacional com 2.004 entrevistas (16 anos ou mais, 139 municípios, campo em 22–23/07/2026, divulgada em 01/08/2026), margem de erro de 2 pontos percentuais. No script de migração, `TORCIDA_DATAFOLHA_2026`.
 
-| Clube | Estaduais | Torcida (mi) | Datafolha 2026 | Relevância |
-|---|---|---|---|---|
-| Atlético-MG | 50 | 4 | 2% | 1 |
-| Athletico | 26 | 2 | 1% | 1 |
-| Botafogo | 21 | 2 | 1% | 2 |
-| Corinthians | 31 | 28 | 14% | 3 |
-| Cruzeiro | 38 | 8 | 4% | 2 |
-| Flamengo | 39 | 45 | 22% | 3 |
-| Fluminense | 33 | 4 | 2% | 1 |
-| Grêmio | 43 | 6 | 3% | 2 |
-| Internacional | 46 | 4 | 2% | 2 |
-| Palmeiras | 26 | 14 | 7% | 2 |
-| São Paulo | 22 | 12 | 6% | 3 |
-| Santos | 22 | 4 | 2% | 3 |
-| Vasco | 24 | 6 | 3% | 1 |
+| Clube | Estaduais | Torcida (mi) | Datafolha 2026 |
+|---|---|---|---|
+| Atlético-MG | 50 | 4 | 2% |
+| Athletico | 26 | 2 | 1% |
+| Botafogo | 21 | 2 | 1% |
+| Corinthians | 31 | 28 | 14% |
+| Cruzeiro | 38 | 8 | 4% |
+| Flamengo | 39 | 45 | 22% |
+| Fluminense | 33 | 4 | 2% |
+| Grêmio | 43 | 6 | 3% |
+| Internacional | 46 | 4 | 2% |
+| Palmeiras | 26 | 14 | 7% |
+| São Paulo | 22 | 12 | 6% |
+| Santos | 22 | 4 | 2% |
+| Vasco | 24 | 6 | 3% |
 
-Ranking padrão (história toda), com a torcida do Datafolha, a Taça Brasil de 1959/60, o Robertão de 1967/68 (§10f): São Paulo 797, Flamengo 789, Palmeiras 721, Corinthians 599, Santos 513, Internacional 359, Grêmio 340, Atlético-MG 309, Cruzeiro 249, Fluminense 201, Botafogo 109, Vasco 18, Athletico −20. Antes do §10f: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197, Vasco 14 (os demais iguais; a ordem dos 13 não mudou). Com as estimativas de torcida de 2019–2020: 812, 780, 695, 605, 504, 365, 342, 310, 251, 195, 109, 17, −19.
+Ranking padrão (história toda), sem a relevância internacional e com o penta+ (2026-12-02): São Paulo 773, Palmeiras 707, Flamengo 699, Corinthians 543, Santos 517, Internacional 355, Grêmio 334, Atlético-MG 309, Cruzeiro 241, Fluminense 201, Botafogo 107, Vasco 18, Athletico −20. Antes, com a relevância, a Taça Brasil de 1959/60 e o Robertão de 1967/68 (§10f): São Paulo 797, Flamengo 789, Palmeiras 721, Corinthians 599, Santos 513, Internacional 359, Grêmio 340, Atlético-MG 309, Cruzeiro 249, Fluminense 201, Botafogo 109, Vasco 18, Athletico −20. Antes do §10f: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197, Vasco 14 (os demais iguais; a ordem dos 13 não mudou). Com as estimativas de torcida de 2019–2020: 812, 780, 695, 605, 504, 365, 342, 310, 251, 195, 109, 17, −19.
 
 
 **Diferenças conhecidas em relação à planilha** (o ranking padrão não será idêntico, e isso é esperado):
@@ -183,7 +183,7 @@ Ranking padrão (história toda), com a torcida do Datafolha, a Taça Brasil de 
   - **Baixar imagens** (as duas) e **Copiar link** (este fecha o diálogo e segue o fluxo do link: "Link copiado" ou o campo para copiar à mão).
   - As imagens são desenhadas com Canvas 2D, com as fontes e os escudos locais (escudo que não carrega vira o provisório), e geradas ao abrir o diálogo e ao trocar o formato, para o clique chamar o compartilhamento direto (o navegador exige o gesto do usuário).
   - **Imagem do ranking** (`js/imagem/cartao.js`): marca, a frase acima, recorte (se não for o padrão) e nome da fórmula, pódio do 1º ao 3º, lista do 4º ao 10º (story) ou ao 8º (post) com a variação de posição em relação à fórmula padrão, bloco "Minha fórmula" com até 3 diferenças em relação ao padrão (ou "Fórmula do autor (padrão)") e as chaves peso da época/sequência/estaduais/torcida, e o endereço do site.
-  - **Imagem "Minha fórmula"** (`js/imagem/cartaoFormula.js`, dados em `js/imagem/formula.js`), mesma identidade (verde e dourado, Barlow), para um público que não é de matemática: título "Minha fórmula" e o nome da fórmula; **Como a conta funciona** — "Cada resultado (título, vice, semifinal, queda) vira pontos:" e as fichas *Pontos da colocação × Peso da época × Bônus por sequência*, cada uma com uma explicação curta que diz o alcance ("títulos e quedas: recentes ×3" ou "anos recentes ×3"; "bi ×2, tri ×3; quedas também"), "= pontos de cada resultado"; as fichas desligadas somem e entram notas ("Todos os anos valem igual", "Títulos seguidos valem o mesmo que um título"); um **exemplo do ranking da pessoa**: o resultado que mais valeu, na visão compartilhada, para o **time do coração** (*pedido do autor, 2026-12-01*), com a posição dele e o escudo (ex.: "Atlético-MG (8º), Campeão do Brasileirão 2021 — …"); sem time do coração, ou se ele não tiver resultado positivo na visão, o do líder, com a conta (ex., fórmula padrão: "São Paulo (1º), Campeão do Brasileirão 2008 — 12 pts × peso 3 × tri ×3 = 108 pts"; sem fatores, "vale 20 pts"); e o total: *Todos os resultados + Estaduais (títulos × N pts) + Torcida (milhões × relevância)* "= total no ranking" (no post, numa frase), só com os extras ligados e que entram no ranking compartilhado (num recorte por período ou por uma competição, "estaduais e torcida ficam fora deste recorte"); **Parâmetros** — tabela de pontos por competição e colocação (Título, Vice, 3º/Semi, 4º, Série B, Série C (os negativos são os rebaixamentos); competição desligada = "não conta"), peso por bloco de 10 anos (e o alcance) ou "desligado: todos os anos valem igual", multiplicadores de títulos seguidos (bi/tri/tetra+) e de anos fora da Série A (2º/3º/4º+ ano; "sem multiplicador" no alcance só títulos) ou "desligado", estaduais (pts por título ou "não conta") e torcida ("relevância padrão" ou só os clubes com relevância diferente da padrão, os que não cabem viram "+N", em dourado com o ponto se algum escondido foi alterado). O que difere da fórmula padrão aparece em dourado com um ponto, e a legenda diz "alterado em relação ao padrão" (ou "tudo como na fórmula padrão"). Rodapé igual ao do ranking. Nenhum texto passa da largura (encolhe até 26 px no canvas de 1080 e corta com reticências) e o conteúdo encolhe até caber acima do rodapé.
+  - **Imagem "Minha fórmula"** (`js/imagem/cartaoFormula.js`, dados em `js/imagem/formula.js`), mesma identidade (verde e dourado, Barlow), para um público que não é de matemática: título "Minha fórmula" e o nome da fórmula; **Como a conta funciona** — "Cada resultado (título, vice, semifinal, queda) vira pontos:" e as fichas *Pontos da colocação × Peso da época × Bônus por sequência*, cada uma com uma explicação curta que diz o alcance ("títulos e quedas: recentes ×3" ou "anos recentes ×3"; "bi ×2, tri ×3; quedas também"), "= pontos de cada resultado"; as fichas desligadas somem e entram notas ("Todos os anos valem igual", "Títulos seguidos valem o mesmo que um título"); um **exemplo do ranking da pessoa**: o resultado que mais valeu, na visão compartilhada, para o **time do coração** (*pedido do autor, 2026-12-01*), com a posição dele e o escudo (ex.: "Atlético-MG (8º), Campeão do Brasileirão 2021 — …"); sem time do coração, ou se ele não tiver resultado positivo na visão, o do líder, com a conta (ex., fórmula padrão: "São Paulo (1º), Campeão do Brasileirão 2008 — 12 pts × peso 3 × tri ×3 = 108 pts"; sem fatores, "vale 20 pts"); e o total: *Todos os resultados + Estaduais (títulos × N pts) + Torcida (1 pt por milhão)* "= total no ranking" (no post, numa frase), só com os extras ligados e que entram no ranking compartilhado (num recorte por período ou por uma competição, "estaduais e torcida ficam fora deste recorte"); **Parâmetros** — tabela de pontos por competição e colocação (Título, Vice, 3º/Semi, 4º, Série B, Série C (os negativos são os rebaixamentos); competição desligada = "não conta"), peso por bloco de 10 anos (e o alcance) ou "desligado: todos os anos valem igual", multiplicadores de títulos seguidos (bi/tri/tetra+) e de anos fora da Série A (2º/3º/4º+ ano; "sem multiplicador" no alcance só títulos) ou "desligado", estaduais (pts por título ou "não conta") e torcida ("1 pt por milhão" ou "não conta"; antes de 2026-12-02 mostrava a relevância: os que não cabem viram "+N", em dourado com o ponto se algum escondido foi alterado). O que difere da fórmula padrão aparece em dourado com um ponto, e a legenda diz "alterado em relação ao padrão" (ou "tudo como na fórmula padrão"). Rodapé igual ao do ranking. Nenhum texto passa da largura (encolhe até 26 px no canvas de 1080 e corta com reticências) e o conteúdo encolhe até caber acima do rodapé.
 - O link carrega a configuração e, desde 2026-12-02 (versão 2 do link), também a **visão** (competição, modo e período) e a **aba**: `#f=<config>&v=2&visao=lib.decadas.2021&aba=linha-do-tempo`, só com o que não for padrão. Assim quem abre vê o mesmo recorte da imagem. Visão que não existe na base (ex.: década fora do período) cai na visão padrão sem invalidar a fórmula.
 - Quem abre o link de um amigo vê um aviso com **o que a fórmula dele muda** em relação à fórmula do autor (até 3 linhas no formato da imagem, "Campeão do Brasileirão: 20 pts (padrão 12)", e "+N outras alterações"), o recorte do link, **Usar como minha** e **Voltar para a fórmula do autor**; enquanto isso os textos dizem "esta fórmula" ou "Fórmula do amigo", nunca "sua fórmula".
 - O ranking do link é recalculado com a base atual. Depois de uma atualização anual o resultado do link muda conforme os novos dados. *Chamada do designer.*
@@ -196,7 +196,7 @@ Ranking padrão (história toda), com a torcida do Datafolha, a Taça Brasil de 
 
 Na pasta `dados/` do repositório, CSV em UTF-8, separador `;` (padrão do Excel em português), primeira linha com cabeçalho. Vários clubes numa mesma célula são separados por `/` (convenção já usada na planilha, ex.: `Palmeiras/Botafogo`). Célula vazia ou `-` = ninguém.
 
-- `clubes.csv`: `nome; estaduais; torcida_milhoes; relevancia_internacional`
+- `clubes.csv`: `nome; estaduais; torcida_milhoes` (a coluna relevancia_internacional saiu em 2026-12-02)
 - `brasileirao.csv`: `ano; campeao; vice; terceiro; quarto; rebaixados_serie_b; rebaixados_serie_c; fora_da_serie_a`
   - `fora_da_serie_a` = clubes que disputaram esta temporada fora da Série A (por terem caído antes) e **terminaram sem conquistar o acesso** (as colunas B²/B³ da planilha). Clube que sobe no ano não é listado. A posição na sequência é derivada encadeando os anos.
   - `rebaixados_serie_c` = clubes que, nesta temporada, estavam fora da Série A e caíram para a Série C. Não repetir o clube em `fora_da_serie_a` no mesmo ano.
@@ -329,7 +329,7 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - **Primeira tela:** uma frase de abertura sob o título ("O ranking dos maiores clubes do Brasil pela fórmula do autor. Mude os pesos do seu jeito, veja o ranking mudar e compartilhe.") com o link "Como funciona?"; subtítulo "Ranking de 1959 a 2025 · Em uso: <nome da fórmula>". A fórmula padrão se chama **"Fórmula do autor (padrão)"**. No celular, "Minhas fórmulas…" e "Salvar fórmula" ficam atrás de um botão ⋯.
 - **Como funciona** em linguagem simples, com o exemplo do resultado que mais valeu para o líder na fórmula do autor (`js/comoFunciona.js`).
 - **Termos únicos** em todas as telas, imagens e documentos: "Peso da época", "Bônus por sequência", "Rebaixamento (para a Série B/C)" e "Temporada fora da Série A". Os identificadores internos não mudam.
-- **Sobre os dados e o método** (`sobre.html`): o que é, os 13 clubes (e por que esses: os 12 "grandes" e o Athletico, único fora deles campeão brasileiro e continental), o que conta em cada competição, como os pontos são contados (e por que há totais negativos), torcida (Datafolha 2026, método e tabela), relevância internacional (nota subjetiva de 1 a 3), estaduais e o contato do autor por e-mail (nathanxc015@gmail.com), que também aparece no rodapé e na mensagem de base com erro.
+- **Sobre os dados e o método** (`sobre.html`): o que é, os 13 clubes (e por que esses: os 12 "grandes" e o Athletico, único fora deles campeão brasileiro e continental), o que conta em cada competição, como os pontos são contados (e por que há totais negativos), torcida (Datafolha 2026, método e tabela), estaduais e o contato do autor por e-mail (nathanxc015@gmail.com), que também aparece no rodapé e na mensagem de base com erro.
 - **4º cartão:** sem ninguém subindo em relação ao padrão, mostra o 4º colocado e a distância para o 3º.
 - **Tabela:** o nome do clube é um botão com `aria-expanded`/`aria-controls` (nada de `aria-expanded` em `<tr>`); contas sem multiplicador mostram só o valor.
 - **Tema escuro:** contorno claro sutil nos escudos. **404.html** em português.
@@ -359,7 +359,7 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - Opção A (site estático + CSV), mínimo de dependências.
 - Peso da época opcional, com alcance "títulos e rebaixamentos" ou "tudo"; peso por bloco de 10 anos contado da data atual para trás (operacionalizado como "última temporada da base").
 - Pontos configuráveis por competição e posição, com o conjunto de posições da seção 5.2.
-- Relevância internacional configurável por clube.
+- ~~Relevância internacional configurável por clube.~~ Removida em 2026-12-02 (§5.6).
 - Bônus por sequência opcional, alcance "títulos" ou "títulos e rebaixamentos"; rebaixamento em sequência = cair e não voltar no ano seguinte; tri mais bonificado que bi.
 - Estaduais opcionais, contados pela quantidade de títulos.
 - Filtro por período com modo "blocos" e modo "década real".

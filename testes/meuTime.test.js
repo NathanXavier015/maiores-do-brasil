@@ -22,17 +22,17 @@ const analise = (clube) => {
 test('posição atual, de cima e de baixo', () => {
   const sp = analise('São Paulo');
   assert.equal(sp.atual.posicao, 1);
-  assert.equal(sp.atual.total, 797);
+  assert.equal(sp.atual.total, 773);
   assert.equal(sp.atual.acima, null);
-  assert.equal(sp.atual.abaixo.clube, 'Flamengo');
-  assert.equal(sp.atual.abaixo.vantagem, 8);
+  assert.equal(sp.atual.abaixo.clube, 'Palmeiras');
+  assert.equal(sp.atual.abaixo.vantagem, 66);
   assert.equal(sp.atual.equivalentes, null);
 
   const fla = analise('Flamengo');
-  assert.equal(fla.atual.posicao, 2);
-  assert.equal(fla.atual.acima.clube, 'São Paulo');
+  assert.equal(fla.atual.posicao, 3);
+  assert.equal(fla.atual.acima.clube, 'Palmeiras');
   assert.equal(fla.atual.acima.distancia, 8);
-  assert.equal(fla.atual.abaixo.clube, 'Palmeiras');
+  assert.equal(fla.atual.abaixo.clube, 'Corinthians');
   // Libertadores hoje: 15 × peso 3 = 45 pts; 8 / 45 arredondado para cima = 1.
   assert.deepEqual(fla.atual.equivalentes, { titulosLibertadores: 1 });
 

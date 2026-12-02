@@ -299,8 +299,8 @@ async function verificarImagemAntiga(browser, url) {
   await dialogo(page).waitFor();
   await page.keyboard.press('Escape');
   await dialogo(page).waitFor({ state: 'hidden' });
-  await page.locator('#formula-corpo summary', { hasText: 'Torcida e relevância internacional' }).click();
-  await page.locator('#formula-corpo input[data-caminho="torcida.relevancia"][data-chave="Cruzeiro"]').fill('20');
+  // Campeão Brasileiro a 25: Cruzeiro e Grêmio passam o Atlético-MG.
+  await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').fill('25');
   assert.equal(await linhas(page).nth(8).getAttribute('data-clube'), 'Atlético-MG', 'Atlético-MG sai do top 8');
   await botaoCompartilhar(page).click();
   await esperarPrevia(page, 1080, 1350);
@@ -420,7 +420,7 @@ async function verificarCartaoFormulaCabe(browser, url) {
     carregada.sequencia.alcance = 'titulos';
     carregada.pesoHistorico.alcance = 'tudo';
     carregada.pesoHistorico.pesos = carregada.pesoHistorico.pesos.map((p) => p + 0.5);
-    for (const c of Object.keys(carregada.torcida.relevancia)) carregada.torcida.relevancia[c] += 1.5;
+    carregada.estaduais.pontosPorTitulo = 1.5;
     for (const k of ['br', 'lib', 'cb']) for (const t of Object.keys(carregada.pontos[k])) carregada.pontos[k][t] -= 1.25;
     const saida = [];
     for (const [nome, cfg] of [['padrão', padrao], ['alterada', alterada], ['carregada', carregada]]) {

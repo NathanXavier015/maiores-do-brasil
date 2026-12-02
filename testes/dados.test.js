@@ -18,7 +18,7 @@ test('monta a base', () => {
   assert.ok(b.clubes instanceof Map);
   assert.equal(b.clubes.size, 4);
   const alfa = b.clubes.get('Alfa');
-  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, relevancia: 2, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg', estado: '' });
+  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg', estado: '' });
   assert.equal(b.br.length, 3);
   assert.deepEqual(b.br[1], { ano: 2001, campeao: ['Beta'], vice: ['Alfa', 'Gama'], terceiro: [], quarto: [], quedaB: [], quedaC: [], fora: ['Delta'] });
   assert.deepEqual(b.lib[0], { ano: 2000, campeao: ['Alfa'], vice: ['Beta'], semifinal: ['Gama', 'Delta'] });

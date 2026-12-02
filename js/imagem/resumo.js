@@ -71,13 +71,6 @@ export function diferencasFormula(cfg, padrao, base) {
   }
 
   if (!cfg.torcida.ligado) linhas.push('Torcida não conta');
-  else {
-    const clubes = Object.keys(padrao.torcida.relevancia).filter((c) => cfg.torcida.relevancia[c] !== padrao.torcida.relevancia[c]);
-    if (clubes.length === 1) {
-      const c = clubes[0];
-      linhas.push(`Relevância internacional do ${c}: ${numero(cfg.torcida.relevancia[c])} (padrão ${numero(padrao.torcida.relevancia[c])})`);
-    } else if (clubes.length > 1) linhas.push(`Relevância internacional alterada em ${clubes.length} clubes`);
-  }
   return linhas;
 }
 

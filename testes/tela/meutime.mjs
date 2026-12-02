@@ -265,7 +265,7 @@ async function verificarFiltroIgnorado(browser, url) {
   await escolher(page, 'Atlético-MG');
   await painelMt(page).locator('[data-mt="posicao"]').waitFor();
   assert.equal(await primeiro(), 'São Paulo', 'no Meu time os cartões mostram o ranking geral');
-  assert.match(await page.locator('.card.p1 .big').innerText(), /797/);
+  assert.match(await page.locator('.card.p1 .big').innerText(), /773/);
   await page.locator('#aba-ranking').click();
   assert.equal(await page.locator('.pill[data-comp="lib"]').getAttribute('aria-pressed'), 'true', 'filtro lembrado no Ranking');
   assert.notEqual(await primeiro(), 'São Paulo');

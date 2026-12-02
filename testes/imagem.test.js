@@ -33,9 +33,7 @@ test('valores negativos e decimais em formato brasileiro', () => {
 
 test('ordem por impacto: competição desligada, pontos, peso, sequência, estaduais, torcida', () => {
   const c = comMudanca((c) => {
-    c.torcida.relevancia.Flamengo = 5;
-    c.torcida.relevancia.Vasco = 2;
-    c.torcida.relevancia.Santos = 1;
+    c.torcida.ligado = false;
     c.estaduais.pontosPorTitulo = 3;
     c.sequencia.titulos = [3, 4, 5, 6];
     c.pesoHistorico.ligado = false;
@@ -48,7 +46,7 @@ test('ordem por impacto: competição desligada, pontos, peso, sequência, estad
     'Peso da época desligado',
     'Bi, tri, tetra e penta: ×3, ×4, ×5, ×6 (padrão ×2, ×3, ×4, ×5)',
     'Título estadual: 3 pts (padrão 1)',
-    'Relevância internacional alterada em 3 clubes',
+    'Torcida não conta',
   ]);
 });
 
@@ -81,14 +79,8 @@ test('estaduais e torcida desligados', () => {
     c.estaduais.ligado = false;
     c.estaduais.pontosPorTitulo = 5;
     c.torcida.ligado = false;
-    c.torcida.relevancia.Flamengo = 9;
   });
   assert.deepEqual(diferencasFormula(c, padrao, base), ['Estaduais não contam', 'Torcida não conta']);
-});
-
-test('relevância de um clube só: nome do clube', () => {
-  const c = comMudanca((c) => { c.torcida.relevancia.Vasco = 3; });
-  assert.deepEqual(diferencasFormula(c, padrao, base), ['Relevância internacional do Vasco: 3 (padrão 1)']);
 });
 
 test('1 ponto no singular', () => {

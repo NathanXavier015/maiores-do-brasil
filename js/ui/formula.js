@@ -80,9 +80,7 @@ function montarHtml(cfg, base, abertas) {
     : '');
 
   const torcida = chave('torcida', 'ligado', 'Contar torcida') + (cfg.torcida.ligado
-    ? '<p class="hint">Pontos = torcida (milhões) × relevância internacional.</p>'
-      + `<div class="grid2">${[...base.clubes.values()].map((c) =>
-        num('torcida.relevancia', c.nome, `${escaparHtml(c.nome)} <span class="mi">(${escaparHtml(c.torcida)} mi)</span>`)).join('')}</div>`
+    ? '<p class="hint">Cada milhão de torcedores vale 1 ponto (pesquisa Datafolha 2026).</p>'
     : '');
 
   return '<p class="hint">Mude qualquer valor e o ranking se refaz na hora.</p>'
@@ -90,7 +88,7 @@ function montarHtml(cfg, base, abertas) {
     + secao('peso', 'Peso da época', peso)
     + secao('sequencia', 'Bônus por sequência', sequencia)
     + secao('estaduais', 'Estaduais', estaduais)
-    + secao('torcida', 'Torcida e relevância internacional', torcida)
+    + secao('torcida', 'Torcida', torcida)
     + '<div class="foot"><button type="button" class="btn" data-acao="restaurar">Restaurar padrão</button></div>';
 }
 

@@ -10,20 +10,21 @@ import sys
 import openpyxl
 
 CLUBES = [
-    # nome, sigla, estaduais, relevancia, cor_primaria, cor_secundaria (a torcida vem de TORCIDA_DATAFOLHA_2026)
-    ("Atlético-MG", "CAM", 50, 1, "#111111", "#FFFFFF"),
-    ("Athletico", "CAP", 26, 1, "#C8102E", "#111111"),
-    ("Botafogo", "BOT", 21, 2, "#111111", "#FFFFFF"),
-    ("Corinthians", "COR", 31, 3, "#FFFFFF", "#111111"),
-    ("Cruzeiro", "CRU", 38, 2, "#0033A0", "#FFFFFF"),
-    ("Flamengo", "FLA", 39, 3, "#C8102E", "#111111"),
-    ("Fluminense", "FLU", 33, 1, "#7A1E3A", "#00704A"),
-    ("Grêmio", "GRE", 43, 2, "#0D80BF", "#111111"),
-    ("Internacional", "INT", 46, 2, "#D7141A", "#FFFFFF"),
-    ("Palmeiras", "PAL", 26, 2, "#006437", "#FFFFFF"),
-    ("São Paulo", "SAO", 22, 3, "#FFFFFF", "#D7141A"),
-    ("Santos", "SAN", 22, 3, "#FFFFFF", "#111111"),
-    ("Vasco", "VAS", 24, 1, "#111111", "#FFFFFF"),
+    # nome, sigla, estaduais, cor_primaria, cor_secundaria (a torcida vem de TORCIDA_DATAFOLHA_2026; a relevância
+    # internacional da planilha saiu das contas em 2026-12)
+    ("Atlético-MG", "CAM", 50, "#111111", "#FFFFFF"),
+    ("Athletico", "CAP", 26, "#C8102E", "#111111"),
+    ("Botafogo", "BOT", 21, "#111111", "#FFFFFF"),
+    ("Corinthians", "COR", 31, "#FFFFFF", "#111111"),
+    ("Cruzeiro", "CRU", 38, "#0033A0", "#FFFFFF"),
+    ("Flamengo", "FLA", 39, "#C8102E", "#111111"),
+    ("Fluminense", "FLU", 33, "#7A1E3A", "#00704A"),
+    ("Grêmio", "GRE", 43, "#0D80BF", "#111111"),
+    ("Internacional", "INT", 46, "#D7141A", "#FFFFFF"),
+    ("Palmeiras", "PAL", 26, "#006437", "#FFFFFF"),
+    ("São Paulo", "SAO", 22, "#FFFFFF", "#D7141A"),
+    ("Santos", "SAN", 22, "#FFFFFF", "#111111"),
+    ("Vasco", "VAS", 24, "#111111", "#FFFFFF"),
 ]
 # Torcida em milhões, por sigla: pesquisa Datafolha nacional de julho de 2026 sobre o time de preferência (2.004
 # entrevistas, 16 anos ou mais, 139 municípios, campo em 22 e 23/07/2026, divulgada em 01/08/2026, margem de erro de
@@ -56,7 +57,7 @@ ESTADOS = {
     "FLA": "RJ", "FLU": "RJ", "GRE": "RS", "INT": "RS", "PAL": "SP",
     "SAO": "SP", "SAN": "SP", "VAS": "RJ",
 }
-CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes", "relevancia_internacional",
+CAB_CLUBES = ["nome", "sigla", "estaduais", "torcida_milhoes",
               "cor_primaria", "cor_secundaria", "escudo", "estado"]
 
 # Nomes da planilha que viram o nome oficial do clube.
@@ -145,7 +146,7 @@ def main():
     wb = openpyxl.load_workbook(xlsx, data_only=True)
 
     escrever(pasta, "clubes.csv", CAB_CLUBES,
-             [(n, sg, est, TORCIDA_DATAFOLHA_2026[sg], rel, c1, c2, ESCUDOS[sg], ESTADOS[sg]) for n, sg, est, rel, c1, c2 in CLUBES])
+             [(n, sg, est, TORCIDA_DATAFOLHA_2026[sg], c1, c2, ESCUDOS[sg], ESTADOS[sg]) for n, sg, est, c1, c2 in CLUBES])
 
     escrever(pasta, "brasileirao.csv", CAB_BR, linhas_brasileirao(wb["Brasileirão"]))
 

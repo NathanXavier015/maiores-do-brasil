@@ -15,7 +15,9 @@ test('totais padrão (golden)', () => {
   // Torcida do Datafolha de julho de 2026 (antes, estimativas do autor de 2019–20: São Paulo 812, Flamengo 780, Palmeiras 695…).
   // Com a Taça Brasil de 1959/60 e o Robertão de 1967/68 (antes: Palmeiras 697, Santos 495, Grêmio 336, Fluminense 197,
   // Vasco 14). O título do Bahia em 1959 não conta: o Bahia não é acompanhado.
-  const esperado = { 'São Paulo': 797, Flamengo: 789, Palmeiras: 721, Corinthians: 599, Santos: 525, Internacional: 359, Grêmio: 340, 'Atlético-MG': 309, Cruzeiro: 249, Fluminense: 201, Botafogo: 109, Vasco: 18, Athletico: -20 };
+  // Sem a relevância internacional (2026-12), a torcida vale 1 ponto por milhão (antes: São Paulo 797, Flamengo 789,
+  // Palmeiras 721, Corinthians 599, Santos 525).
+  const esperado = { 'São Paulo': 773, Palmeiras: 707, Flamengo: 699, Corinthians: 543, Santos: 517, Internacional: 355, Grêmio: 334, 'Atlético-MG': 309, Cruzeiro: 241, Fluminense: 201, Botafogo: 107, Vasco: 18, Athletico: -20 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));
@@ -181,14 +183,12 @@ test('clube novo sem resultados', () => {
   const b = fixture({ clubes: [['Alfa', 2, 5, 1], ['Novo', 0, 4, 3]], br: ['2000;Alfa;;;;;;'] });
   const cfg = configPadrao(b);
   const l = linha(calcularRanking(b, cfg, TUDO), 'Novo');
-  assert.equal(l.total, 12);
-  assert.equal(l.porComp.tor, 12);
+  assert.equal(l.total, 4);
+  assert.equal(l.porComp.tor, 4);
   assert.deepEqual(l.eventos, []);
   cfg.torcida.ligado = false;
   assert.equal(linha(calcularRanking(b, cfg, TUDO), 'Novo').total, 0);
-  cfg.torcida.relevancia.Novo = 2;
-  cfg.torcida.ligado = true;
-  assert.equal(linha(calcularRanking(b, cfg, TUDO), 'Novo').total, 8);
+  // A relevância (coluna antiga do CSV, aqui 3) não conta: 1 ponto por milhão.
 });
 
 test('queda para a Série C', () => {

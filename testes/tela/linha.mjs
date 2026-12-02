@@ -98,12 +98,12 @@ async function verificarTabela(browser, url) {
   assert.ok(rolagem.max > 0 && rolagem.esq >= rolagem.max - 1, `começa no último ano (${JSON.stringify(rolagem)})`);
 
   // Faixa de líderes e fatos.
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1961', 'Santos liderou de 1962 a 2003', 'São Paulo liderou de 2004 a 2025']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1960', 'Palmeiras liderou em 1961', 'Santos liderou de 1962 a 2004', 'São Paulo liderou de 2005 a 2025']);
   const fatos = await page.locator('#linha .ld-fato').allTextContents();
   assert.ok(fatos.length >= 2 && fatos.length <= 3, fatos.join(' | '));
-  assert.equal(fatos[0], 'Santos liderou 1962–2003');
-  await page.locator('#linha .ld-seg').nth(1).hover();
-  assert.equal(await dica(page).innerText(), 'Santos liderou de 1962 a 2003', 'dica do trecho');
+  assert.equal(fatos[0], 'Santos liderou 1962–2004');
+  await page.locator('#linha .ld-seg').nth(2).hover();
+  assert.equal(await dica(page).innerText(), 'Santos liderou de 1962 a 2004', 'dica do trecho');
 
   // Dica da célula.
   await tabela(page).locator('tr[data-clube="Santos"] td[data-ano="2025"]').hover();
@@ -154,11 +154,13 @@ async function verificarTabela(browser, url) {
   assert.equal(await chaveTor.isChecked(), false, 'só dentro do período desliga a torcida');
   assert.notDeepEqual(await celulas(page), comEstaduais, 'contagem só no período muda as posições');
   assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
-  // O leitor pode religar: com estaduais e torcida, o Flamengo lidera 2003–2005.
+  // O leitor pode religar: com estaduais e torcida as posições mudam (os líderes continuam os mesmos).
+  const semExtras = await celulas(page);
   await chaveEst.click();
   await chaveTor.click();
   assert.equal(await chaveEst.isChecked(), true);
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 2003 a 2005', 'São Paulo liderou de 2006 a 2019']);
+  assert.notDeepEqual(await celulas(page), semExtras, 'religar estaduais e torcida muda as posições');
+  assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
   await chaveTor.click();
   // Voltar aos pontos acumulados devolve o que a fórmula diz (ligados).
   await page.locator('#linha [data-contagem="acumulada"]').click();
@@ -172,11 +174,12 @@ async function verificarTabela(browser, url) {
   await chaveEst.click();
 
   // Nome do clube liga/desliga o destaque; o foco fica no botão.
-  const santos = tabela(page).locator('button.tp-clube[data-tp-clube="Santos"]');
-  await santos.click();
-  assert.equal(await santos.getAttribute('aria-pressed'), 'true');
+  // (Em 2003–2019 os destacados são o top 3 de 2019: São Paulo, Santos e Corinthians.)
+  const cruzeiro = tabela(page).locator('button.tp-clube[data-tp-clube="Cruzeiro"]');
+  await cruzeiro.click();
+  assert.equal(await cruzeiro.getAttribute('aria-pressed'), 'true');
   assert.equal(await tabela(page).locator('tr.tp-destaque').count(), 4);
-  assert.deepEqual(await focado(page), { tag: 'BUTTON', tpClube: 'Santos' }, 'foco fica no nome');
+  assert.deepEqual(await focado(page), { tag: 'BUTTON', tpClube: 'Cruzeiro' }, 'foco fica no nome');
   assert.equal(await page.locator('#linha .lt-limite').isVisible(), false, 'limite de 5 só nas linhas');
 
   // Clique numa célula marca o ano (régua e coluna).
@@ -193,7 +196,7 @@ async function verificarTabela(browser, url) {
   assert.deepEqual(await anos(page), { regua: 2011, rotulo: 2011, grafico: '2011' }, 'seta anda um ano na tabela');
   assert.equal(await dica(page).isVisible(), true, 'dica no ano marcado pelo teclado');
   assert.match(await dica(page).innerText(), /^Vasco — \d+º em 2011 \([\d.,]+ pts\)\nEnter mostra o que mudou$/, 'dica do clube clicado antes');
-  assert.match(await anuncioGrafico(page).textContent(), /^Ano 2011: .*Santos \d+º/, 'anuncia as posições dos destacados');
+  assert.match(await anuncioGrafico(page).textContent(), /^Ano 2011: .*Cruzeiro \d+º/, 'anuncia as posições dos destacados');
   await page.keyboard.press('Home');
   assert.equal((await anos(page)).grafico, '2003', 'Home vai ao primeiro ano');
   await page.keyboard.press('End');
@@ -700,8 +703,8 @@ async function verificarDetalhe(browser, url) {
   assert.match(texto, /Conquistas de 1971/i);
   assert.match(texto, /Reajuste do peso da época/i);
   assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
-  // Com a torcida do Datafolha 2026, o Atlético-MG começa 1971 empatado em 9º (com Internacional e São Paulo).
-  assert.match(texto, /Estava empatado em 9º com [^;]+; subiu para 6º[\s\S]*passou o /, 'quem passou');
+  // Torcida do Datafolha 2026, 1 ponto por milhão: o Atlético-MG começa 1971 em 9º e sobe para 4º.
+  assert.match(texto, /Subiu 5 posições: passou o Flamengo, /, 'quem passou');
   assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
 
   // Fechar devolve o foco à tabela.
@@ -728,7 +731,7 @@ async function verificarDetalhe(browser, url) {
   const t91 = await painel(page).innerText();
   assert.match(t91, /Atlético-MG em 1991/);
   assert.match(t91, /Resultados de 1971 passaram para o peso 2/, 'mudança de peso explicada');
-  assert.match(t91, /foi ultrapassado pelo Fluminense/, 'ultrapassado "pelo", não "por o"');
+  assert.match(t91, /foi ultrapassado pelo Corinthians e pelo Fluminense/, 'ultrapassado "pelo", não "por o"');
   assert.match(t91, /Campeão Brasileiro 1971\s*36 → 24 pts\s*−12/);
   assert.match(t91, /3º lugar no Brasileirão/);
   assert.match(t91, /Variação\s*−8 pts/);

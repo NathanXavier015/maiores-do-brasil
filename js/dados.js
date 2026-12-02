@@ -14,7 +14,8 @@ const COR1_PADRAO = '#5E6670';
 const COR2_PADRAO = '#FFFFFF';
 
 const COLUNAS = {
-  clubes: ['nome', 'sigla', 'estaduais', 'torcida_milhoes', 'relevancia_internacional', 'cor_primaria', 'cor_secundaria', 'escudo'],
+  // (Uma coluna relevancia_internacional, de antes de 2026-12, é ignorada: a relevância saiu das contas.)
+  clubes: ['nome', 'sigla', 'estaduais', 'torcida_milhoes', 'cor_primaria', 'cor_secundaria', 'escudo'],
   br: ['ano', 'campeao', 'vice', 'terceiro', 'quarto', 'rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'],
   lib: ['ano', 'campeao', 'vice', 'semifinalistas'],
   cb: ['ano', 'campeao', 'vice', 'semifinalistas'],
@@ -72,7 +73,6 @@ function montarClubes(texto, erros) {
       sigla: l.sigla !== '' ? l.sigla : l.nome.slice(0, 3).toUpperCase(),
       estaduais: numero(l.estaduais, arquivo, n, 'estaduais', erros),
       torcida: numero(l.torcida_milhoes, arquivo, n, 'torcida_milhoes', erros),
-      relevancia: numero(l.relevancia_internacional, arquivo, n, 'relevancia_internacional', erros),
       cor1: l.cor_primaria !== '' ? l.cor_primaria : COR1_PADRAO,
       cor2: l.cor_secundaria !== '' ? l.cor_secundaria : COR2_PADRAO,
       escudo: l.escudo,

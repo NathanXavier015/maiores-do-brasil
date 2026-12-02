@@ -75,6 +75,6 @@ test('fatos com os dados reais (toda a história, fórmula padrão)', () => {
   assert.equal(seg.reduce((a, s) => a + s.anos, 0), 67, 'segmentos cobrem o período');
   const f = fatosDoPeriodo(lt);
   assert.ok(f.length >= 2 && f.length <= 3, f.join(' | '));
-  assert.equal(f[0], 'Santos liderou 1962–2003');
+  assert.equal(f[0], 'Santos liderou 1962–2004');
   assert.match(f[1], /^Maior subida no período: .+, de \d+º para \d+º$/);
 });

@@ -16,7 +16,7 @@ async function verificarBaseBoa(browser, url) {
   assert.match(await page.locator('#linhas').innerText(), /brasileirao\.csv/, 'contagem de linhas por arquivo');
   assert.ok(await page.locator('#avisos').count() === 1, 'seção de avisos');
   const sp = await page.locator('#ranking tbody tr', { hasText: 'São Paulo' }).innerText();
-  assert.match(sp, /\b797\b/, 'São Paulo 797');
+  assert.match(sp, /\b773\b/, 'São Paulo 773');
   assert.deepEqual(erros, []);
   await contexto.close();
 }

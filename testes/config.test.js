@@ -10,7 +10,6 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 test('padrão igual à spec', () => {
   const c = configPadrao(base);
-  const { relevancia, ...torcida } = c.torcida;
   assert.equal(VERSAO_CONFIG, 1);
   assert.deepEqual(c, {
     versao: 1,
@@ -25,12 +24,8 @@ test('padrão igual à spec', () => {
     pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: [3, 3, 2, 2, 1, 1, 1] },
     sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4, 5] },
     estaduais: { ligado: true, pontosPorTitulo: 1 },
-    torcida: { ligado: true, relevancia },
+    torcida: { ligado: true },
   });
-  assert.equal(c.torcida.relevancia.Flamengo, 3);
-  assert.equal(c.torcida.relevancia.Vasco, 1);
-  assert.equal(Object.keys(relevancia).length, base.clubes.size);
-  assert.deepEqual(torcida, { ligado: true });
 });
 
 test('mescla parcial', () => {
@@ -57,17 +52,17 @@ test('mescla devolve objeto independente', () => {
   c.sequencia.titulos.push(1);
   c.pesoHistorico.pesos[0] = 99;
   c.sequencia.quedas.push(1);
-  c.torcida.relevancia.Flamengo = 0;
+  c.torcida.ligado = false;
   assert.deepEqual(entrada, { sequencia: { titulos: [9, 9, 9] }, pesoHistorico: { pesos: [1, 2, 3, 4, 5, 6, 7] } });
   assert.deepEqual(mesclarConfig(null, base), configPadrao(base));
-  assert.equal(configPadrao(base).torcida.relevancia.Flamengo, 3);
+  assert.equal(configPadrao(base).torcida.ligado, true);
 });
 
 test('ida e volta do link', () => {
   const c = configPadrao(base);
   c.pontos.lib.campeao = 30;
   c.competicoes.mun = false;
-  c.torcida.relevancia.Vasco = 2;
+  c.torcida.ligado = false;
   c.pesoHistorico.pesos[0] = 5;
   const r = decodificarConfig(codificarConfig(c, base), base);
   assert.equal(r.ok, true);
@@ -133,23 +128,14 @@ test('nome legado "Galo" vira Atlético-MG (nomeAtualDoClube)', () => {
   assert.equal(nomeAtualDoClube('toString'), 'toString');
 });
 
-test('mesclarConfig (fórmula salva em mdb-atual/mdb-salvas) aceita relevância keyed por "Galo"', () => {
-  const entrada = { torcida: { relevancia: { Galo: 3, Flamengo: 2 } } };
-  const c = mesclarConfig(entrada, base);
-  assert.equal(c.torcida.relevancia['Atlético-MG'], 3);
-  assert.equal(c.torcida.relevancia.Flamengo, 2);
-  assert.ok(!('Galo' in c.torcida.relevancia));
-  assert.deepEqual(entrada, { torcida: { relevancia: { Galo: 3, Flamengo: 2 } } }, 'não altera a entrada');
-});
-
-test('mesclarConfig: o nome novo prevalece sobre o legado quando os dois existem', () => {
-  const c = mesclarConfig({ torcida: { relevancia: { Galo: 3, 'Atlético-MG': 2 } } }, base);
-  assert.equal(c.torcida.relevancia['Atlético-MG'], 2);
-});
-
-test('decodificarConfig: link antigo (#f=) com relevancia {"Galo": n} vale para o Atlético-MG', () => {
-  const r = decodificarConfig(b64({ v: VERSAO_CONFIG, d: { torcida: { relevancia: { Galo: 3 } } } }), base);
+// A relevância internacional saiu das contas (2026-12): fórmulas guardadas e links antigos com ela continuam valendo,
+// e a relevância é ignorada.
+test('fórmula guardada ou link antigo com relevância internacional: ignorada', () => {
+  const antiga = { torcida: { ligado: true, relevancia: { Flamengo: 9, Galo: 3 } }, pontos: { br: { campeao: 20 } } };
+  const c = mesclarConfig(antiga, base);
+  assert.deepEqual(c.torcida, { ligado: true });
+  assert.equal(c.pontos.br.campeao, 20);
+  const r = decodificarConfig(b64({ v: VERSAO_CONFIG, d: antiga }), base);
   assert.equal(r.ok, true);
-  assert.equal(r.cfg.torcida.relevancia['Atlético-MG'], 3);
-  assert.ok(!('Galo' in r.cfg.torcida.relevancia));
+  assert.deepEqual(r.cfg, c);
 });

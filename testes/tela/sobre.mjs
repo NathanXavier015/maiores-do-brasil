@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { abrir, rodar } from './apoio.mjs';
 
 const SECOES = ['O que é este site', 'Os clubes', 'O que conta em cada competição', 'Como os pontos são contados', 'Torcida',
-  'Relevância internacional', 'Estaduais', 'Achou um erro ou tem uma sugestão?'];
+  'Estaduais', 'Achou um erro ou tem uma sugestão?'];
 
 async function verificar(browser, url, viewport, colorScheme) {
   const { contexto, page, erros } = await abrir(browser, viewport, { colorScheme });
@@ -19,7 +19,7 @@ async function verificar(browser, url, viewport, colorScheme) {
   assert.match(texto, /13 clubes acompanhados pelo autor/);
   for (const t of ['Taça Brasil', 'Robertão', 'Copa Conmebol', 'Copa Mercosul', '1998', 'Intercontinental', 'Mundial de Clubes da FIFA',
     'Copa do Brasil:', 'desde 1989', 'Datafolha de julho de 2026', '2.004 entrevistas', 'Censo 2022', '203,1 milhões',
-    'Margem de erro de 2 pontos percentuais', 'subjetiva', 'negativo', 'projeto de fã',
+    'Margem de erro de 2 pontos percentuais', 'negativo', 'projeto de fã',
     'primeira Taça Brasil', 'Taça Brasil (1959–1968)', 'Robertão (1967–1970', 'unificação feita pela CBF em 2010',
     'a partir de 1971', 'Em 1998 e 1999 houve as duas', 'Merconorte', 'Copa Rio', 'população inteira, como aproximação',
     'Por que esses 13 clubes', 'campeão brasileiro (2001) e campeão de um torneio continental', 'pode crescer']) {
