@@ -30,7 +30,19 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--bo
 button, select, input { font: inherit; color: inherit; }
 
 /* Cabeçalho */
-header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid var(--fg); padding-bottom: 14px; }
+/* Celular e tablet: marca, chamada, estado da fórmula e ações, um embaixo do outro.
+   Desktop: marca à esquerda e chamada à direita; embaixo, numa faixa da largura toda, o estado à esquerda e as ações à direita. */
+header.top { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 3px solid var(--fg); padding-bottom: 14px; }
+header.top .actions { margin-top: 16px; }
+@media (min-width: 981px) {
+  header.top { grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(32px, 5vw, 72px); row-gap: 20px; align-items: end; }
+  header.top h1 { font-size: clamp(56px, 5.6vw, 84px); white-space: nowrap; }
+  .top-chamada .pergunta { margin-top: 0; }
+  .top-chamada .intro { max-width: 68ch; }
+  .top-rodape { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap; }
+  header.top .actions { margin-top: 0; justify-content: flex-end; }
+}
+
 h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6vw, 58px); line-height: .95; margin: 0; letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--accent); }
 .sub { color: var(--muted); margin: 6px 0 0; }
