@@ -437,3 +437,20 @@ test('galeria: dois títulos no mesmo ano (Taça Brasil e Robertão de 1967) apa
   // Os dois títulos de 1967 não formam um "bi": 1972–1973 e 1993–1994 e 2022–2023 sim.
   assert.deepEqual(pal.galeria.br.sequencias.map((s) => `${s.de}–${s.ate}`), ['1972–1973', '1993–1994', '2022–2023']);
 });
+
+// Cada card de momento lista tudo o que pontuou no ano (também 3º/4º e semifinal), e a soma fecha com o total.
+test('cards dos momentos mostram todas as pontuações do ano', () => {
+  for (const clube of CLUBES) {
+    const a = analise(clube);
+    for (const m of [...a.momentos, ...a.dificeis]) {
+      const soma = m.pontuacoes.reduce((s, x) => s + x.pontos, 0);
+      assert.ok(Math.abs(soma - m.pontosNaEpoca) < 1e-9, `${clube} ${m.ano}`);
+      assert.ok(m.pontuacoes.every((x) => x.pontos !== 0 && typeof x.rotulo === 'string'), `${clube} ${m.ano}`);
+    }
+  }
+  const g1997 = analise('Atlético-MG').momentos.find((m) => m.ano === 1997);
+  assert.deepEqual(g1997.conquistas, ['Campeão da Sul-Americana'], 'o título do card continua só com título e vice');
+  assert.deepEqual(g1997.pontuacoes.map((x) => [x.rotulo, x.pontos]), [['Campeão da Sul-Americana', 18], ['4º lugar no Brasileirão', 4]]);
+  const h = paginaCom(cfg, 'Atlético-MG');
+  assert.match(h, /<ul class="mt-mom-pontos"[^>]*><li><span>Campeão da Sul-Americana<\/span><b>\+18<\/b><\/li><li><span>4º lugar no Brasileirão<\/span><b>\+4<\/b><\/li><\/ul>/);
+});
