@@ -117,7 +117,7 @@ test('momentos decisivos só com títulos e vices, em todos os clubes e fórmula
       assert.equal(momentos.length, 5, `${clube}: todos os clubes têm ao menos 5 anos com título ou vice`);
       for (const m of momentos) {
         assert.ok(m.conquistas.length > 0, `${clube} ${m.ano}`);
-        for (const t of m.conquistas) assert.match(t, /^((Bi|Tri|Tetra|Penta|Hexa|Hepta)?[Cc]ampeão|Vice) /, `${clube} ${m.ano}: ${t}`);
+        for (const t of m.conquistas) assert.match(t, /^((Bi|Tri|Tetra|Penta|Hexa|Hepta)?[Cc]ampeão|Vice[ -])/, `${clube} ${m.ano}: ${t}`);
       }
     }
   }
@@ -469,4 +469,10 @@ test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
   assert.deepEqual(analise('Atlético-MG').momentos.find((m) => m.ano === 2021).conquistas, ['Campeão Brasileiro', 'Campeão da Copa do Brasil']);
   // A lista de pontos do card continua com o nome simples.
   assert.ok(s63.pontuacoes.some((x) => x.rotulo === 'Campeão Brasileiro'));
+});
+
+test('vice do Brasileirão aparece como "Vice-campeão Brasileiro"', () => {
+  const b72 = analise('Botafogo').momentos.find((m) => m.ano === 1972);
+  assert.deepEqual(b72.conquistas, ['Vice-campeão Brasileiro']);
+  assert.ok(analise('Athletico').momentos.some((m) => m.conquistas.includes('Vice da Libertadores')), 'nas copas, continua "Vice da"');
 });
