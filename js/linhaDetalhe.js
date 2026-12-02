@@ -3,7 +3,7 @@
 // (a) os eventos do próprio ano N, com o peso da época (bloco 0) e a sequência; e
 // (b) o reajuste do peso histórico: os resultados de N−10, N−20, … mudam de bloco ao passar de N−1 para N,
 // e valem a diferença entre o peso novo e o antigo (zero quando os dois blocos têm o mesmo peso).
-// Estaduais e torcida não têm ano: entram iguais nos dois totais e não mudam a variação.
+// Torcida e estaduais de antes do 1º ano da base não têm ano: entram iguais nos dois totais e não mudam a variação.
 import { calcularRanking } from './calculo.js';
 import { baseAte, comExtras } from './linhaDoTempo.js';
 import { normalizarIntervalo } from './periodos.js';
@@ -13,6 +13,13 @@ const chave = (e) => `${e.comp}|${e.ano}|${e.tipo}`;
 
 // Pelos totais: quem estava à frente ou empatado e ficou atrás (passou), o contrário (passaram) e quem dividia a
 // posição no ano anterior. Com todos empatados em N−1 (ex.: início de "Só dentro do período"), ninguém "passou".
+function extrasSemAno(cfg, linha) {
+  const comAno = linha.eventos.filter((e) => e.comp === 'est').reduce((s, e) => s + e.pontos, 0);
+  const estaduais = cfg.estaduais.ligado && linha.porComp.est - comAno !== 0 ? linha.porComp.est - comAno : null;
+  const torcida = cfg.torcida.ligado ? linha.porComp.tor : null;
+  return estaduais === null && torcida === null ? null : { estaduais, torcida };
+}
+
 function ultrapassagens(antes, depois, clube) {
   const totalAntes = new Map(antes.map((l) => [l.clube, l.total]));
   const eu = { antes: totalAntes.get(clube), depois: depois.find((l) => l.clube === clube).total };
@@ -93,11 +100,9 @@ export function detalharAno(base, cfg, competicao = 'todas', opcoes = {}, clube,
     conquistas,
     reajuste,
     pesoLigado: cfgAno.pesoHistorico.ligado,
-    // Só no primeiro ano mostrado: o valor fixo dos extras ligados (null = desligado).
-    extras: primeiroDoPeriodo && comExtrasNoTotal ? {
-      estaduais: cfgAno.estaduais.ligado ? depois.porComp.est : null,
-      torcida: cfgAno.torcida.ligado ? depois.porComp.tor : null,
-    } : null,
+    // Só no primeiro ano mostrado: o valor fixo (sem ano) dos extras ligados (null = desligado ou zero). Dos
+    // estaduais, só o bloco de antes do 1º ano da base: os outros têm ano e entram nas conquistas de cada ano.
+    extras: primeiroDoPeriodo && comExtrasNoTotal ? extrasSemAno(cfgAno, depois) : null,
     ranking: { antes: rAntes.map(({ clube: c, posicao, total }) => ({ clube: c, posicao, total })),
       depois: rDepois.map(({ clube: c, posicao, total }) => ({ clube: c, posicao, total })) },
   };

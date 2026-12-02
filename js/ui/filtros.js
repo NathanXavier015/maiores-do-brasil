@@ -4,9 +4,9 @@ import { htmlSelo, SELOS } from '../escudos.js';
 import { numeroDeBlocos, rotuloBloco, listarDecadas, rotuloDecada, decadaDe } from '../periodos.js';
 
 const COMPETICOES = ['todas', 'br', 'lib', 'cb', 'sul', 'mun', 'est', 'tor'];
-const SEM_ANO = new Set(['est', 'tor']);
+const SEM_ANO = new Set(['tor']); // estaduais têm ano (estaduais.csv): entram nos períodos
 const MODOS = [['tudo', 'Toda a história'], ['blocos', 'Blocos de 10 anos'], ['decadas', 'Décadas']];
-const AVISO_PERIODO = 'Estaduais e torcida não têm ano, então ficam fora dos rankings por período.';
+const AVISO_PERIODO = 'A torcida e os estaduais de antes do primeiro ano da base não têm ano, então ficam fora dos rankings por período.';
 
 const pilula = (campo, valor, ativo, conteudo) =>
   `<button type="button" class="pill" data-${campo}="${valor}" aria-pressed="${ativo}">${conteudo}</button>`;
@@ -20,7 +20,7 @@ function opcoesDePeriodo(modo, base) {
   return [];
 }
 
-// Novo recorte ao escolher competição: estaduais e torcida só existem em "toda a história".
+// Novo recorte ao escolher competição: a torcida só existe em "toda a história".
 function comCompeticao(visao, competicao) {
   if (SEM_ANO.has(competicao) && visao.modo !== 'tudo') return { competicao, modo: 'tudo', periodo: 0 };
   return { ...visao, competicao };

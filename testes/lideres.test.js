@@ -31,7 +31,7 @@ test('faixa com um trecho por liderança, proporcional aos anos, e fatos', () =>
 test('trecho estreito esconde o nome e o período', () => {
   const lt = calcularLinhaDoTempo(base, configPadrao(base));
   const h = htmlLideres({ linha: lt, base, largura: 360 });
-  const flamengo = /<li class="ld-seg[^"]*"[^>]*data-dica="Flamengo liderou de 1959 a 1960"[^>]*>(.*?)<\/li>/.exec(h)[1];
-  assert.ok(!flamengo.includes('ld-sigla'), 'dois anos em 360 px: sem sigla');
+  const flamengo = /<li class="ld-seg[^"]*"[^>]*data-dica="Flamengo liderou em 1959"[^>]*>(.*?)<\/li>/.exec(h)[1];
+  assert.ok(!flamengo.includes('ld-sigla'), 'um ano em 360 px: sem sigla');
   assert.match(h, /data-dica="Santos liderou de 1962 a 2004"[^>]*>.*?ld-sigla.*?1962–2004/);
 });

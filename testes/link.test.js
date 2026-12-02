@@ -79,10 +79,11 @@ test('codificarVisao: padrão vira null; período só quando há período', () =
 
 test('decodificarVisao recusa o que não existe nesta base (cai na visão padrão)', () => {
   for (const t of [null, '', 'xyz.tudo', 'lib.semana', 'lib.blocos', 'lib.blocos.99', 'lib.blocos.-1', 'lib.blocos.1.5',
-    'lib.decadas.2010', 'lib.decadas.1941', 'est.blocos.0', 'tor.decadas.2021', 'lib.tudo.3', 'lib']) {
+    'lib.decadas.2010', 'lib.decadas.1941', 'tor.blocos.0', 'tor.decadas.2021', 'lib.tudo.3', 'lib']) {
     assert.equal(decodificarVisao(t, base), null, String(t));
   }
   assert.deepEqual(decodificarVisao('lib.decadas.2021', base), { competicao: 'lib', modo: 'decadas', periodo: 2021 });
   assert.deepEqual(decodificarVisao('br.decadas.1951', base), { competicao: 'br', modo: 'decadas', periodo: 1951 }, 'a base começa em 1959');
   assert.deepEqual(decodificarVisao('cb.blocos.6', base), { competicao: 'cb', modo: 'blocos', periodo: 6 });
+  assert.deepEqual(decodificarVisao('est.blocos.0', base), { competicao: 'est', modo: 'blocos', periodo: 0 }, 'estaduais têm ano: valem nos períodos');
 });

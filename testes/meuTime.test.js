@@ -40,7 +40,7 @@ test('posição atual, de cima e de baixo', () => {
   assert.equal(cap.atual.posicao, 13);
   assert.equal(cap.atual.abaixo, null);
   assert.equal(cap.atual.acima.clube, 'Vasco');
-  assert.equal(cap.atual.acima.distancia, 38);
+  assert.equal(cap.atual.acima.distancia, 36);
 });
 
 test('equivalentes somem sem Libertadores', () => {
@@ -171,7 +171,8 @@ test('composição e décadas', () => {
     // Composição soma o total; décadas somam o total sem os extras.
     const total = a.composicao.reduce((s, c) => s + c.pontos, 0);
     assert.equal(total, a.atual.total);
-    const extras = a.composicao.filter((c) => c.comp === 'est' || c.comp === 'tor').reduce((s, c) => s + c.pontos, 0);
+    // Sem ano: a torcida e os estaduais de antes de 1959 (os outros estaduais entram na década da conquista).
+    const extras = a.composicao.find((c) => c.comp === 'tor').pontos + base.clubes.get(clube).estaduaisAntes;
     assert.equal(a.porDecada.reduce((s, d) => s + d.pontos, 0), total - extras);
   }
   assert.equal(analise('São Paulo').porDecada[0].decada, 1951, 'a base começa em 1959: década 1951–1960');
@@ -195,10 +196,10 @@ test('era de ouro conta todos os anos com o mesmo peso (sem viés para as décad
     .find((l) => l.clube === 'Santos').eventos.filter((e) => e.ano >= 1959 && e.ano <= 1968);
   assert.equal(santos.eraDeOuro.pontos, evs.reduce((s, e) => s + e.pontos, 0));
   const chaves = (lista) => lista.map((t) => `${t.ano} ${t.comp}`).sort();
-  assert.deepEqual(chaves(santos.eraDeOuro.titulos), chaves(evs.filter((e) => e.tipo === 'campeao')));
+  assert.deepEqual(chaves(santos.eraDeOuro.titulos), chaves(evs.filter((e) => e.tipo === 'campeao' && e.comp !== 'est')), 'estaduais somam, mas não entram na lista');
   assert.ok(santos.eraDeOuro.titulos.length > 0);
   // Com o peso histórico, São Paulo e Botafogo cairiam em janelas recentes (2003 e 2015); sem ele, os anos de glória.
-  assert.deepEqual([analise('São Paulo').eraDeOuro.de, analise('São Paulo').eraDeOuro.pontos], [1985, 161]);
+  assert.deepEqual([analise('São Paulo').eraDeOuro.de, analise('São Paulo').eraDeOuro.pontos], [1985, 166], 'com 5 Paulistas na janela');
   assert.equal(analise('Botafogo').eraDeOuro.de, 1962);
   // A sua fórmula continua valendo no resto (sequências etc.): sem pontos de Brasileirão, a janela muda de valor.
   const semBr = configPadrao(base);
@@ -298,11 +299,11 @@ test('linha do tempo desatualizada é recalculada', () => {
 });
 
 test('equivalentes sem erro de arredondamento', () => {
-  // Libertadores 0,2 × peso 3: a conta dá 14,000000000000007 para o Athletico, que precisa ser 14.
   const c = configPadrao(base);
-  c.pontos.lib.campeao = 0.2;
+  c.pontos.lib.campeao = 0.6;
   c.pesoHistorico.pesos[0] = 3;
-  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 14);
+  // 7,2 pts até o Vasco ÷ (0,6 × 3) dá 4,000000000000002 em ponto flutuante, que precisa ser 4.
+  assert.equal(analisarTime(base, c, 'Athletico').atual.equivalentes.titulosLibertadores, 4);
 });
 
 test('valores fixos: São Paulo 1992 e variações de fórmula', () => {
@@ -472,7 +473,8 @@ test('momentos decisivos: bicampeão, tricampeão… em anos seguidos', () => {
 });
 
 test('vice do Brasileirão aparece como "Vice-campeão Brasileiro"', () => {
-  const b72 = analise('Botafogo').momentos.find((m) => m.ano === 1972);
-  assert.deepEqual(b72.conquistas, ['Vice-campeão Brasileiro']);
+  const vice = analise('Botafogo').momentos.find((m) => m.conquistas.includes('Vice-campeão Brasileiro'));
+  assert.ok(vice, 'um vice brasileiro entre os momentos do Botafogo');
+  assert.deepEqual(vice.conquistas, ['Vice-campeão Brasileiro']);
   assert.ok(analise('Athletico').momentos.some((m) => m.conquistas.includes('Vice da Libertadores')), 'nas copas, continua "Vice da"');
 });

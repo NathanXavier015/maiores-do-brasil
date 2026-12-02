@@ -18,7 +18,7 @@ test('monta a base', () => {
   assert.ok(b.clubes instanceof Map);
   assert.equal(b.clubes.size, 4);
   const alfa = b.clubes.get('Alfa');
-  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, torcida: 5, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg', estado: '' });
+  assert.deepEqual(alfa, { nome: 'Alfa', sigla: 'ALF', estaduais: 10, estaduaisAntes: 8, torcida: 5, cor1: '#112233', cor2: '#FFFFFF', escudo: 'alfa.svg', estado: '' });
   assert.equal(b.br.length, 3);
   assert.deepEqual(b.br[1], { ano: 2001, campeao: ['Beta'], vice: ['Alfa', 'Gama'], terceiro: [], quarto: [], quedaB: [], quedaC: [], fora: ['Delta'] });
   assert.deepEqual(b.lib[0], { ano: 2000, campeao: ['Alfa'], vice: ['Beta'], semifinal: ['Gama', 'Delta'] });
@@ -193,6 +193,7 @@ test('carregarBase lê CSV salvo pelo Excel em windows-1252', async () => {
     br: `${cab('br')}\n2000;São Paulo;Grêmio;;;;;\n`,
     lib: `${cab('lib')}\n2000;Grêmio;São Paulo;;\n`,
     cb: `${cab('cb')}\n`, sul: `${cab('sul')}\n`, mun: `${cab('mun')}\n`,
+    est: `${cab('est')}\n1999;São Paulo\n`,
   };
   const porArquivo = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [a, textos1252[k]]));
   const buscar = async (url) => resposta(Buffer.from(porArquivo[String(url).split('/').pop()], 'latin1'));
@@ -231,4 +232,20 @@ test('estado fora de 2 letras gera aviso, não erro', () => {
   const v = validar({ ...t, clubes: linhas.join('\n') + '\n' });
   assert.deepEqual(v.erros, []);
   assert.ok(v.avisos.some((a) => a.includes('Alfa') && a.includes('estado')), v.avisos.join('|'));
+});
+
+test('estaduais.csv: clube não acompanhado é aviso; grafia errada de um clube cadastrado é erro', () => {
+  const t = ok();
+  t.est = t.est.replace('1999;Gama', '1999;Gama/Fortaleza').replace('2001;Beta', '2001;beta');
+  const v = validarBase(montarBase(t));
+  assert.ok(v.avisos.includes('clube "Fortaleza" em estaduais.csv (ano 1999) não está em clubes.csv e será ignorado.'));
+  assert.ok(v.erros.some((e) => e.includes('estaduais.csv, ano 2001: clube "beta"')));
+});
+
+test('base sem estaduais.csv: a coluna estaduais de clubes.csv vale toda como bloco sem ano', () => {
+  const t = ok();
+  delete t.est;
+  const b = montarBase(t);
+  assert.equal(b.estaduaisPorAno, false);
+  assert.deepEqual([b.clubes.get('Alfa').estaduais, b.clubes.get('Alfa').estaduaisAntes], [10, 10]);
 });

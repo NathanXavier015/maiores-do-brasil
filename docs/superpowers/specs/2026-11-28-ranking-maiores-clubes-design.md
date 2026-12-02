@@ -354,6 +354,22 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 - `ferramentas/migrar_planilha.py` reproduz essas linhas (`BR_LINHAS_EXTRAS`, `BR_SEGUNDA_LINHA`), com as fontes em comentário.
 - A linha do tempo tem 67 anos (1959–2025); os blocos continuam 7 (o mais antigo, 1956–1965); surge a década 1951–1960.
 
+## 10g. Estaduais ano a ano (adicionada em 2026-12-02)
+
+**Pedido do autor:** o impacto dos estaduais logo no início da linha do tempo (todos os títulos somados já em 1959) incomodava; os estaduais devem ser acompanhados ano a ano, como as outras competições, mas contando na plenitude.
+
+**Abordagens consideradas:** (A, escolhida) um arquivo `estaduais.csv` com a história toda (`ano;campeoes`), de onde o site calcula sozinho o bloco de antes da base; (B) manter o total em `clubes.csv` e um arquivo só com os anos desde 1959 (dois lugares para manter, risco de divergir sem aviso); (C) os anos numa coluna de `clubes.csv` (célula enorme, difícil de editar no Excel).
+
+**Regras (decisão do autor):**
+- Contam todos os títulos estaduais até o último ano da base (2025). Os anteriores ao 1º ano da base (1959) entram como **bloco inicial sem ano**; os de 1959 em diante, **no ano da conquista**.
+- Cada título vale os pontos por título da fórmula, **sem peso da época nem bônus por sequência**.
+- Consequências: os estaduais com ano entram na linha do tempo (crescem a cada título), no Detalhe do ano ("Campeão Mineiro +1"), nos rankings por período (só os títulos do período; o bloco fica fora, como a torcida) e no "Só dentro do período" (que agora só desliga a torcida; o bloco entra só se o período começar no 1º ano da base). Não contam na contagem de títulos dos cartões/tabela, não fazem momento decisivo, não entram na lista de títulos da era de ouro nem nos marcadores do gráfico de evolução, e só viram exemplo da imagem "Minha fórmula" quando não há outro resultado.
+- Na tabela, os estaduais ficam numa linha só do detalhamento ("50 estaduais (20 antes de 1959)"); na galeria do Meu time aparecem os anos.
+
+**Dados:** `dados/estaduais.csv` (mantido à mão; `migrar_planilha.py` não gera nem toca nele), uma linha por ano desde 1906, com os campeões acompanhados de todos os estados; dois títulos no mesmo ano numa segunda linha (Flamengo 1979); títulos divididos para os dois (Mineiro 1956, Carioca 1907). Fonte: tabelas "por clube/equipe" dos artigos de cada estadual na Wikipédia em português (consultadas em 2026-12-02, 2026 excluído). Conferência com os totais antigos de `clubes.csv`: 12 de 13 iguais; o Athletico passou de 26 para 28 (Paranaenses de 2023 e 2024). A coluna `estaduais` saiu de `clubes.csv`; sem `estaduais.csv` (base antiga), ela ainda vale, toda como bloco sem ano.
+
+**Ranking padrão (história toda):** igual, exceto o Athletico (−20 → −18).
+
 ## 11. Decidido pelo autor
 
 - Opção A (site estático + CSV), mínimo de dependências.

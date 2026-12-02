@@ -32,18 +32,27 @@ function nomeDoPasso(e) {
 }
 
 // O resultado que mais valeu para um clube da visão (o maior positivo; empate: o mais recente), ou null.
-export const melhorEvento = (linha) => linha?.eventos.filter((e) => e.pontos > 0)
-  .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null) ?? null;
+// soEstaduais: false = só as competições; true = só os estaduais (último recurso do exemplo).
+export const melhorEvento = (linha, soEstaduais = false) => (linha?.eventos ?? [])
+  .filter((e) => e.pontos > 0 && (e.comp === 'est') === soEstaduais)
+  .reduce((m, e) => (!m || e.pontos > m.pontos || (e.pontos === m.pontos && e.ano > m.ano) ? e : m), null);
 
 // O resultado que mais valeu para o time do coração (se houver e tiver resultado positivo na visão) ou, senão, para
 // o líder, com a conta: "12 pts × peso 3 × tri ×3 = 108 pts". Sem fatores além dos pontos da colocação, só "20 pts".
 // null se nenhum dos dois tiver resultado positivo.
 export function exemploDaFormula(linhas, meuTime = null) {
   const doTime = meuTime ? linhas.find((l) => l.clube === meuTime) : null;
-  const melhorDoTime = melhorEvento(doTime);
-  const linha = melhorDoTime ? doTime : linhas[0];
-  const melhor = melhorDoTime ?? melhorEvento(linha);
+  // Competições primeiro (do time, depois do líder); estaduais só se nenhum dos dois tiver resultado nelas.
+  let linha = null;
+  let melhor = null;
+  for (const soEstaduais of [false, true]) {
+    for (const l of [doTime, linhas[0]]) {
+      const m = melhorEvento(l, soEstaduais);
+      if (m && !melhor) [linha, melhor] = [l, m];
+    }
+  }
   if (!melhor) return null;
+  const melhorDoTime = linha === doTime ? melhor : null;
   const fatores = [pts(melhor.base)];
   if (melhor.peso !== 1) fatores.push(`peso ${numero(melhor.peso)}`);
   if (melhor.mult !== 1) fatores.push(`${nomeDoPasso(melhor)} ${vezes(melhor.mult)}`);

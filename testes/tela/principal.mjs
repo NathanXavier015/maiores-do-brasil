@@ -23,7 +23,7 @@ async function verificarDesktop(browser, url) {
   assert.match(await page.locator('h1').innerText(), /OS MAIORES DO BRASIL/i);
   assert.ok(await page.locator('aside#formula').count(), 'espaço do painel da fórmula');
 
-  const aviso = page.getByText('Estaduais e torcida não têm ano, então ficam fora dos rankings por período.');
+  const aviso = page.getByText('A torcida e os estaduais de antes do primeiro ano da base não têm ano, então ficam fora dos rankings por período.');
   assert.equal(await aviso.isVisible(), false, 'sem aviso de período em toda a história');
 
   await page.locator('.pill', { hasText: 'Libertadores' }).click();

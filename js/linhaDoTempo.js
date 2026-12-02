@@ -7,7 +7,7 @@ const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 // Base como era no fim do ano `ano`: só linhas até ele, e `ultimoAno` = `ano` (o peso histórico usa blocoDe(ano, ano)).
 export function baseAte(base, ano) {
   const corte = { ...base, ultimoAno: ano };
-  for (const comp of COMPETICOES) corte[comp] = base[comp].filter((l) => l.ano <= ano);
+  for (const comp of [...COMPETICOES, 'est']) corte[comp] = (base[comp] ?? []).filter((l) => l.ano <= ano);
   return corte;
 }
 

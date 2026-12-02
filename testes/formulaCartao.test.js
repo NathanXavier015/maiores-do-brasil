@@ -117,7 +117,10 @@ test('exemplo sem peso nem sequência mostra só os pontos; sem resultados, nada
   const cfg = comMudanca((c) => { c.pesoHistorico.ligado = false; c.sequencia.ligado = false; c.pontos.br.campeao = 20; });
   const ex = exemploDaFormula(calcularRanking(base, cfg, TUDO));
   assert.match(ex.conta, /^\d+ pts$/, 'um fator só: sem conta');
-  const vazio = comMudanca((c) => { for (const k of Object.keys(c.competicoes)) c.competicoes[k] = false; });
+  // Só os estaduais contando: o exemplo é um estadual (sem peso nem sequência); nada contando, nenhum exemplo.
+  const soEst = comMudanca((c) => { for (const k of Object.keys(c.competicoes)) c.competicoes[k] = false; });
+  assert.deepEqual([exemploDaFormula(calcularRanking(base, soEst, TUDO)).comp, exemploDaFormula(calcularRanking(base, soEst, TUDO)).conta], ['est', '1 pt']);
+  const vazio = comMudanca((c) => { for (const k of Object.keys(c.competicoes)) c.competicoes[k] = false; c.estaduais.ligado = false; });
   assert.equal(exemploDaFormula(calcularRanking(base, vazio, TUDO)), null);
   assert.equal(dados(vazio).exemplo, null);
 });
@@ -125,7 +128,7 @@ test('exemplo sem peso nem sequência mostra só os pontos; sem resultados, nada
 test('exemplo com time do coração: o resultado que mais valeu para ele, com a posição', () => {
   const linhas = calcularRanking(base, padrao, TUDO);
   const galo = linhas.find((l) => l.clube === 'Atlético-MG');
-  const topo = Math.max(...galo.eventos.map((e) => e.pontos));
+  const topo = Math.max(...galo.eventos.filter((e) => e.comp !== 'est').map((e) => e.pontos));
   const ex = exemploDaFormula(linhas, 'Atlético-MG');
   assert.equal(ex.clube, 'Atlético-MG');
   assert.equal(ex.posicao, galo.posicao);
@@ -142,7 +145,7 @@ test('time do coração sem resultado positivo na visão (ou desconhecido): volt
   // Só o Mundial conta: há clubes sem título mundial.
   const so = comMudanca((c) => { for (const k of ['br', 'lib', 'cb', 'sul']) c.competicoes[k] = false; });
   const linhas = calcularRanking(base, so, TUDO);
-  const semPositivo = linhas.find((l) => !l.eventos.some((e) => e.pontos > 0));
+  const semPositivo = linhas.find((l) => !l.eventos.some((e) => e.pontos > 0 && e.comp !== 'est'));
   assert.ok(semPositivo, 'há um clube sem resultado positivo');
   const ex = exemploDaFormula(linhas, semPositivo.clube);
   assert.equal(ex.clube, exemploDaFormula(linhas).clube, 'o exemplo do líder');

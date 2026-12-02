@@ -17,7 +17,15 @@ const ROTULO = {
 // Anos com dois torneios na mesma competição (uma linha para cada, na ordem do CSV): o nome vai entre parênteses.
 const EDICOES = { br: { 1967: ['Taça Brasil', 'Robertão'], 1968: ['Taça Brasil', 'Robertão'] } };
 
+// Estadual: pelo estado do clube ("Campeão Mineiro"); sem estado conhecido, "Campeão Estadual".
+const ESTADUAL = { MG: 'Mineiro', SP: 'Paulista', RJ: 'Carioca', RS: 'Gaúcho', PR: 'Paranaense', BA: 'Baiano', PE: 'Pernambucano',
+  SC: 'Catarinense', GO: 'Goiano', CE: 'Cearense', PA: 'Paraense' };
+
+// "Mineiro", "Paulista"…; sem estado conhecido, "Estadual".
+export const nomeEstadual = (estado) => ESTADUAL[estado] ?? 'Estadual';
+
 export function rotuloEvento(e) {
+  if (e.comp === 'est') return `Campeão ${nomeEstadual(e.estado)}`;
   const torneio = EDICOES[e.comp]?.[e.ano]?.[e.edicao ?? 0];
   return torneio ? `${ROTULO[e.tipo](e.comp)} (${torneio})` : ROTULO[e.tipo](e.comp);
 }

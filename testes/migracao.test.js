@@ -51,7 +51,7 @@ test('dois rebaixados na mesma célula', () => {
 test('todos os nomes existem em clubes.csv', () => {
   const nomes = new Set(ler('clubes').linhas.map((l) => l.nome));
   assert.equal(nomes.size, 13);
-  for (const arq of ['brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial']) {
+  for (const arq of ['brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial', 'estaduais']) {
     const { cabecalho, linhas } = ler(arq);
     for (const l of linhas) {
       for (const col of cabecalho.filter((c) => c !== 'ano')) {
@@ -73,7 +73,7 @@ test('copas', () => {
 });
 
 test('CSVs com BOM UTF-8, para o Excel abrir os acentos certos', () => {
-  for (const arq of ['clubes', 'brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial']) {
+  for (const arq of ['clubes', 'brasileirao', 'libertadores', 'copa_do_brasil', 'sul_americana', 'mundial', 'estaduais']) {
     const bytes = readFileSync(new URL(`../dados/${arq}.csv`, import.meta.url));
     assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], `${arq}.csv sem BOM`);
   }
@@ -97,4 +97,28 @@ test('torcida em clubes.csv vem do Datafolha de julho de 2026', () => {
     const esperado = Math.round((PERCENTUAL[l.sigla] / 100) * 203.1);
     assert.equal(Number(l.torcida_milhoes), esperado, `${l.nome}: ${l.torcida_milhoes} mi`);
   }
+});
+
+// Estaduais por ano (2026-12): conferidos com as tabelas de títulos por clube da Wikipédia em português, até 2025.
+test('estaduais.csv: títulos por clube até 2025, com o bloco de antes de 1959', () => {
+  const { cabecalho, linhas } = ler('estaduais');
+  assert.deepEqual(cabecalho, ['ano', 'campeoes']);
+  const total = {};
+  const antes = {};
+  for (const l of linhas) {
+    assert.ok(Number(l.ano) <= 2025, `sem títulos depois de 2025 (${l.ano})`);
+    for (const c of celulaParaClubes(l.campeoes)) {
+      total[c] = (total[c] ?? 0) + 1;
+      if (Number(l.ano) < 1959) antes[c] = (antes[c] ?? 0) + 1;
+    }
+  }
+  assert.deepEqual(total, { 'Atlético-MG': 50, Internacional: 46, 'Grêmio': 43, Flamengo: 39, Cruzeiro: 38, Fluminense: 33,
+    Corinthians: 31, Athletico: 28, Palmeiras: 26, Vasco: 24, 'São Paulo': 22, Santos: 22, Botafogo: 21 });
+  assert.deepEqual(antes, { 'Atlético-MG': 20, Internacional: 15, 'Grêmio': 10, Flamengo: 13, Cruzeiro: 8, Fluminense: 16,
+    Corinthians: 15, Athletico: 10, Palmeiras: 12, Vasco: 12, 'São Paulo': 8, Santos: 4, Botafogo: 10 });
+  // Flamengo 1979: dois Cariocas, na segunda linha do ano; Mineiro de 1956 dividido entre Atlético-MG e Cruzeiro.
+  assert.deepEqual(linhas.filter((l) => l.ano === '1979').map((l) => l.campeoes), ['Atlético-MG/Corinthians/Flamengo/Grêmio', 'Flamengo']);
+  assert.ok(['Atlético-MG', 'Cruzeiro'].every((c) => celulaParaClubes(linhas.find((l) => l.ano === '1956').campeoes).includes(c)));
+  // Athletico: os Paranaenses de 2023 e 2024.
+  assert.ok(['2023', '2024'].every((a) => celulaParaClubes(linhas.find((l) => l.ano === a).campeoes).includes('Athletico')));
 });

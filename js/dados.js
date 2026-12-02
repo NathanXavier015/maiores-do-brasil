@@ -8,19 +8,22 @@ export const ARQUIVOS = {
   cb: 'copa_do_brasil.csv',
   sul: 'sul_americana.csv',
   mun: 'mundial.csv',
+  est: 'estaduais.csv',
 };
 
 const COR1_PADRAO = '#5E6670';
 const COR2_PADRAO = '#FFFFFF';
 
 const COLUNAS = {
-  // (Uma coluna relevancia_internacional, de antes de 2026-12, é ignorada: a relevância saiu das contas.)
-  clubes: ['nome', 'sigla', 'estaduais', 'torcida_milhoes', 'cor_primaria', 'cor_secundaria', 'escudo'],
+  // (Uma coluna relevancia_internacional, de antes de 2026-12, é ignorada: a relevância saiu das contas.
+  // A coluna estaduais, de antes de 2026-12, só vale sem o estaduais.csv: veja montarBase.)
+  clubes: ['nome', 'sigla', 'torcida_milhoes', 'cor_primaria', 'cor_secundaria', 'escudo'],
   br: ['ano', 'campeao', 'vice', 'terceiro', 'quarto', 'rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'],
   lib: ['ano', 'campeao', 'vice', 'semifinalistas'],
   cb: ['ano', 'campeao', 'vice', 'semifinalistas'],
   sul: ['ano', 'campeao', 'vice', 'semifinalistas'],
   mun: ['ano', 'campeao'],
+  est: ['ano', 'campeoes'],
 };
 
 // Posições (campo da linha) de cada competição, na ordem de verificação.
@@ -30,6 +33,7 @@ const POSICOES = {
   cb: ['campeao', 'vice', 'semifinal'],
   sul: ['campeao', 'vice', 'semifinal'],
   mun: ['campeao'],
+  est: ['campeao'],
 };
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
@@ -37,10 +41,13 @@ const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 // sul_americana.csv: Copa Conmebol e Copa Mercosul em 1998 (em 1999 a Conmebol não teve clube acompanhado).
 // brasileirao.csv: em 1967 e 1968 houve Taça Brasil e Robertão, os dois reconhecidos pela CBF (2010); até 2 linhas.
 // Em qualquer outro ano, uma segunda linha é erro (provavelmente digitada por engano).
-const PERMITE_ANO_REPETIDO = new Map([['sul', null], ['br', new Set([1967, 1968])]]);
+// estaduais.csv: um clube com dois títulos no mesmo ano (Flamengo em 1979) entra numa segunda linha do ano.
+const PERMITE_ANO_REPETIDO = new Map([['sul', null], ['br', new Set([1967, 1968])], ['est', null]]);
 const MAX_LINHAS_ANO_REPETIDO = { br: 2 };
 // mundial.csv lista só os anos com campeão brasileiro: lacunas são normais.
-const SEM_AVISO_ANO_FALTANDO = new Set(['mun']);
+const SEM_AVISO_ANO_FALTANDO = new Set(['mun', 'est']);
+// Arquivos validados como competições (nomes, posições e anos); estaduais.csv entra junto.
+const VALIDADOS = [...COMPETICOES, 'est'];
 
 function numero(valor, arquivo, linha, coluna, erros) {
   const v = valor.replace(',', '.');
@@ -71,7 +78,7 @@ function montarClubes(texto, erros) {
     clubes.set(l.nome, {
       nome: l.nome,
       sigla: l.sigla !== '' ? l.sigla : l.nome.slice(0, 3).toUpperCase(),
-      estaduais: numero(l.estaduais, arquivo, n, 'estaduais', erros),
+      estaduais: numero(l.estaduais ?? '', arquivo, n, 'estaduais', erros),
       torcida: numero(l.torcida_milhoes, arquivo, n, 'torcida_milhoes', erros),
       cor1: l.cor_primaria !== '' ? l.cor_primaria : COR1_PADRAO,
       cor2: l.cor_secundaria !== '' ? l.cor_secundaria : COR2_PADRAO,
@@ -112,6 +119,8 @@ function montarCompeticao(chave, texto, erros) {
       });
     } else if (chave === 'mun') {
       saida.push({ ano, campeao: c(l.campeao) });
+    } else if (chave === 'est') {
+      saida.push({ ano, campeao: c(l.campeoes) });
     } else {
       saida.push({ ano, campeao: c(l.campeao), vice: c(l.vice), semifinal: c(l.semifinalistas) });
     }
@@ -126,6 +135,20 @@ export function montarBase(textos) {
   const anos = COMPETICOES.flatMap((k) => base[k].map((l) => l.ano));
   base.ultimoAno = anos.length ? Math.max(...anos) : 0;
   base.primeiroAno = anos.length ? Math.min(...anos) : 0;
+  // Estaduais (estaduais.csv: campeões estaduais de cada ano, desde o primeiro estadual). Os títulos antes do 1º ano
+  // da base são um bloco sem ano (estaduaisAntes); os de primeiroAno a ultimoAno entram ano a ano (calculo.js); os
+  // depois de ultimoAno ainda não contam. Sem o arquivo (base antiga), vale a coluna estaduais de clubes.csv, toda sem ano.
+  base.estaduaisPorAno = textos.est !== undefined;
+  base.est = base.estaduaisPorAno ? montarCompeticao('est', textos.est, erros) : [];
+  for (const c of base.clubes.values()) {
+    if (!base.estaduaisPorAno) {
+      c.estaduaisAntes = c.estaduais;
+      continue;
+    }
+    const anos = base.est.filter((l) => l.campeao.includes(c.nome) && l.ano <= base.ultimoAno).map((l) => l.ano);
+    c.estaduais = anos.length;
+    c.estaduaisAntes = anos.filter((a) => a < base.primeiroAno).length;
+  }
   // Problemas de leitura (colunas faltando, valores inválidos), repassados por validarBase.
   base.errosDeLeitura = erros;
   return base;
@@ -160,9 +183,9 @@ export function validarBase(base) {
     for (const f of formas(n)) if (!cadastrados.has(f)) cadastrados.set(f, n);
   }
 
-  for (const k of COMPETICOES) {
+  for (const k of VALIDADOS) {
     const arquivo = ARQUIVOS[k];
-    const linhas = base[k];
+    const linhas = base[k] ?? [];
 
     // Nomes fora de clubes.csv e clube em duas posições (por linha).
     // Fora de clubes.csv: grafia errada (acentos, maiúsculas ou acentos estragados pelo Excel) de um clube

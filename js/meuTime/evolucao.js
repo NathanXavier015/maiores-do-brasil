@@ -6,6 +6,7 @@ import { calcularRanking } from '../calculo.js';
 import { calcularLinhaDoTempo } from '../linhaDoTempo.js';
 import { decomporAno } from '../linhaDetalhe.js';
 import { formatarPontos } from '../ui/tabela.js';
+import { nomeEstadual } from '../rotulos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
@@ -28,7 +29,7 @@ export function serieDePontos(base, cfg, clube, { linha } = {}) {
   if (!base.clubes.has(clube)) throw new Error(`Clube "${clube}" não está na base.`);
   const lt = linhaConfere(linha, base, calcularRanking(base, cfg, TUDO)) ? linha : calcularLinhaDoTempo(base, cfg);
   // Antes do primeiro ano: ninguém tem evento (só os extras da fórmula, se ligados).
-  const vazia = { ...base, ...Object.fromEntries(COMPETICOES.map((k) => [k, []])) };
+  const vazia = { ...base, ...Object.fromEntries([...COMPETICOES, 'est'].map((k) => [k, []])) };
   let antes = calcularRanking(vazia, cfg, TUDO).find((l) => l.clube === clube);
   return lt.anos.map((ano, i) => {
     const depois = lt.porAno[i].find((l) => l.clube === clube);
@@ -51,9 +52,9 @@ export function serieDePontos(base, cfg, clube, { linha } = {}) {
   });
 }
 
-// Pontos fixos dos extras ligados na fórmula (estaduais e torcida não têm ano); null = desligado.
+// Pontos fixos dos extras ligados na fórmula (sem ano: os estaduais antes do 1º ano da base e a torcida); null = desligado.
 export function extrasDoClube(base, cfg, clube) {
-  const vazia = { ...base, ...Object.fromEntries(COMPETICOES.map((k) => [k, []])) };
+  const vazia = { ...base, ...Object.fromEntries([...COMPETICOES, 'est'].map((k) => [k, []])) };
   const l = calcularRanking(vazia, cfg, TUDO).find((x) => x.clube === clube);
   return { estaduais: cfg.estaduais.ligado ? l.porComp.est : null, torcida: cfg.torcida.ligado ? l.porComp.tor : null };
 }
@@ -74,7 +75,7 @@ const CURTO = {
   fora: () => 'temporada fora da Série A',
 };
 // Nome curto de um resultado, para as frases ("Brasileirão", "vice da Libertadores", "rebaixamento").
-export const nomeCurto = (e) => CURTO[e.tipo](e.comp);
+export const nomeCurto = (e) => (e.comp === 'est' ? nomeEstadual(e.estado) : CURTO[e.tipo](e.comp));
 const MAX_ITENS = 3;
 const juntar = (nomes) => {
   const unicos = [...new Set(nomes)];

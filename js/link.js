@@ -11,7 +11,7 @@ const ABA_DO_NOME = { ranking: 'ranking', 'linha-do-tempo': 'linha', linha: 'lin
 const abaDe = (nome) => (Object.hasOwn(ABA_DO_NOME, nome) ? ABA_DO_NOME[nome] : null);
 
 const COMPETICOES = ['todas', 'br', 'lib', 'cb', 'sul', 'mun', 'est', 'tor'];
-const SEM_ANO = new Set(['est', 'tor']);
+const SEM_ANO = new Set(['tor']); // estaduais têm ano: valem nos períodos
 const MODOS = ['tudo', 'blocos', 'decadas'];
 const ehPadrao = (v) => v.competicao === 'todas' && v.modo === 'tudo';
 

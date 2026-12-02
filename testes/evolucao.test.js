@@ -25,7 +25,7 @@ const mexida = mesclarConfig({
 function conferirClube(c, clube, linha) {
   const serie = serieDePontos(base, c, clube, { linha });
   assert.equal(serie.length, base.ultimoAno - base.primeiroAno + 1, `${clube}: um ponto por ano`);
-  const vazia = { ...base, br: [], lib: [], cb: [], sul: [], mun: [] };
+  const vazia = { ...base, br: [], lib: [], cb: [], sul: [], mun: [], est: [] };
   let anterior = calcularRanking(vazia, c, TUDO).find((l) => l.clube === clube).total;
   serie.forEach((p, i) => {
     const r = `${clube} ${p.ano}`;
@@ -96,8 +96,8 @@ test('Atlético-MG: 1971 vale +36 na época, 2005 tira 36 (rebaixamento), 1991 t
   assert.deepEqual([ano(1971).conquistas, ano(1971).quedas, ano(1971).reajuste], [36, 0, 0]);
   assert.deepEqual([ano(2005).conquistas, ano(2005).quedas, ano(2005).reajuste], [0, -36, 0]);
   assert.equal(ano(2005).eventos[0].tipo, 'queda_b');
-  assert.deepEqual([ano(1991).conquistas, ano(1991).reajuste, ano(1991).variacao], [4, -12, -8]);
-  assert.equal(ano(1961).antes, 54, 'antes de 1961: só estaduais (50) e torcida (4)');
+  assert.deepEqual([ano(1991).conquistas, ano(1991).reajuste, ano(1991).variacao], [5, -12, -7], '3º no Brasileirão e o Mineiro de 1991');
+  assert.equal(ano(1961).antes, 24, 'antes de 1961: os 20 estaduais de antes de 1959 e a torcida (4)');
   assert.deepEqual(ano(1971).eventos.map((e) => e.rotulo), ['Campeão Brasileiro']);
 });
 
@@ -108,8 +108,8 @@ test('destaques do Atlético-MG: maior ganho, ano mais difícil e o saldo do pes
   assert.equal(ganho.tipo, 'ganho');
   assert.equal(ganho.ano, 2021);
   assert.equal(ganho.valor, maior);
-  assert.equal(ganho.valor, 59);
-  assert.equal(ganho.texto, 'Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)');
+  assert.equal(ganho.valor, 60);
+  assert.equal(ganho.texto, 'Maior ganho: 2021 (+60, Brasileirão + Copa do Brasil + Mineiro)');
   assert.equal(dificil.tipo, 'dificil');
   assert.equal(dificil.ano, 2005);
   assert.equal(dificil.valor, Math.min(...serie.map((p) => p.variacao)));
@@ -125,7 +125,7 @@ test('destaques respeitam a janela de anos', () => {
   const serie = serieDePontos(base, cfg, 'Atlético-MG');
   const [ganho, dificil, peso] = destaquesDaEvolucao(serie, { de: 2001, ate: 2020, pesoLigado: true });
   assert.equal(ganho.ano, 2013);
-  assert.equal(ganho.texto, 'Maior ganho: 2013 (+45, Libertadores)');
+  assert.equal(ganho.texto, 'Maior ganho: 2013 (+46, Libertadores + Mineiro)');
   assert.equal(dificil.ano, 2005);
   assert.equal(peso.valor, -12 - 6 - 6, '2011, 2012 e 2017');
   // Só a década atual: Atlético-MG não perdeu pontos de 2021 a 2025, e o peso devolveu 12 (o rebaixamento de 2005).
@@ -139,7 +139,7 @@ test('destaques respeitam a janela de anos', () => {
 test('destaques: rebaixamento para a C, temporada fora, ganho só de reajuste e peso desligado', () => {
   const cap = serieDePontos(base, cfg, 'Athletico');
   const [ganho, dificil] = destaquesDaEvolucao(cap, { pesoLigado: true });
-  assert.equal(ganho.texto, 'Maior ganho: 2001 (+36, Brasileirão)');
+  assert.equal(ganho.texto, 'Maior ganho: 2001 (+37, Brasileirão + Paranaense)');
   assert.equal(dificil.ano, 1994);
   assert.equal(dificil.texto, 'Ano mais difícil: 1994 (−72, temporada fora da Série A)');
   const [soReajuste] = destaquesDaEvolucao(cap, { de: 2014, ate: 2014, pesoLigado: true });
@@ -198,10 +198,10 @@ test('SVG: um grupo por ano da janela, títulos acima da linha e resumo para lei
   assert.doesNotMatch(svg, /NaN|undefined/);
   assert.equal(larguraEvolucao(300, 65), 12 + 62 + 65 * 9, 'estreito: mais largo que a caixa');
   assert.equal(textoResumo('Atlético-MG', janela, { ano: 2021, valor: 59 }),
-    'Pontuação do Atlético-MG de 2021 a 2025: de 277 a 309 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
+    'Pontuação do Atlético-MG de 2021 a 2025: de 273 a 309 pts; maior ganho em 2021, +59. Com o gráfico focado, as setas ← → escolhem o ano e Enter mostra o que mudou.');
   const dica = htmlDica(serie.find((p) => p.ano === 1991), { total: 200 }, 'Cruzeiro', 'Clique para ver o que mudou');
-  assert.match(dica, /<b>1991<\/b><span>119 pts<\/span>/);
-  assert.match(dica, /\+4 \/ −12 no ano <span>\(saldo −8\)<\/span>/);
+  assert.match(dica, /<b>1991<\/b><span>104 pts<\/span>/);
+  assert.match(dica, /\+5 \/ −12 no ano <span>\(saldo −7\)<\/span>/);
   assert.match(dica, /Reajuste do peso da época<\/span><b>−12/);
   assert.match(dica, /Cruzeiro: 200 pts/);
   assert.match(introEvolucao('Atlético-MG', 'Toque'), /^A linha é o total do Atlético-MG .*pontos na época.*Toque num ano para ver o que mudou\.$/);
@@ -231,12 +231,12 @@ test('ajustes da revisão: texto puro no resumo, dica agrupada como as barras, e
   assert.equal(textoVariacao(r), '+5');
   assert.doesNotMatch(htmlDica(r, null, null, ''), /Reajuste/);
   // Nota dos extras: só os que estão ligados.
-  assert.deepEqual(extrasDoClube(base, cfg, 'Atlético-MG'), { estaduais: 50, torcida: 4 });
+  assert.deepEqual(extrasDoClube(base, cfg, 'Atlético-MG'), { estaduais: 20, torcida: 4 });
   const soEstaduais = configPadrao(base);
   soEstaduais.torcida.ligado = false;
-  assert.deepEqual(extrasDoClube(base, soEstaduais, 'Atlético-MG'), { estaduais: 50, torcida: null });
-  assert.equal(textoNotaExtras({ estaduais: 50, torcida: 5 }, 1961), 'Estaduais (50 pts) e torcida (5 pts) não têm ano: já entram no total desde 1961.');
-  assert.equal(textoNotaExtras({ estaduais: 50, torcida: null }, 1961), 'Estaduais (50 pts) não têm ano: já entram no total desde 1961.');
+  assert.deepEqual(extrasDoClube(base, soEstaduais, 'Atlético-MG'), { estaduais: 20, torcida: null });
+  assert.equal(textoNotaExtras({ estaduais: 20, torcida: 5 }, 1959), 'Estaduais de antes de 1959 (20 pts) e torcida (5 pts) não têm ano: já entram no total desde 1959.');
+  assert.equal(textoNotaExtras({ estaduais: 20, torcida: null }, 1959), 'Estaduais de antes de 1959 (20 pts) não têm ano: já entram no total desde 1959.');
   assert.equal(textoNotaExtras({ estaduais: null, torcida: 5 }, 1961), 'Torcida (5 pts) não tem ano: já entra no total desde 1961.');
   assert.equal(textoNotaExtras({ estaduais: null, torcida: null }, 1961), '');
 });

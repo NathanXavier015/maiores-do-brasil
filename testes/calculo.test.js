@@ -17,7 +17,7 @@ test('totais padrão (golden)', () => {
   // Vasco 14). O título do Bahia em 1959 não conta: o Bahia não é acompanhado.
   // Sem a relevância internacional (2026-12), a torcida vale 1 ponto por milhão (antes: São Paulo 797, Flamengo 789,
   // Palmeiras 721, Corinthians 599, Santos 525).
-  const esperado = { 'São Paulo': 773, Palmeiras: 707, Flamengo: 699, Corinthians: 543, Santos: 517, Internacional: 355, Grêmio: 334, 'Atlético-MG': 309, Cruzeiro: 241, Fluminense: 201, Botafogo: 107, Vasco: 18, Athletico: -20 };
+  const esperado = { 'São Paulo': 773, Palmeiras: 707, Flamengo: 699, Corinthians: 543, Santos: 517, Internacional: 355, Grêmio: 334, 'Atlético-MG': 309, Cruzeiro: 241, Fluminense: 201, Botafogo: 107, Vasco: 18, Athletico: -18 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));
@@ -105,10 +105,13 @@ test('competição desligada', () => {
   assert.ok(calcularRanking(base, configPadrao(base), TUDO).some((l) => l.porComp.mun > 0));
 });
 
-test('extras fora do período', () => {
+test('extras nos períodos: torcida fica fora; estaduais só os títulos do período', () => {
   const cfg = configPadrao(base);
   const r = calcularRanking(base, cfg, { competicao: 'todas', modo: 'blocos', periodo: 0 });
-  assert.ok(r.every((l) => l.porComp.est === 0 && l.porComp.tor === 0));
+  assert.ok(r.every((l) => l.porComp.tor === 0));
+  // 2016–2025: o Atlético-MG ganhou o Mineiro em 2017, 2020, 2021, 2022, 2023, 2024 e 2025 (1 pt cada, sem peso).
+  assert.equal(linha(r, 'Atlético-MG').porComp.est, 7);
+  assert.ok(r.every((l) => l.eventos.filter((e) => e.comp === 'est').every((e) => e.ano >= 2016 && e.peso === 1 && e.mult === 1)));
   const e = calcularRanking(base, cfg, { competicao: 'est', modo: 'tudo', periodo: 0 });
   assert.equal(linha(e, 'Atlético-MG').total, 50);
   assert.equal(linha(e, 'Atlético-MG').porComp.br, 0);
@@ -250,4 +253,25 @@ test('penta vale mais que tetra: Santos 1961–1965 no Brasileirão', () => {
   c.sequencia.titulos = [2, 3, 4, 9];
   const seis = gerarEventos(base, c).find((x) => x.clube === 'Santos' && x.comp === 'br' && x.ano === 1965 && x.tipo === 'campeao');
   assert.equal(seis.mult, 9);
+});
+
+test('estaduais por ano: sem peso nem sequência, bloco sem ano de antes de 1959', () => {
+  const cfg = configPadrao(base);
+  cfg.estaduais.pontosPorTitulo = 2;
+  const est = gerarEventos(base, cfg).filter((e) => e.comp === 'est');
+  assert.ok(est.length > 0);
+  assert.ok(est.every((e) => e.peso === 1 && e.mult === 1 && e.pontos === 2 && e.ano >= base.primeiroAno && e.ano <= base.ultimoAno));
+  // Atlético-MG: 30 títulos de 1959 a 2025 (eventos) + 20 de antes de 1959 (bloco) = 50 títulos × 2 pts.
+  const galo = linha(calcularRanking(base, cfg, TUDO), 'Atlético-MG');
+  assert.equal(galo.eventos.filter((e) => e.comp === 'est').length, 30);
+  assert.equal(galo.porComp.est, 100);
+  assert.equal(galo.contagem.titulos, linha(calcularRanking(base, configPadrao(base), TUDO), 'Atlético-MG').contagem.titulos, 'estaduais não contam como títulos');
+  // "Só dentro do período" a partir de 2001: só os títulos de 2001 em diante, sem o bloco.
+  const desde = linha(calcularRanking(base, cfg, { ...TUDO, desde: 2001 }), 'Atlético-MG');
+  assert.equal(desde.porComp.est, 2 * 12, '2007, 2010, 2012, 2013, 2015, 2017 e 2020 a 2025');
+  // Estaduais desligados: nada.
+  const sem = configPadrao(base);
+  sem.estaduais.ligado = false;
+  assert.equal(gerarEventos(base, sem).filter((e) => e.comp === 'est').length, 0);
+  assert.equal(linha(calcularRanking(base, sem, TUDO), 'Atlético-MG').porComp.est, 0);
 });

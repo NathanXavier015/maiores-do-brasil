@@ -95,7 +95,8 @@ const PRINCIPAIS = ['campeao', 'vice'];
 function momentosDe(lista, clube) {
   const momentos = [];
   for (const p of lista) {
-    const principais = p.eventos.filter((e) => e.pontos > 0 && PRINCIPAIS.includes(e.tipo))
+    // Estaduais não fazem momento decisivo (só aparecem na lista de pontos do card).
+    const principais = p.eventos.filter((e) => e.pontos > 0 && e.comp !== 'est' && PRINCIPAIS.includes(e.tipo))
       .sort((a, b) => PRINCIPAIS.indexOf(a.tipo) - PRINCIPAIS.indexOf(b.tipo));
     if (!principais.length) continue;
     const alvo = alvoDe(p.antes, clube);
@@ -159,7 +160,9 @@ function galeriaDe(base, clube, linhaAtual, cfg) {
     };
   }
   const c = base.clubes.get(clube);
-  galeria.estaduais = { titulos: finito(c.estaduais, 0), pontos: linhaAtual.porComp.est };
+  // Anos dos estaduais até o último ano da base (vazio numa base sem estaduais.csv); antes: os de antes do 1º ano.
+  const anosEst = (base.est ?? []).filter((l) => l.ano <= base.ultimoAno && l.campeao.includes(clube)).map((l) => l.ano);
+  galeria.estaduais = { titulos: finito(c.estaduais, 0), antes: finito(c.estaduaisAntes, 0), anos: anosEst, pontos: linhaAtual.porComp.est };
   galeria.torcida = {
     milhoes: finito(c.torcida, 0),
     pontos: linhaAtual.porComp.tor,
@@ -195,7 +198,7 @@ function eraDeOuroDe(base, cfg, clube) {
     if (!melhor || pontos > melhor.pontos) melhor = { de, ate, pontos };
   }
   if (!melhor || melhor.pontos <= 0) return null;
-  const titulos = eventos.filter((e) => e.tipo === 'campeao' && e.ano >= melhor.de && e.ano <= melhor.ate)
+  const titulos = eventos.filter((e) => e.tipo === 'campeao' && e.comp !== 'est' && e.ano >= melhor.de && e.ano <= melhor.ate)
     .map((e) => ({ comp: e.comp, ano: e.ano }))
     .sort((a, b) => a.ano - b.ano || COMPETICOES.indexOf(a.comp) - COMPETICOES.indexOf(b.comp));
   return { ...melhor, titulos };

@@ -134,7 +134,7 @@ function notas(d, base) {
   else if (d.primeiroDoPeriodo && d.soDentroDoPeriodo) saida.push(`Só dentro do período: o total de ${d.ano - 1} não conta nenhum resultado.`);
   if (d.extras) {
     const partes = [];
-    if (d.extras.estaduais !== null) partes.push(`estaduais (${pts(d.extras.estaduais)} pts)`);
+    if (d.extras.estaduais !== null) partes.push(`estaduais de antes de ${base.primeiroAno} (${pts(d.extras.estaduais)} pts)`);
     if (d.extras.torcida !== null) partes.push(`torcida (${pts(d.extras.torcida)} pts)`);
     const texto = partes.join(' e ');
     saida.push(`${texto[0].toUpperCase()}${texto.slice(1)} não têm ano: entram com o mesmo valor em ${d.ano - 1} e ${d.ano} e não mudam a variação.`);

@@ -99,6 +99,23 @@ export function gerarEventos(base, cfg, opcoes = {}) {
       }
     }
   }
+  // Estaduais de primeiroAno a ultimoAno: um evento por título, no ano da conquista, sempre com os pontos por título
+  // (sem peso da época nem bônus por sequência, decisão do autor). Os de antes de primeiroAno são o bloco sem ano
+  // (calcularRanking); os depois de ultimoAno ainda não contam.
+  if (cfg.estaduais.ligado) {
+    const valor = finito(cfg.estaduais.pontosPorTitulo, 0);
+    const vistas = new Map();
+    for (const l of base.est ?? []) {
+      const edicao = vistas.get(l.ano) ?? 0;
+      vistas.set(l.ano, edicao + 1);
+      if (l.ano < base.primeiroAno || l.ano > base.ultimoAno) continue;
+      for (const clube of l.campeao) {
+        if (!base.clubes.has(clube)) continue;
+        eventos.push({ clube, comp: 'est', ano: l.ano, tipo: 'campeao', base: valor, peso: 1, mult: 1, passo: 1, pontos: valor, edicao,
+          estado: base.clubes.get(clube).estado });
+      }
+    }
+  }
   return eventos;
 }
 
@@ -128,11 +145,16 @@ export function calcularRanking(base, cfg, visao) {
     const contagem = { titulos: 0, vices: 0, outras: 0 };
     for (const e of evs) {
       porComp[e.comp] += e.pontos;
+      if (e.comp === 'est') continue; // estaduais não entram na contagem de títulos, vices e outras colocações
       if (e.tipo === 'campeao') contagem.titulos++;
       else if (e.tipo === 'vice') contagem.vices++;
       else if (OUTRAS.has(e.tipo)) contagem.outras++;
     }
-    if (cfg.estaduais.ligado && quer('est')) porComp.est = finito(c.estaduais, 0) * finito(cfg.estaduais.pontosPorTitulo, 0);
+    // Bloco sem ano dos estaduais (títulos antes do 1º ano da base): só na história toda; no "só dentro do período",
+    // só quando o período começa no 1º ano da base (aí ele é igual à contagem acumulada).
+    if (cfg.estaduais.ligado && quer('est') && (visao.desde == null || visao.desde <= base.primeiroAno)) {
+      porComp.est += finito(c.estaduaisAntes, 0) * finito(cfg.estaduais.pontosPorTitulo, 0);
+    }
     if (cfg.torcida.ligado && quer('tor')) porComp.tor = finito(c.torcida, 0); // 1 ponto por milhão de torcedores
     const total = Object.values(porComp).reduce((a, b) => a + b, 0);
     return { clube: c.nome, posicao: 0, total, porComp, contagem, eventos: evs };

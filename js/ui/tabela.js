@@ -32,10 +32,8 @@ function colunasDe(estado) {
   const { cfg, visao } = estado;
   if (visao.competicao !== 'todas') return [];
   const cols = COMPETICOES.filter((k) => cfg.competicoes[k]);
-  if (visao.modo === 'tudo') {
-    if (cfg.estaduais.ligado) cols.push('est');
-    if (cfg.torcida.ligado) cols.push('tor');
-  }
+  if (cfg.estaduais.ligado) cols.push('est'); // estaduais têm ano: entram também nos períodos
+  if (visao.modo === 'tudo' && cfg.torcida.ligado) cols.push('tor');
   return cols;
 }
 
@@ -74,16 +72,22 @@ function detalhamento(linha, estado) {
   const semAno = visao.modo === 'tudo';
   const quer = (k) => semAno && (visao.competicao === 'todas' || visao.competicao === k);
   let h = '';
-  if (cfg.estaduais.ligado && quer('est')) {
+  // Estaduais numa linha só (os títulos com ano não entram um a um na lista): os da visão e, na história toda, o
+  // bloco de antes do 1º ano da base.
+  const comAno = linha.eventos.filter((e) => e.comp === 'est').length;
+  const antes = quer('est') ? clube.estaduaisAntes : 0;
+  const nEst = comAno + antes;
+  if (cfg.estaduais.ligado && (visao.competicao === 'todas' || visao.competicao === 'est') && nEst > 0) {
     const porTitulo = cfg.estaduais.pontosPorTitulo;
-    h += item('est', null, `${clube.estaduais} ${clube.estaduais === 1 ? 'estadual' : 'estaduais'}`,
+    const quebra = antes > 0 && comAno > 0 ? ` (${antes} antes de ${base.primeiroAno})` : '';
+    h += item('est', null, `${nEst} ${nEst === 1 ? 'estadual' : 'estaduais'}${quebra}`,
       porTitulo === 1 ? `<b>${formatarPontos(linha.porComp.est)}</b>`
-        : `${clube.estaduais} × ${formatarPontos(porTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
+        : `${nEst} × ${formatarPontos(porTitulo)} = <b>${formatarPontos(linha.porComp.est)}</b>`);
   }
   if (cfg.torcida.ligado && quer('tor')) {
     h += item('tor', null, `torcida ${formatarPontos(clube.torcida)} mi`, `<b>${formatarPontos(linha.porComp.tor)}</b>`);
   }
-  const eventos = [...linha.eventos].sort((a, b) => b.ano - a.ano);
+  const eventos = linha.eventos.filter((e) => e.comp !== 'est').sort((a, b) => b.ano - a.ano);
   for (const e of eventos) h += item(e.comp, e.ano, `${e.ano} · ${COLOCACOES[e.tipo]}`, conta(e));
   return `<div class="evs">${h || '<span>Nenhum ponto nesta visão.</span>'}</div>`;
 }

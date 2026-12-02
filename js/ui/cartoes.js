@@ -8,7 +8,11 @@ const titulos = (l) => (l.contagem.titulos === 1 ? '1 título' : `${l.contagem.t
 // Linha de contexto do 1º e do 3º: na visão de estaduais ou de torcida, o dado do próprio clube.
 function contextoDoPodio(linha, base, visao) {
   const clube = base.clubes.get(linha.clube);
-  if (visao.competicao === 'est') return clube.estaduais === 1 ? '1 título estadual' : `${clube.estaduais} títulos estaduais`;
+  if (visao.competicao === 'est') {
+    // Na história toda, todos; num período, só os conquistados nele.
+    const n = linha.eventos.filter((e) => e.comp === 'est').length + (visao.modo === 'tudo' ? clube.estaduaisAntes : 0);
+    return n === 1 ? '1 título estadual' : `${n} títulos estaduais`;
+  }
   if (visao.competicao === 'tor') return `${formatarPontos(clube.torcida)} mi de torcedores`;
   return `${titulos(linha)} nesta visão`;
 }

@@ -243,7 +243,8 @@ function galeria(a, nome, cfg) {
   }).join('');
   const extras = `<div class="mt-gal mt-gal-extra" style="--cor:${SELOS.est.cor}"><div class="mt-gal-topo">${htmlSelo('est')}<span>Estaduais</span></div>`
     + `<div class="mt-gal-num"><span class="mt-num">${formatarPontos(g.estaduais.titulos)}</span> ${g.estaduais.titulos === 1 ? 'título' : 'títulos'}</div>`
-    + `<div class="mt-ctx">${cfg.estaduais.ligado ? `Valem ${pts(g.estaduais.pontos)} pts na sua fórmula` : 'Fora da sua fórmula'}</div></div>`
+    + `<div class="mt-ctx">${cfg.estaduais.ligado ? `Valem ${pts(g.estaduais.pontos)} pts na sua fórmula` : 'Fora da sua fórmula'}</div>`
+    + (g.estaduais.anos.length ? linhaAnos('Títulos', g.estaduais.anos, 'títulos') : '') + '</div>'
     + `<div class="mt-gal mt-gal-extra" style="--cor:${SELOS.tor.cor}"><div class="mt-gal-topo">${htmlSelo('tor')}<span>Torcida</span></div>`
     + `<div class="mt-gal-num"><span class="mt-num">${formatarPontos(g.torcida.milhoes)}</span> mi de torcedores</div>`
     + `<div class="mt-ctx">${cfg.torcida.ligado ? `Valem ${pts(g.torcida.pontos)} pts na sua fórmula` : 'Fora da sua fórmula'}</div></div>`;

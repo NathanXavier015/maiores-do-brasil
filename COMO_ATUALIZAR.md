@@ -11,7 +11,8 @@ Os dados ficam na pasta `dados/`, em seis arquivos:
 | `libertadores.csv` | campeão, vice e semifinalistas da Libertadores |
 | `sul_americana.csv` | campeão, vice e semifinalistas da Sul-Americana |
 | `mundial.csv` | campeão do Mundial de Clubes |
-| `clubes.csv` | lista de clubes, com sigla, cores, estaduais e torcida |
+| `estaduais.csv` | campeões estaduais de cada ano, desde o primeiro estadual (só os clubes acompanhados) |
+| `clubes.csv` | lista de clubes, com sigla, cores e torcida |
 
 Regra de ouro: **os nomes dos clubes têm de ser escritos exatamente como estão em `clubes.csv`** (mesmas letras, mesmos acentos). Quando houver mais de um clube na mesma célula, separe com uma barra, assim: `Botafogo/Vasco`. Célula vazia, ou só com `-`, quer dizer ninguém.
 
@@ -92,10 +93,17 @@ ano;campeao
 1962;Santos
 ```
 
+**estaduais.csv** (uma linha por ano, com os campeões estaduais acompanhados daquele ano, de qualquer estado):
+```
+ano;campeoes
+2025;Atlético-MG/Corinthians/Flamengo/Internacional
+```
+Um clube com dois títulos no mesmo ano (o Flamengo, com dois Cariocas em 1979) entra numa segunda linha com o mesmo ano. Ano sem nenhum clube acompanhado campeão: deixe a coluna `campeoes` vazia. Títulos depois do último ano do Brasileirão ainda não contam.
+
 **clubes.csv**:
 ```
-nome;sigla;estaduais;torcida_milhoes;cor_primaria;cor_secundaria;escudo;estado
-Cruzeiro;CRU;38;8;#0033A0;#FFFFFF;;MG
+nome;sigla;torcida_milhoes;cor_primaria;cor_secundaria;escudo;estado
+Cruzeiro;CRU;8;#0033A0;#FFFFFF;;MG
 ```
 
 Células vazias são normais (quando não se sabe ou não houve vice, por exemplo): deixe só o `;` no lugar. Um `-` na célula também quer dizer ninguém.
@@ -141,7 +149,6 @@ O site confere isto sozinho: um clube só pode estar em `fora_da_serie_a` ou `re
 2. Acrescente uma linha no final, preenchendo todas as colunas:
    - `nome`: o nome como será escrito em todos os outros arquivos;
    - `sigla`: 3 letras maiúsculas, sem repetir a de outro clube (ex.: `CRU`);
-   - `estaduais`: quantidade de títulos estaduais;
    - `torcida_milhoes`: tamanho da torcida, em milhões inteiros (veja "Como atualizar a torcida");
    - `cor_primaria` e `cor_secundaria`: cores em formato `#RRGGBB`, como `#0033A0`;
    - `escudo`: pode ficar **vazio**. Nesse caso o site desenha um escudo simples com a sigla e as cores;

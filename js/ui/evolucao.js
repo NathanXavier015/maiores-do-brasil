@@ -133,7 +133,8 @@ function forma(comp, cx, cy, r) {
 }
 export const amostraTitulo = (comp) => `<svg class="evo-t evo-t-${comp}" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">${forma(comp, 7, 7, 4.4)}</svg>`;
 
-const titulosDoAno = (p) => p.eventos.filter((e) => e.tipo === 'campeao').sort((a, b) => ORDEM_TITULO[a.comp] - ORDEM_TITULO[b.comp]);
+// Marcadores de título no gráfico: só as competições (os estaduais somam na barra de conquistas, sem marcador).
+const titulosDoAno = (p) => p.eventos.filter((e) => e.tipo === 'campeao' && e.comp !== 'est').sort((a, b) => ORDEM_TITULO[a.comp] - ORDEM_TITULO[b.comp]);
 const caminho = (pontos) => pontos.map(([px, py], i) => `${i ? 'L' : 'M'}${r1(px)},${r1(py)}`).join(' ');
 
 // SVG do gráfico (sem os números do eixo, que ficam na coluna fixa de svgEixo).
@@ -322,10 +323,11 @@ export function introEvolucao(nome, convite = 'Clique') {
     + `${convite} num ano para ver o que mudou.`;
 }
 
-// Nota dos extras ligados (sem ano, entram iguais em todos os anos); extras: { estaduais, torcida } (null = desligado).
+// Nota dos extras ligados sem ano (entram iguais em todos os anos): os estaduais de antes do 1º ano da base e a torcida;
+// extras: { estaduais, torcida } (null = desligado).
 export function textoNotaExtras(extras, primeiroAno) {
   const partes = [];
-  if (extras?.estaduais != null) partes.push(`estaduais (${pts(extras.estaduais)} pts)`);
+  if (extras?.estaduais != null) partes.push(`estaduais de antes de ${primeiroAno} (${pts(extras.estaduais)} pts)`);
   if (extras?.torcida != null) partes.push(`torcida (${pts(extras.torcida)} pts)`);
   if (!partes.length) return '';
   const texto = partes.join(' e ');

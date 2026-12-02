@@ -20,7 +20,8 @@ const LARGURA_SEM_MEDIDA = 860;
 const INTRO = 'Posição de cada clube no ranking ao fim de cada ano, com a sua fórmula. '
   + 'Escolha o período, veja quem liderou cada época e compare clubes na tabela ou nas linhas. '
   + 'Abaixo, a régua e a corrida mostram o ranking completo de cada ano.';
-const NOTA_EXTRAS = 'Estaduais e torcida não têm ano: entram com o mesmo valor em todos os anos.';
+const NOTA_EXTRAS = 'A torcida e os estaduais de antes do primeiro ano da base não têm ano: entram com o mesmo valor em todos os anos. '
+  + 'Os outros estaduais contam no ano da conquista.';
 // Ajuda da tabela: no toque (CSS "(hover: none)") só a parte de tocar; com mouse, mouse e teclado.
 const AJUDA_TABELA = '<span class="so-toque">Toque no nome de um clube para destacá-lo e toque numa célula para ver o que mudou naquele ano.</span>'
   + '<span class="so-ponteiro">Clique no nome de um clube para destacá-lo. Passe o mouse numa célula para ver os pontos daquele ano '
@@ -554,12 +555,12 @@ export function renderLinhaDoTempo(el, linha, estado, base, aoMudar) {
       aoMudar({ lt: { de: p.de, ate: p.ate } });
       return;
     }
-    // "Só dentro do período" desliga estaduais e torcida (não têm ano: pesariam igual em todos os anos);
-    // voltar aos pontos acumulados devolve os dois ao que a fórmula diz. O leitor pode religar à mão.
+    // "Só dentro do período" desliga a torcida (não tem ano: pesaria igual em todos os anos); os estaduais seguem a
+    // fórmula e contam só os títulos de dentro do período. Voltar aos pontos acumulados devolve a torcida ao que a
+    // fórmula diz. O leitor pode religar à mão.
     const contagem = e.target.closest('[data-contagem]')?.dataset.contagem;
     if (contagem && contagem !== op.contagem) {
-      const extras = contagem === 'periodo' ? false : null;
-      aoMudar({ lt: { contagem, estaduais: extras, torcida: extras } });
+      aoMudar({ lt: { contagem, estaduais: null, torcida: contagem === 'periodo' ? false : null } });
     }
   };
   controles.onchange = (e) => {

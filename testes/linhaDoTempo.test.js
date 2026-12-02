@@ -77,7 +77,8 @@ test('serieDoClube', () => {
 });
 
 // Opções da linha do tempo v2: período (de/até), contagem só dentro do período (desde) e extras sem ano.
-const soma = (l) => l.eventos.reduce((a, e) => a + e.pontos, 0) + l.porComp.est + l.porComp.tor;
+// Os estaduais com ano estão em eventos e em porComp.est: contados só uma vez.
+const soma = (l) => l.eventos.filter((e) => e.comp !== 'est').reduce((a, e) => a + e.pontos, 0) + l.porComp.est + l.porComp.tor;
 
 test('opções vazias = assinatura antiga', () => {
   const cfg = configPadrao(base);
@@ -144,9 +145,12 @@ test('estaduais e torcida ligados ou desligados só na linha do tempo', () => {
   desligada.estaduais.ligado = false;
   const com = calcularLinhaDoTempo(base, desligada, 'todas', { incluirEstaduais: true });
   const galo = com.porAno[0].find((l) => l.clube === 'Atlético-MG');
-  assert.equal(galo.porComp.est, 50, 'estaduais entram mesmo com a fórmula desligada');
-  // Valor fixo em todos os anos.
-  assert.ok(com.porAno.every((r) => r.find((l) => l.clube === 'Atlético-MG').porComp.est === 50));
+  assert.equal(galo.porComp.est, 20, 'estaduais entram mesmo com a fórmula desligada (1959: os 20 de antes de 1959)');
+  // Ano a ano: crescem com cada título até os 50 de 2025 (nunca diminuem).
+  const serie = com.porAno.map((r) => r.find((l) => l.clube === 'Atlético-MG').porComp.est);
+  assert.equal(serie.at(-1), 50);
+  assert.ok(serie.every((v, i) => i === 0 || v >= serie[i - 1]));
+  assert.equal(serie[com.anos.indexOf(1962)] - serie[com.anos.indexOf(1961)], 1, 'Mineiro de 1962');
 });
 
 test('só dentro do período: sequência de títulos recomeça no início do período', () => {

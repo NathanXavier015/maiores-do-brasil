@@ -63,7 +63,7 @@ async function verificarCarregando(browser, url) {
   }
   // Os CSV pré-carregados não são baixados de novo pelo fetch.
   const csvs = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.csv')).length);
-  assert.equal(csvs, 6, 'seis CSV, uma vez cada');
+  assert.equal(csvs, 7, 'sete CSV, uma vez cada');
 
   await page.getByRole('tab', { name: 'Linha do tempo' }).click();
   await page.locator('#linha table.tp').waitFor();

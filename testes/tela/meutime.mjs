@@ -299,10 +299,10 @@ async function verificarEvolucao(browser, url) {
   assert.ok(anos >= 60, `um ano por opção (${anos})`);
   assert.equal(await evo(page).locator('g.evo-ano').count(), anos, 'um grupo por ano da base');
   assert.match(await evo(page).locator('.evo-intro').textContent(), /pontos na época.*Clique num ano para ver o que mudou/);
-  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1959 a \d{4}: de 54 a [\d.]+ pts; maior ganho em 2021, \+59/);
+  assert.match(await caixaEvo(page).getAttribute('aria-label'), /^Pontuação do Atlético-MG de 1959 a \d{4}: de 24 a [\d.]+ pts; maior ganho em 2021, \+60/);
   assert.equal(await evo(page).locator('.evo-tabela tbody tr').count(), anos, 'tabela escondida com todos os anos');
   assert.deepEqual((await evo(page).locator('.evo-destaques li').allTextContents()).map((t) => t.replace(' (ver o que mudou)', '').replace('→', '').trim()),
-    ['Maior ganho: 2021 (+59, Brasileirão + Copa do Brasil)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso da época tirou 24 pts ao longo do período']);
+    ['Maior ganho: 2021 (+60, Brasileirão + Copa do Brasil + Mineiro)', 'Ano mais difícil: 2005 (−36, rebaixamento)', 'O peso da época tirou 24 pts ao longo do período']);
 
   // Período: "Esta década" mostra só 2021 em diante; a contagem continua acumulada (o último total não muda).
   const fim = await evo(page).locator('.evo-fim').first().textContent();
@@ -319,7 +319,7 @@ async function verificarEvolucao(browser, url) {
   await dicaEvo(page).waitFor();
   const dica = await dicaEvo(page).innerText();
   assert.match(dica, /1971/);
-  assert.match(dica, /94 pts/);
+  assert.match(dica, /67 pts/);
   assert.match(dica, /\+36/);
   assert.match(dica, /Campeão Brasileiro/);
   await page.mouse.move(5, 5);
@@ -348,7 +348,7 @@ async function verificarEvolucao(browser, url) {
   assert.equal(await anoMarcado(page), '1972');
   await dicaEvo(page).waitFor();
   assert.match(await dicaEvo(page).innerText(), /1972[\s\S]*Enter mostra o que mudou/);
-  assert.match(await evo(page).locator('.evo-anuncio').textContent(), /^1972: 94 pts/);
+  assert.match(await evo(page).locator('.evo-anuncio').textContent(), /^1972: 67 pts/);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await anoMarcado(page), '1970');
@@ -374,7 +374,7 @@ async function verificarEvolucao(browser, url) {
   await evo(page).locator('.evo-destaques button[data-evo-ano="2021"]').click();
   await painelEvo(page).waitFor();
   assert.match(await painelEvo(page).locator('h3').textContent(), /Atlético-MG em 2021/);
-  assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+59 pts/);
+  assert.match(await painelEvo(page).locator('.ltd-soma').innerText(), /Variação \+60 pts/);
   await page.keyboard.press('Escape');
 
   // Comparar com: o rival direto vem primeiro; Cruzeiro desenha uma segunda linha, tracejada, com escudo na legenda.

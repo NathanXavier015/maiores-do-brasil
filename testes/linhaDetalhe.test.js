@@ -68,7 +68,7 @@ test('Palmeiras 1967: dois títulos do Brasileirão, Taça Brasil e Robertão, c
   assert.deepEqual(titulos.map((e) => [e.rotulo, e.pontos, e.mult]),
     [['Campeão Brasileiro (Taça Brasil)', 36, 1], ['Campeão Brasileiro (Robertão)', 36, 1]]);
   const gremio = detalharAno(base, cfg, 'todas', {}, 'Grêmio', 1967).conquistas.itens.map((e) => e.rotulo);
-  assert.deepEqual(gremio, ['3º lugar no Brasileirão (Taça Brasil)']);
+  assert.deepEqual(gremio, ['3º lugar no Brasileirão (Taça Brasil)', 'Campeão Gaúcho'], 'o estadual do ano também é conquista');
   const outro = detalharAno(base, cfg, 'todas', {}, 'Palmeiras', 1969).conquistas.itens.map((e) => e.rotulo);
   assert.deepEqual(outro, ['Campeão Brasileiro'], 'nos outros anos, sem o nome do torneio');
 });
@@ -80,9 +80,9 @@ test('Atlético-MG 1991: o título de 1971 passa para o bloco de peso 2 (−12)'
   assert.deepEqual({ ano: g.ano, idade: g.idade, pesoAntes: g.pesoAntes, pesoDepois: g.pesoDepois, pontos: g.pontos },
     { ano: 1971, idade: 20, pesoAntes: 3, pesoDepois: 2, pontos: -12 });
   assert.deepEqual(g.itens.map((i) => [i.rotulo, i.pontosAntes, i.pontosDepois]), [['Campeão Brasileiro', 36, 24]]);
-  // 3º lugar em 1991 (4 pts, sem peso no alcance "títulos e rebaixamentos").
-  assert.deepEqual(d.conquistas.itens.map((e) => [e.rotulo, e.pontos]), [['3º lugar no Brasileirão', 4]]);
-  assert.equal(d.variacao, 4 - 12);
+  // 3º lugar em 1991 (4 pts, sem peso no alcance "títulos e rebaixamentos") e o Mineiro de 1991 (1 pt, sem peso nem sequência).
+  assert.deepEqual(d.conquistas.itens.map((e) => [e.rotulo, e.pontos]), [['3º lugar no Brasileirão', 4], ['Campeão Mineiro', 1]]);
+  assert.equal(d.variacao, 4 + 1 - 12);
 });
 
 test('Cruzeiro 1986: o título de 1966 muda de bloco (fronteira 3 → 2)', () => {
@@ -155,14 +155,15 @@ test('só dentro do período: o ano anterior ao início não conta nada e o reaj
 test('extras aparecem só no primeiro ano mostrado e quando ligados', () => {
   const primeiro = detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1959);
   assert.equal(primeiro.primeiroDoPeriodo, true);
-  assert.deepEqual(primeiro.extras, { estaduais: 50, torcida: primeiro.extras.torcida });
+  // Dos estaduais, só o bloco sem ano (os 20 de antes de 1959); os outros entram no ano da conquista.
+  assert.deepEqual(primeiro.extras, { estaduais: 20, torcida: primeiro.extras.torcida });
   assert.ok(primeiro.extras.torcida > 0);
   assert.equal(primeiro.antes.total, primeiro.extras.estaduais + primeiro.extras.torcida, '1958: só os extras');
   assert.equal(detalharAno(base, cfg, 'todas', {}, 'Atlético-MG', 1960).extras, null, 'depois do primeiro ano, não');
   const sem = detalharAno(base, cfg, 'todas', { incluirEstaduais: false, incluirTorcida: false }, 'Atlético-MG', 1959);
   assert.equal(sem.extras, null, 'desligados, não');
   const so = detalharAno(base, cfg, 'todas', { incluirTorcida: false }, 'Atlético-MG', 1959);
-  assert.deepEqual(so.extras, { estaduais: 50, torcida: null });
+  assert.deepEqual(so.extras, { estaduais: 20, torcida: null });
   const lib = detalharAno(base, cfg, 'lib', {}, 'Atlético-MG', 1959);
   assert.equal(lib.extras, null, 'filtro de uma competição: extras não entram');
 });
@@ -241,7 +242,7 @@ test('valores exibidos fecham a conta mesmo com fórmula fracionária', () => {
   frac.pontos.br.campeao = 12.35;
   const r = (x) => Math.round(x * 10);
   // Caso que não fechava arredondando cada parte sozinha: 8,2 + (−4,0) ≠ 4,3.
-  const cor = detalharAno(base, frac, 'todas', {}, 'Corinthians', 2009);
+  const cor = detalharAno(base, frac, 'todas', { incluirEstaduais: false }, 'Corinthians', 2009);
   assert.notEqual(r(cor.conquistas.total) + r(cor.reajuste.total), r(cor.variacao));
   const somaD = (lista) => lista.reduce((s, x) => s + Math.round(x * 10), 0);
   for (const clube of CLUBES) {

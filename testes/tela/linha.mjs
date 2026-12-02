@@ -98,7 +98,7 @@ async function verificarTabela(browser, url) {
   assert.ok(rolagem.max > 0 && rolagem.esq >= rolagem.max - 1, `começa no último ano (${JSON.stringify(rolagem)})`);
 
   // Faixa de líderes e fatos.
-  assert.deepEqual(await segmentos(page), ['Flamengo liderou de 1959 a 1960', 'Palmeiras liderou em 1961', 'Santos liderou de 1962 a 2004', 'São Paulo liderou de 2005 a 2025']);
+  assert.deepEqual(await segmentos(page), ['Flamengo liderou em 1959', 'Palmeiras liderou de 1960 a 1961', 'Santos liderou de 1962 a 2004', 'São Paulo liderou de 2005 a 2025']);
   const fatos = await page.locator('#linha .ld-fato').allTextContents();
   assert.ok(fatos.length >= 2 && fatos.length <= 3, fatos.join(' | '));
   assert.equal(fatos[0], 'Santos liderou 1962–2004');
@@ -142,24 +142,26 @@ async function verificarTabela(browser, url) {
   await chaveEst.click();
   assert.equal(await chaveEst.isChecked(), false);
   assert.notDeepEqual(await celulas(page), comEstaduais, 'alguma posição muda sem estaduais');
-  assert.match(await page.locator('#linha .lt-nota').innerText(), /Estaduais e torcida não têm ano/);
+  assert.match(await page.locator('#linha .lt-nota').innerText(), /A torcida e os estaduais de antes do primeiro ano da base não têm ano/);
   await chaveEst.click();
   assert.deepEqual(await celulas(page), comEstaduais, 'religar volta ao que era');
 
-  // Só dentro do período: estaduais e torcida (sem ano) desligam sozinhos; o Cruzeiro lidera 2003–2004.
+  // Só dentro do período: a torcida (sem ano) desliga sozinha; os estaduais seguem a fórmula e contam só os títulos
+  // do período. O Cruzeiro lidera 2003–2004.
   const chaveTor = page.locator('#linha input[data-lt-extra="tor"]');
   await page.locator('#linha [data-contagem="periodo"]').click();
   assert.equal(await page.locator('#linha [data-contagem="periodo"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(await chaveEst.isChecked(), false, 'só dentro do período desliga os estaduais');
+  assert.equal(await chaveEst.isChecked(), true, 'só dentro do período mantém os estaduais (têm ano)');
   assert.equal(await chaveTor.isChecked(), false, 'só dentro do período desliga a torcida');
   assert.notDeepEqual(await celulas(page), comEstaduais, 'contagem só no período muda as posições');
   assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
-  // O leitor pode religar: com estaduais e torcida as posições mudam (os líderes continuam os mesmos).
-  const semExtras = await celulas(page);
+  // O leitor pode desligar os estaduais e religar a torcida: as posições mudam (os líderes continuam os mesmos).
+  const doPeriodo = await celulas(page);
+  await chaveEst.click();
+  assert.notDeepEqual(await celulas(page), doPeriodo, 'sem os estaduais do período, as posições mudam');
   await chaveEst.click();
   await chaveTor.click();
-  assert.equal(await chaveEst.isChecked(), true);
-  assert.notDeepEqual(await celulas(page), semExtras, 'religar estaduais e torcida muda as posições');
+  assert.notDeepEqual(await celulas(page), doPeriodo, 'religar a torcida muda as posições');
   assert.deepEqual(await segmentos(page), ['Cruzeiro liderou de 2003 a 2004', 'São Paulo liderou de 2005 a 2019']);
   await chaveTor.click();
   // Voltar aos pontos acumulados devolve o que a fórmula diz (ligados).
@@ -703,8 +705,8 @@ async function verificarDetalhe(browser, url) {
   assert.match(texto, /Conquistas de 1971/i);
   assert.match(texto, /Reajuste do peso da época/i);
   assert.match(texto, /Variação\s*\+36 pts/, 'soma fecha');
-  // Torcida do Datafolha 2026, 1 ponto por milhão: o Atlético-MG começa 1971 em 9º e sobe para 4º.
-  assert.match(texto, /Subiu 5 posições: passou o Flamengo, /, 'quem passou');
+  // Torcida do Datafolha 2026 (1 ponto por milhão) e estaduais ano a ano: o Atlético-MG sobe 3 posições em 1971.
+  assert.match(texto, /Subiu 3 posições: passou o Flamengo, o Corinthians e o Grêmio\./, 'quem passou');
   assert.equal((await anos(page)).grafico, '1971', 'a célula também marca o ano');
 
   // Fechar devolve o foco à tabela.
@@ -731,10 +733,11 @@ async function verificarDetalhe(browser, url) {
   const t91 = await painel(page).innerText();
   assert.match(t91, /Atlético-MG em 1991/);
   assert.match(t91, /Resultados de 1971 passaram para o peso 2/, 'mudança de peso explicada');
-  assert.match(t91, /foi ultrapassado pelo Corinthians e pelo Fluminense/, 'ultrapassado "pelo", não "por o"');
+  assert.match(t91, /foi ultrapassado pelo Fluminense e pelo Corinthians/, 'ultrapassado "pelo", não "por o"');
   assert.match(t91, /Campeão Brasileiro 1971\s*36 → 24 pts\s*−12/);
   assert.match(t91, /3º lugar no Brasileirão/);
-  assert.match(t91, /Variação\s*−8 pts/);
+  assert.match(t91, /Campeão Mineiro/, 'o estadual do ano entra nas conquistas');
+  assert.match(t91, /Variação\s*−7 pts/);
   await page.keyboard.press('Escape');
   assert.equal(await painel(page).isVisible(), false, 'Esc fecha o painel');
   assert.deepEqual(await focado(page), { tag: 'DIV', acao: 'tabela' }, 'foco volta à tabela depois do Esc');
@@ -742,7 +745,7 @@ async function verificarDetalhe(browser, url) {
   // Primeiro ano mostrado com extras ligados: a nota dos extras aparece.
   await tabela(page).locator('tr[data-clube="Atlético-MG"] td[data-ano="1959"]').click();
   await painel(page).waitFor();
-  assert.match(await painel(page).innerText(), /Estaduais \(50 pts\) e torcida \([\d.,]+ pts\) não têm ano/);
+  assert.match(await painel(page).innerText(), /Estaduais de antes de 1959 \(20 pts\) e torcida \([\d.,]+ pts\) não têm ano/);
   // Período que não tem o ano fecha o painel.
   await preset(page, 'seculo');
   assert.equal(await painel(page).isVisible(), false, 'ano fora do período fecha o painel');
