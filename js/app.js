@@ -177,6 +177,7 @@ function sugerirNome() {
 
 // Troca a fórmula em uso (carregar, restaurar, usar como minha) e lembra como "atual".
 function adotar(cfg, nome, salvaAtual) {
+  estado.antes = null; // ▲▼ do mini-ranking recomeçam com a fórmula nova
   estado.cfg = cfg;
   estado.nomeCfg = nome;
   estado.salvaAtual = salvaAtual;
@@ -250,13 +251,15 @@ function renderFaixa() {
     + '<h2 class="fa-titulo" id="fa-titulo">Você está vendo a fórmula de um amigo</h2>'
     + `${lista}${recorte ? `<p class="fa-mais">O link abriu no recorte que ele escolheu: <b>${escaparHtml(recorte)}</b>.</p>` : ''}</div><div class="fa-acoes">`
     + '<button type="button" class="btn primary" data-acao="usar-como-minha">Usar como minha</button>'
-    + (linhas.length ? '<button type="button" class="btn" data-acao="voltar-ao-autor">Voltar para a fórmula do autor</button>' : '')
+    + (minhaFormulaGuardada()
+      ? '<button type="button" class="btn" data-acao="sair-do-link">Voltar para a minha fórmula</button>'
+      : (linhas.length ? '<button type="button" class="btn" data-acao="sair-do-link">Voltar para a fórmula do autor</button>' : ''))
     + '</div></section>';
   el.onclick = (e) => {
     const b = e.target.closest('[data-acao]');
     if (!b) return;
     if (b.dataset.acao === 'usar-como-minha') salvarComo(nomeParaCompartilhada());
-    else if (b.dataset.acao === 'voltar-ao-autor') adotar(configPadrao(estado.base), PADRAO, null);
+    else if (b.dataset.acao === 'sair-do-link') sairDoLink();
     else if (b.dataset.acao === 'ver-formula') {
       e.preventDefault();
       $('formula').scrollIntoView({ block: 'start' });
@@ -634,13 +637,39 @@ function carregarInicial() {
     }
     return;
   }
+  const guardada = formulaGuardada();
+  if (guardada) Object.assign(estado, guardada);
+}
+
+// A fórmula "atual" guardada neste navegador ({ cfg, nomeCfg, salvaAtual }) ou null.
+function formulaGuardada() {
   const atual = ler(CHAVE_ATUAL);
-  if (!atual || typeof atual.nome !== 'string' || !atual.cfg || typeof atual.cfg !== 'object') return;
-  estado.cfg = mesclarConfig(atual.cfg, estado.base);
-  // Nome antigo da fórmula padrão (antes de 2026-12), ainda gravado em navegadores de quem já visitou.
-  estado.nomeCfg = atual.nome === 'Padrão do autor' ? PADRAO : atual.nome;
+  if (!atual || typeof atual.nome !== 'string' || !atual.cfg || typeof atual.cfg !== 'object') return null;
   const nomeBase = atual.nome.endsWith(SUFIXO_ALTERADA) ? atual.nome.slice(0, -SUFIXO_ALTERADA.length) : atual.nome;
-  estado.salvaAtual = nomeBase in salvas() ? nomeBase : null;
+  return {
+    cfg: mesclarConfig(atual.cfg, estado.base),
+    // Nome antigo da fórmula padrão (antes de 2026-12), ainda gravado em navegadores de quem já visitou.
+    nomeCfg: atual.nome === 'Padrão do autor' ? PADRAO : atual.nome,
+    salvaAtual: nomeBase in salvas() ? nomeBase : null,
+  };
+}
+
+// Fórmula própria (diferente da do autor) guardada neste navegador, para a saída do aviso do amigo; senão null.
+function minhaFormulaGuardada() {
+  const g = formulaGuardada();
+  return g && JSON.stringify(g.cfg) !== JSON.stringify(configPadrao(estado.base)) ? g : null;
+}
+
+// Sair do link do amigo sem adotar: volta para a fórmula guardada (ou para a do autor), sem gravar nada por cima.
+function sairDoLink() {
+  const minha = minhaFormulaGuardada();
+  estado.cfg = minha ? minha.cfg : configPadrao(estado.base);
+  estado.nomeCfg = minha ? minha.nomeCfg : PADRAO;
+  estado.salvaAtual = minha ? minha.salvaAtual : null;
+  estado.deAmigo = false;
+  estado.antes = null;
+  history.replaceState(history.state, '', urlCom(montarHash({ aba: estado.aba })));
+  renderizar();
 }
 
 // "Ajustar fórmula" (celular) rola até o painel sem trocar o #f= da URL.

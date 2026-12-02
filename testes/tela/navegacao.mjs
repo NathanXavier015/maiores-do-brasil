@@ -214,6 +214,45 @@ async function verificarLinkDoAmigo(browser, url) {
   }
 }
 
+// Quem já tinha uma fórmula própria (não salva) e abre o link de um amigo: a saída do aviso volta para ela,
+// sem gravar a do autor por cima; sem fórmula guardada, volta para a do autor sem gravar nada.
+async function verificarVoltarParaMinha(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, DESKTOP);
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').fill('50');
+  assert.equal(await page.locator('#nome-cfg').innerText(), 'Minha fórmula (não salva)');
+  const guardada = await page.evaluate(() => localStorage.getItem('mdb-atual'));
+  const link = await linkDeAmigo(page);
+  await page.goto(url + link);
+  await page.reload();
+  await faixa(page).waitFor();
+  assert.equal(await faixa(page).getByRole('button', { name: 'Voltar para a fórmula do autor' }).count(), 0);
+  await faixa(page).getByRole('button', { name: 'Voltar para a minha fórmula' }).click();
+  assert.equal(await faixa(page).count(), 0);
+  assert.equal(await page.locator('#nome-cfg').innerText(), 'Minha fórmula (não salva)');
+  assert.equal(await page.locator('#formula-corpo input[data-caminho="pontos.br"][data-chave="campeao"]').inputValue(), '50');
+  assert.equal(hash(page), '', 'sem #f=');
+  assert.equal(await page.evaluate(() => localStorage.getItem('mdb-atual')), guardada, 'a fórmula guardada não foi trocada');
+  await page.reload();
+  await linhas(page).first().waitFor();
+  assert.equal(await page.locator('#nome-cfg').innerText(), 'Minha fórmula (não salva)', 'recarregar mantém a minha');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+
+  const o = await abrir(browser, DESKTOP);
+  await o.page.goto(url);
+  await linhas(o.page).first().waitFor();
+  const l2 = await linkDeAmigo(o.page);
+  await o.page.goto(url + l2);
+  await o.page.reload();
+  await faixa(o.page).getByRole('button', { name: 'Voltar para a fórmula do autor' }).click();
+  assert.equal(await o.page.locator('#nome-cfg').innerText(), 'Fórmula do autor (padrão)');
+  assert.equal(hash(o.page), '');
+  assert.equal(await o.page.evaluate(() => localStorage.getItem('mdb-atual')), null, 'nada gravado');
+  await o.contexto.close();
+}
+
 async function verificarMiniRanking(browser, url) {
   const { contexto, page, erros } = await abrir(browser, CELULAR, { hasTouch: true });
   await page.addInitScript(() => localStorage.setItem('mdb-time', '"Cruzeiro"'));
@@ -321,4 +360,4 @@ async function verificarIndiceMeuTime(browser, url) {
 }
 
 await rodar('navegacao', 8774, [verificarCarregando, verificarFalhaDaAba, verificarHistorico, verificarLinkDoAmigo,
-  verificarMiniRanking, verificarTabelaCelular, verificarIndiceMeuTime]);
+  verificarVoltarParaMinha, verificarMiniRanking, verificarTabelaCelular, verificarIndiceMeuTime]);
