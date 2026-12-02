@@ -13,7 +13,7 @@ const POSICOES = {
   mun: [['campeao', 'Campeão']],
 };
 const MULT_TITULOS = ['Bicampeão ×', 'Tricampeão ×', 'Tetracampeão ×', 'Penta ou mais ×'];
-const MULT_QUEDAS = ['2ª temporada fora ×', '3ª temporada fora ×', '4ª ou mais ×'];
+const MULT_QUEDAS = ['2ª temporada fora ×', '3ª temporada fora ×', '4ª temporada fora ×', '5ª ou mais ×'];
 const SECAO_INICIAL = 'pontos';
 
 // Objeto que guarda o campo: "pontos.br" → cfg.pontos.br. A chave (posição, índice ou clube) fica à parte.

@@ -14,7 +14,7 @@ const TIPOS_TITULO_E_QUEDA = new Set(['campeao', 'queda_b', 'queda_c', 'fora']);
 const OUTRAS = new Set(['terceiro', 'quarto', 'semifinal']);
 
 const finito = (x, padrao) => (typeof x === 'number' && Number.isFinite(x) ? x : padrao);
-// Passo 2 usa lista[0]; o último número vale para esse passo e os seguintes (títulos: penta ou mais; quedas: 4ª ou mais).
+// Passo 2 usa lista[0]; o último número vale para esse passo e os seguintes (títulos: penta ou mais; quedas: 5ª ou mais).
 const multDeSequencia = (lista, passo) => (passo < 2 ? 1 : finito(lista[Math.min(passo - 2, lista.length - 1)], 1));
 
 // Para cada clube e ano, o tamanho da sequência de títulos na competição (anos civis consecutivos).

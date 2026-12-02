@@ -15,7 +15,7 @@ const POSICOES = {
   mun: [['campeao', 'Campeão']],
 };
 const SEQ_TITULOS = ['bi', 'tri', 'tetra', 'penta+'];
-const SEQ_QUEDAS = ['2ª', '3ª', '4ª+'];
+const SEQ_QUEDAS = ['2ª', '3ª', '4ª', '5ª+'];
 const SEQUENCIA = ['', '', 'bi', 'tri', 'tetra', 'penta'];
 
 const pts = (v) => `${numero(v)} ${Math.abs(v) === 1 ? 'pt' : 'pts'}`;

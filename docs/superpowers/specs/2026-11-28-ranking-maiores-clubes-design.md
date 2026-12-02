@@ -126,7 +126,7 @@ Reproduzem a planilha, exceto onde indicado.
 | Pesos por bloco (mais recente → mais antigo) | 3, 3, 2, 2, 1, 1, 1 |
 | Bônus por sequência | ligado, títulos e rebaixamentos |
 | Multiplicadores títulos bi / tri / tetra / penta+ | 2 / 3 / 4 / 5 (penta+ adicionado em 2026-12-02, decisão do autor: o penta do Santos não pode valer o mesmo que o tetra) |
-| Multiplicadores rebaixamento 2ª / 3ª / 4ª+ temporada fora | 2 / 3 / 4 |
+| Multiplicadores rebaixamento 2ª / 3ª / 4ª / 5ª+ temporada fora | 2 / 3 / 4 / 5 (5ª+ adicionada em 2026-12-02, junto com o penta+) |
 | Estaduais | ligado, 1 ponto por título |
 | Torcida | ligada |
 | Relevância internacional | por clube, conforme planilha |

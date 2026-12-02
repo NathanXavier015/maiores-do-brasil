@@ -70,10 +70,10 @@ test('peso histórico: alcance e pesos por época', () => {
 test('sequência: desligada, só títulos, multiplicadores de queda', () => {
   const desligada = comMudanca((c) => { c.sequencia.ligado = false; c.sequencia.titulos = [9, 9, 9]; });
   assert.deepEqual(diferencasFormula(desligada, padrao, base), ['Bônus por sequência desligado']);
-  const titulos = comMudanca((c) => { c.sequencia.alcance = 'titulos'; c.sequencia.quedas = [1, 1, 1]; });
+  const titulos = comMudanca((c) => { c.sequencia.alcance = 'titulos'; c.sequencia.quedas = [1, 1, 1, 1]; });
   assert.deepEqual(diferencasFormula(titulos, padrao, base), ['Bônus por sequência só nos títulos']);
-  const quedas = comMudanca((c) => { c.sequencia.quedas = [1, 1, 1]; });
-  assert.deepEqual(diferencasFormula(quedas, padrao, base), ['Temporadas seguidas fora da Série A: ×1, ×1, ×1 (padrão ×2, ×3, ×4)']);
+  const quedas = comMudanca((c) => { c.sequencia.quedas = [1, 1, 1, 1]; });
+  assert.deepEqual(diferencasFormula(quedas, padrao, base), ['Temporadas seguidas fora da Série A: ×1, ×1, ×1, ×1 (padrão ×2, ×3, ×4, ×5)']);
 });
 
 test('estaduais e torcida desligados', () => {

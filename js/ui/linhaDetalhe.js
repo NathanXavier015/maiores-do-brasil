@@ -51,7 +51,7 @@ export function valoresExibidos(d) {
 const SEQUENCIA = { 2: 'bi', 3: 'tri', 4: 'tetra' };
 function nomeDaSequencia(e) {
   if (e.tipo === 'campeao') return SEQUENCIA[e.passo] ?? 'penta ou mais';
-  return `${Math.min(e.passo, 4)}ª${e.passo >= 4 ? ' ou mais' : ''} seguida`;
+  return `${Math.min(e.passo, 5)}ª${e.passo >= 5 ? ' ou mais' : ''} seguida`;
 }
 
 // "12 × peso 3", "12 × peso 3 × 2 (bi)", "−12 × peso 3 × 2 (2ª seguida)" ou só "6" (sem peso nem sequência).
