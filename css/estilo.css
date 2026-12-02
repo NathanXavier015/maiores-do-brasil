@@ -367,8 +367,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; border-top: 1px
   .lt-controles { padding: 10px; }
   .lt-controles .frow { gap: 6px 8px; }
   .lt-controles .flbl { width: 100%; }
-  .lt-seg { width: 100%; }
-  .lt-seg button { padding: 6px 8px; font-size: 12.5px; }
+  .lt-seg { width: 100%; flex-direction: column; border-radius: 18px; }
+  .lt-seg button { flex: 1 1 auto; padding: 8px 12px; font-size: 12.5px; white-space: normal; }
+  .lt-seg button + button { border-top: 1px solid var(--line); }
   .tp-nome { display: none; }
   .tp-sigla { display: inline; }
   .tp-clube { min-width: 0; padding: 0 6px 0 4px; gap: 5px; }

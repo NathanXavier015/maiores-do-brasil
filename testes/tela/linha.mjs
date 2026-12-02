@@ -464,6 +464,13 @@ function verificarCelular(largura) {
       const caixa = document.querySelector(s);
       return { pagina: document.documentElement.scrollWidth, conteudo: caixa.scrollWidth, caixa: caixa.clientWidth };
     }, seletor);
+    // Controle de contagem: caixa e botões (overflow:hidden esconderia o corte) cabem na largura da tela.
+    const seg = await page.locator('#linha .lt-seg').first().evaluate((e) => ({
+      caixa: e.getBoundingClientRect().right,
+      botoes: [...e.querySelectorAll('button')].map((b) => ({ direita: b.getBoundingClientRect().right, cortado: b.scrollWidth > b.clientWidth })),
+    }));
+    assert.ok(seg.caixa <= largura, `controle de contagem dentro da tela em ${largura}px (${JSON.stringify(seg)})`);
+    assert.ok(seg.botoes.every((b) => b.direita <= Math.min(seg.caixa, largura) + 0.5 && !b.cortado), `rótulos da contagem inteiros em ${largura}px (${JSON.stringify(seg)})`);
     const t = await medir('#linha .tp-caixa');
     assert.ok(t.pagina <= largura, `tabela: sem rolagem horizontal da página em ${largura}px (${JSON.stringify(t)})`);
     assert.ok(t.conteudo > t.caixa, `tabela rola dentro da caixa (${JSON.stringify(t)})`);
