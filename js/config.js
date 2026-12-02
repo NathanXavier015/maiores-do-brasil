@@ -4,12 +4,13 @@ import { numeroDeBlocos } from './periodos.js';
 export const VERSAO_CONFIG = 1;
 
 const ALCANCES = { 'pesoHistorico.alcance': ['titulos_quedas', 'tudo'], 'sequencia.alcance': ['titulos_quedas', 'titulos'] };
-// Multiplicadores de sequência com tamanho fixo: títulos com 4 (bi, tri, tetra, penta ou mais), quedas com 3.
+// Multiplicadores de sequência com tamanho fixo de 4: títulos (bi, tri, tetra, penta ou mais) e temporadas seguidas
+// fora da Série A (2ª, 3ª, 4ª, 5ª ou mais).
 const TAMANHO_FIXO = new Set(['sequencia.titulos', 'sequencia.quedas']);
-// Títulos com 3 números são de antes do penta (fórmula guardada no navegador ou link antigo). O padrão antigo [2, 3, 4]
-// vira o padrão novo (quem não mexeu na sequência ganha o penta); outros valores repetem o "tetra ou mais" no penta.
-const TAMANHO_LEGADO = { 'sequencia.titulos': 3 };
-const PADRAO_LEGADO = { 'sequencia.titulos': '[2,3,4]' };
+// Listas com 3 números são de antes do penta e da 5ª temporada (fórmula guardada no navegador ou link antigo). O padrão
+// antigo [2, 3, 4] vira o padrão novo; outros valores repetem o último ("tetra ou mais", "4ª ou mais") no novo passo.
+const TAMANHO_LEGADO = { 'sequencia.titulos': 3, 'sequencia.quedas': 3 };
+const PADRAO_LEGADO = { 'sequencia.titulos': '[2,3,4]', 'sequencia.quedas': '[2,3,4]' };
 const PESO_PADRAO = [3, 3, 2, 2, 1, 1, 1];
 
 const nBlocos = (base) => numeroDeBlocos(base.primeiroAno, base.ultimoAno);
@@ -35,7 +36,7 @@ export function configPadrao(base) {
     },
     competicoes: { br: true, lib: true, cb: true, sul: true, mun: true },
     pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: ajustarPesos(PESO_PADRAO, base) },
-    sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4] },
+    sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4, 5] },
     estaduais: { ligado: true, pontosPorTitulo: 1 },
     torcida: { ligado: true, relevancia },
   };
