@@ -36,14 +36,14 @@ test('Cruzeiro 2019–2021', () => {
   }
 });
 
-test('Fluminense: queda em 1996 (da planilha), queda em 1997, queda para a Série C em 1998 e Série C em 1999', () => {
+test('Fluminense: queda de 1996 anulada, queda em 1997, queda para a Série C em 1998 e acesso em 1999', () => {
   const b = ler('brasileirao');
-  assert.ok(clubes(linhaDoAno(b, 1996), 'rebaixados_serie_b').includes('Fluminense'));
+  const abaixo = (ano) => ['rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'].some((c) => clubes(linhaDoAno(b, ano), c).includes('Fluminense'));
+  assert.equal(abaixo(1996), false, 'a queda de 1996 foi anulada pela CBF');
   assert.ok(clubes(linhaDoAno(b, 1997), 'rebaixados_serie_b').includes('Fluminense'));
-  assert.ok(!clubes(linhaDoAno(b, 1997), 'fora_da_serie_a').includes('Fluminense'), 'em 1997 jogou a Série A');
   assert.ok(clubes(linhaDoAno(b, 1998), 'rebaixados_serie_c').includes('Fluminense'));
-  assert.ok(clubes(linhaDoAno(b, 1999), 'fora_da_serie_a').includes('Fluminense'));
-  assert.ok(!['rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'].some((c) => clubes(linhaDoAno(b, 2000), c).includes('Fluminense')), '2000: de volta à elite');
+  assert.equal(abaixo(1999), false, '1999: ano do acesso (campeão da Série C), sem desconto, como nos outros anos de acesso');
+  assert.equal(abaixo(2000), false, '2000: de volta à elite');
 });
 
 test('dois rebaixados na mesma célula', () => {

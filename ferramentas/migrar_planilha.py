@@ -78,15 +78,15 @@ BR_SEGUNDA_LINHA = {
     1967: ["1967", "Palmeiras", "", "", "", "", "", ""],  # Robertão 1967
     1968: ["1968", "Santos", "", "", "", "", "", ""],     # Robertão 1968
 }
-# Correções na queda de divisão que a planilha não tem (pedido do autor, 2026-12-06). Fluminense: caiu em 1996 (a
-# queda foi anulada pela CBF, mas a planilha já a conta), jogou a Série A de 1997 e caiu de novo; em 1998 caiu da
-# Série B para a C; em 1999 jogou a Série C (e foi campeão); em 2000 voltou à elite pela Copa João Havelange.
-# Fonte: pt.wikipedia, "Fluminense Football Club" e os artigos das Séries A de 1997, B de 1998 e C de 1999.
-# (ano, clube): (coluna de onde sai ou None, coluna para onde vai)
+# Correções na queda de divisão que a planilha não tem (pedido do autor, 2026-12-06). Fluminense: a queda de 1996 foi
+# anulada pela CBF (sai); jogou a Série A de 1997 e caiu; em 1998 caiu da Série B para a C; 1999 foi o ano do acesso
+# (campeão da Série C, de volta à elite em 2000 pela Copa João Havelange) e, como nos outros anos de acesso, não tira
+# pontos. Fonte: pt.wikipedia, "Fluminense Football Club" e os artigos das Séries A de 1996 e 1997 e B de 1998.
+# (ano, clube): (coluna de onde sai ou None, coluna para onde vai ou None)
 BR_CORRECOES_QUEDA = {
+    (1996, "Fluminense"): ("rebaixados_serie_b", None),
     (1997, "Fluminense"): ("fora_da_serie_a", "rebaixados_serie_b"),
     (1998, "Fluminense"): (None, "rebaixados_serie_c"),
-    (1999, "Fluminense"): (None, "fora_da_serie_a"),
 }
 CAB_BR = ["ano", "campeao", "vice", "terceiro", "quarto",
           "rebaixados_serie_b", "rebaixados_serie_c", "fora_da_serie_a"]
@@ -148,8 +148,9 @@ def linhas_brasileirao(ws):
             if clube not in nomes:
                 sys.exit(f"Brasileirão {ano}: {clube} não está em {de}")
             linha[i] = "/".join(n for n in nomes if n != clube)
-        j = CAB_BR.index(para)
-        linha[j] = "/".join(n for n in (linha[j], clube) if n)
+        if para is not None:
+            j = CAB_BR.index(para)
+            linha[j] = "/".join(n for n in (linha[j], clube) if n)
     primeiro = int(da_planilha[0][0])
     linhas = [l for ano, l in sorted(BR_LINHAS_EXTRAS.items()) if ano < primeiro]
     for l in da_planilha:
