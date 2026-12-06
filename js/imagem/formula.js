@@ -70,7 +70,7 @@ export function exemploDaFormula(linhas, meuTime = null) {
 }
 
 // Os extras entram no total como em calcularRanking: só na história toda, com todas as competições (ou a do extra).
-const extraNaVisao = (visao, id) => !visao || (visao.modo === 'tudo' && (visao.competicao === 'todas' || visao.competicao === id));
+const extraNaVisao = (visao, id) => !visao || ((visao.modo === 'tudo' || visao.modo === 'ano') && (visao.competicao === 'todas' || visao.competicao === id));
 
 function conta(cfg, visao) {
   const ph = cfg.pesoHistorico;

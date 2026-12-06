@@ -4,7 +4,7 @@
 import { carregarBase } from './dados.js';
 import { configPadrao, mesclarConfig, codificarConfig, decodificarConfig, nomeAtualDoClube } from './config.js';
 import { ler, gravar, CHAVE_ATUAL, CHAVE_SALVAS, CHAVE_TIME } from './armazenamento.js';
-import { calcularRanking } from './calculo.js';
+import { calcularRanking, rankingDaVisao } from './calculo.js';
 import { normalizarIntervalo } from './periodos.js';
 import { lerHash, montarHash, decodificarVisao } from './link.js';
 import { renderCartoes } from './ui/cartoes.js';
@@ -58,6 +58,7 @@ const estado = {
   deAmigo: false, // mostrando a fórmula de um link compartilhado ainda não adotada
   antes: null, // posições antes da última mudança na fórmula, para o mini-ranking do celular: { chave (visão), pos: Map }
   visao: { competicao: 'todas', modo: 'tudo', periodo: 0 },
+  comparar: null, // ano com que as setas da aba Ranking comparam (null = fórmula do autor)
   abertoClube: null,
   aba: 'ranking', // 'ranking' | 'linha' | 'meu-time' (esta só com time escolhido)
   meuTime: null, // nome do clube do coração (persistido em mdb-time) ou null
@@ -199,7 +200,7 @@ function lembrarPosicoes() {
   const visao = visaoDaAba();
   const chave = JSON.stringify(visao);
   if (agora - ultimaMudanca > PAUSA_ENTRE_MUDANCAS_MS || estado.antes?.chave !== chave) {
-    estado.antes = { chave, pos: new Map(calcularRanking(estado.base, estado.cfg, visao).map((l) => [l.clube, l.posicao])) };
+    estado.antes = { chave, pos: new Map(rankingDaVisao(estado.base, estado.cfg, visao).map((l) => [l.clube, l.posicao])) };
   }
   ultimaMudanca = agora;
 }
@@ -459,6 +460,22 @@ function ligarEscolhaDeTime() {
 }
 
 // O período não vale na linha do tempo (história toda); o Meu time ignora também a competição.
+// Ano com que as setas comparam (null = a fórmula do autor): só na classificação acumulada da aba Ranking, e nunca
+// o próprio ano mostrado.
+function anoComparado(visao) {
+  const c = estado.comparar;
+  if (c == null || estado.aba !== 'ranking' || (visao.modo !== 'tudo' && visao.modo !== 'ano')) return null;
+  const visto = visao.modo === 'ano' ? visao.periodo : estado.base.ultimoAno;
+  return c === visto || c < estado.base.primeiroAno || c > estado.base.ultimoAno ? null : c;
+}
+
+// Ranking com que as setas comparam: o de outro ano (mesma fórmula e competição) ou o da fórmula do autor.
+function linhasDeComparacao(visao) {
+  const ano = anoComparado(visao);
+  if (ano) return rankingDaVisao(estado.base, estado.cfg, { competicao: visao.competicao, modo: 'ano', periodo: ano });
+  return rankingDaVisao(estado.base, configPadrao(estado.base), visao);
+}
+
 // `estado.visao` não muda: ao voltar ao Ranking o filtro do usuário continua.
 function visaoDaAba() {
   if (estado.aba === 'meu-time') return { competicao: 'todas', modo: 'tudo', periodo: 0 };
@@ -534,19 +551,25 @@ function renderizar() {
   const naLinha = estado.aba === 'linha';
   const noMeuTime = estado.aba === 'meu-time';
   const visao = visaoDaAba();
-  const linhas = calcularRanking(base, cfg, visao);
-  const linhasPadrao = calcularRanking(base, configPadrao(base), visao);
+  const linhas = rankingDaVisao(base, cfg, visao);
+  const linhasPadrao = linhasDeComparacao(visao);
+  const comparadoA = anoComparado(visao);
 
   $('atualizado').textContent = `Dados atualizados até a temporada ${base.ultimoAno}`;
   $('atualizado').removeAttribute('role'); // era o aviso de "Carregando o ranking…"
   $('atualizado').hidden = false;
-  $('subtitulo').innerHTML = `Ranking de ${base.primeiroAno} a ${base.ultimoAno} · Em uso: `
+  const umAno = !naLinha && !noMeuTime && visao.modo === 'ano';
+  $('subtitulo').innerHTML = `${umAno ? `Ranking ao fim de ${visao.periodo}` : `Ranking de ${base.primeiroAno} a ${base.ultimoAno}`} · Em uso: `
     + `<span id="nome-cfg">${escaparHtml(estado.nomeCfg)}</span>`;
   preencherExemplo();
-  renderCartoes($('cartoes'), linhas, linhasPadrao, base, visao, { deAmigo: estado.deAmigo });
+  renderCartoes($('cartoes'), linhas, linhasPadrao, base, visao, { deAmigo: estado.deAmigo, comparadoA });
+  $('legenda-seta').textContent = comparadoA
+    ? ` A seta mostra quantas posições o clube ganhou ou perdeu em relação ao ranking ao fim de ${comparadoA}.`
+    : ' A seta mostra quantas posições o clube ganhou ou perdeu em relação à fórmula padrão.';
   renderAbas($('abas'), estado, irParaAba);
-  renderFiltros($('filtros'), estado, (novaVisao) => {
+  renderFiltros($('filtros'), estado, (novaVisao, comparar) => {
     estado.visao = novaVisao;
+    if (comparar !== undefined) estado.comparar = comparar;
     // Num link de amigo, a visão vai junto no endereço (recarregar mostra o mesmo recorte).
     if (location.hash.startsWith('#f=')) sincronizarEndereco();
     renderizar();
@@ -590,8 +613,9 @@ function renderizar() {
         // Os cartões da aba e a imagem usam a mesma visão.
         const visao = visaoDaAba();
         return {
-          linhas: calcularRanking(estado.base, estado.cfg, visao),
-          linhasPadrao: calcularRanking(estado.base, padrao, visao),
+          linhas: rankingDaVisao(estado.base, estado.cfg, visao),
+          linhasPadrao: linhasDeComparacao(visao),
+          comparadoA: anoComparado(visao),
           base: estado.base,
           cfg: estado.cfg,
           padrao,

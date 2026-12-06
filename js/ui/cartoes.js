@@ -10,7 +10,7 @@ function contextoDoPodio(linha, base, visao) {
   const clube = base.clubes.get(linha.clube);
   if (visao.competicao === 'est') {
     // Na história toda, todos; num período, só os conquistados nele.
-    const n = linha.eventos.filter((e) => e.comp === 'est').length + (visao.modo === 'tudo' ? clube.estaduaisAntes : 0);
+    const n = linha.eventos.filter((e) => e.comp === 'est').length + (visao.modo === 'tudo' || visao.modo === 'ano' ? clube.estaduaisAntes : 0);
     return n === 1 ? '1 título estadual' : `${n} títulos estaduais`;
   }
   if (visao.competicao === 'tor') return `${formatarPontos(clube.torcida)} mi de torcedores`;
@@ -27,7 +27,8 @@ function cartao(classe, rotulo, linha, base, numero, contexto) {
   </div>`;
 }
 
-// opcoes.deAmigo: vendo a fórmula de um link ("esta fórmula", não "a sua").
+// opcoes.deAmigo: vendo a fórmula de um link ("esta fórmula", não "a sua"); opcoes.comparadoA: ano com que as
+// posições são comparadas (null = a fórmula do autor).
 export function renderCartoes(el, linhas, linhasPadrao, base, visao, opcoes = {}) {
   const posPadrao = new Map(linhasPadrao.map((l) => [l.clube, l.posicao]));
   const [a, b, c, d] = linhas;
@@ -45,7 +46,10 @@ export function renderCartoes(el, linhas, linhasPadrao, base, visao, opcoes = {}
     cartao('p1', '1º lugar', a, base, pts(a), a ? contextoDoPodio(a, base, visao) : ''),
     cartao('p2', '2º lugar', b, base, pts(b), b ? `${formatarPontos(vantagem)} pts atrás do líder` : ''),
     cartao('p3', '3º lugar', c, base, pts(c), c ? contextoDoPodio(c, base, visao) : ''),
-    subiu
+    subiu && opcoes.comparadoA
+      ? cartao('mv', `Quem mais subiu em relação a ${opcoes.comparadoA}`, subiu, base, `+${melhor}`,
+        `posições (${posPadrao.get(subiu.clube)}º em ${opcoes.comparadoA} → ${subiu.posicao}º)`)
+      : subiu
       ? cartao('mv', `Quem mais subiu com ${opcoes.deAmigo ? 'esta' : 'a sua'} fórmula`, subiu, base, `+${melhor}`,
         `posições em relação ao padrão (${posPadrao.get(subiu.clube)}º → ${subiu.posicao}º)`)
       : cartao('mv', '4º lugar', d, base, pts(d), d && c ? `${formatarPontos(c.total - d.total)} pts atrás do 3º` : ''),

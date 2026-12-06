@@ -119,6 +119,20 @@ export function gerarEventos(base, cfg, opcoes = {}) {
   return eventos;
 }
 
+// Base como era no fim do ano `ano`: só linhas até ele, e `ultimoAno` = `ano` (o peso histórico usa blocoDe(ano, ano)).
+export function baseAte(base, ano) {
+  const corte = { ...base, ultimoAno: ano };
+  for (const comp of [...COMPETICOES, 'est']) corte[comp] = (base[comp] ?? []).filter((l) => l.ano <= ano);
+  return corte;
+}
+
+// Ranking de uma visão da aba Ranking. Modo "ano": a classificação ao fim do ano `periodo` (toda a história até
+// ele, com o peso da época contado a partir dele, como na linha do tempo); os outros modos, calcularRanking.
+export function rankingDaVisao(base, cfg, visao) {
+  if (visao.modo !== 'ano') return calcularRanking(base, cfg, visao);
+  return calcularRanking(baseAte(base, visao.periodo), cfg, { competicao: visao.competicao, modo: 'tudo', periodo: 0 });
+}
+
 function noPeriodo(ano, visao, ultimoAno) {
   if (visao.modo === 'blocos') return blocoDe(ano, ultimoAno) === visao.periodo;
   if (visao.modo === 'decadas') return decadaDe(ano) === visao.periodo;

@@ -108,12 +108,15 @@ export function enderecoDoSite(link) {
   }
 }
 
-// "Libertadores · 2016–2025"; vazio na visão padrão (todas as competições, toda a história).
-export function contextoDaVisao(visao, base) {
-  if (visao.competicao === 'todas' && visao.modo === 'tudo') return '';
+// "Libertadores · 2016–2025", "Todas as competições · fim de 1985"; vazio na visão padrão (todas as competições,
+// toda a história). comparadoA: ano com que as setas comparam (null = a fórmula do autor).
+export function contextoDaVisao(visao, base, comparadoA = null) {
+  const setas = comparadoA ? `setas: desde ${comparadoA}` : '';
+  if (visao.competicao === 'todas' && visao.modo === 'tudo') return setas;
   const comp = visao.competicao === 'todas' ? 'Todas as competições' : SELOS[visao.competicao].nome;
   let periodo = 'toda a história';
   if (visao.modo === 'blocos') periodo = rotuloBloco(visao.periodo, base.ultimoAno);
   else if (visao.modo === 'decadas') periodo = rotuloDecada(visao.periodo);
-  return `${comp} · ${periodo}`;
+  else if (visao.modo === 'ano') periodo = `fim de ${visao.periodo}`;
+  return [comp, periodo, setas].filter(Boolean).join(' · ');
 }

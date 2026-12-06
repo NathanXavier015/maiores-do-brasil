@@ -12,7 +12,7 @@ const abaDe = (nome) => (Object.hasOwn(ABA_DO_NOME, nome) ? ABA_DO_NOME[nome] : 
 
 const COMPETICOES = ['todas', 'br', 'lib', 'cb', 'sul', 'mun', 'est', 'tor'];
 const SEM_ANO = new Set(['tor']); // estaduais têm ano: valem nos períodos
-const MODOS = ['tudo', 'blocos', 'decadas'];
+const MODOS = ['tudo', 'ano', 'blocos', 'decadas'];
 const ehPadrao = (v) => v.competicao === 'todas' && v.modo === 'tudo';
 
 const NADA = Object.freeze({ formula: null, visao: null, aba: null, versao: 0 });
@@ -51,8 +51,11 @@ export function decodificarVisao(texto, base) {
   const [competicao, modo, periodoTxt, ...sobra] = texto.split('.');
   if (sobra.length || !COMPETICOES.includes(competicao) || !MODOS.includes(modo)) return null;
   if (modo === 'tudo') return periodoTxt === undefined ? { competicao, modo, periodo: 0 } : null;
-  if (SEM_ANO.has(competicao) || !/^\d+$/.test(periodoTxt ?? '')) return null;
+  if (!/^\d+$/.test(periodoTxt ?? '')) return null;
   const periodo = Number(periodoTxt);
+  // "Um ano": a classificação ao fim do ano (acumulada, então a torcida vale).
+  if (modo === 'ano') return periodo >= base.primeiroAno && periodo <= base.ultimoAno ? { competicao, modo, periodo } : null;
+  if (SEM_ANO.has(competicao)) return null;
   const validos = modo === 'blocos'
     ? Array.from({ length: numeroDeBlocos(base.primeiroAno, base.ultimoAno) }, (_, i) => i)
     : listarDecadas(base.primeiroAno, base.ultimoAno);

@@ -33,7 +33,7 @@ function colunasDe(estado) {
   if (visao.competicao !== 'todas') return [];
   const cols = COMPETICOES.filter((k) => cfg.competicoes[k]);
   if (cfg.estaduais.ligado) cols.push('est'); // estaduais têm ano: entram também nos períodos
-  if (visao.modo === 'tudo' && cfg.torcida.ligado) cols.push('tor');
+  if ((visao.modo === 'tudo' || visao.modo === 'ano') && cfg.torcida.ligado) cols.push('tor');
   return cols;
 }
 
@@ -69,7 +69,7 @@ const item = (comp, ano, rotulo, calculo) =>
 function detalhamento(linha, estado) {
   const { base, cfg, visao } = estado;
   const clube = base.clubes.get(linha.clube);
-  const semAno = visao.modo === 'tudo';
+  const semAno = visao.modo === 'tudo' || visao.modo === 'ano'; // classificação acumulada: extras sem ano entram
   const quer = (k) => semAno && (visao.competicao === 'todas' || visao.competicao === k);
   let h = '';
   // Estaduais numa linha só (os títulos com ano não entram um a um na lista): os da visão e, na história toda, o

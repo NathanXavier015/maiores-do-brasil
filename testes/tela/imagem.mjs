@@ -169,8 +169,8 @@ async function verificarVisaoNaLinhaDoTempo(browser, url) {
   await page.route('**/js/imagem/resumo.js', async (rota) => {
     const resposta = await rota.fetch();
     const corpo = (await resposta.text()).replace(
-      'export function contextoDaVisao(visao, base) {',
-      'export function contextoDaVisao(visao, base) { (window.__visoes ||= []).push(visao);');
+      'export function contextoDaVisao(visao, base, comparadoA = null) {',
+      'export function contextoDaVisao(visao, base, comparadoA = null) { (window.__visoes ||= []).push(visao);');
     await rota.fulfill({ response: resposta, body: corpo });
   });
   await page.goto(url);

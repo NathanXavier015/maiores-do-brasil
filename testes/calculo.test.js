@@ -275,3 +275,25 @@ test('estaduais por ano: sem peso nem sequência, bloco sem ano de antes de 1959
   assert.equal(gerarEventos(base, sem).filter((e) => e.comp === 'est').length, 0);
   assert.equal(linha(calcularRanking(base, sem, TUDO), 'Atlético-MG').porComp.est, 0);
 });
+
+test('ranking de um ano: a classificação ao fim do ano, igual à linha do tempo naquele ano', async () => {
+  const { rankingDaVisao } = await import('../js/calculo.js');
+  const { calcularLinhaDoTempo } = await import('../js/linhaDoTempo.js');
+  const cfg = configPadrao(base);
+  const resumo = (r) => r.map((l) => [l.clube, l.posicao, Math.round(l.total * 10)]);
+  // Último ano = a história toda.
+  assert.deepEqual(resumo(rankingDaVisao(base, cfg, { competicao: 'todas', modo: 'ano', periodo: base.ultimoAno })), resumo(calcularRanking(base, cfg, TUDO)));
+  // Qualquer ano = a coluna daquele ano na linha do tempo (peso da época contado a partir dele).
+  const lt = calcularLinhaDoTempo(base, cfg);
+  for (const ano of [1959, 1971, 1985, 2003]) {
+    assert.deepEqual(resumo(rankingDaVisao(base, cfg, { competicao: 'todas', modo: 'ano', periodo: ano })), resumo(lt.porAno[lt.anos.indexOf(ano)]), String(ano));
+  }
+  const r1985 = rankingDaVisao(base, cfg, { competicao: 'todas', modo: 'ano', periodo: 1985 });
+  assert.ok(r1985.every((l) => l.eventos.every((e) => e.ano <= 1985)), 'nada depois de 1985');
+  // Uma competição, ao fim do ano.
+  const lib = rankingDaVisao(base, cfg, { competicao: 'lib', modo: 'ano', periodo: 1992 });
+  assert.ok(lib.every((l) => l.eventos.every((e) => e.comp === 'lib' && e.ano <= 1992)));
+  // Os outros modos continuam iguais a calcularRanking.
+  const blocos = { competicao: 'todas', modo: 'blocos', periodo: 1 };
+  assert.deepEqual(resumo(rankingDaVisao(base, cfg, blocos)), resumo(calcularRanking(base, cfg, blocos)));
+});

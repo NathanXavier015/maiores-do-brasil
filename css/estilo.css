@@ -788,7 +788,7 @@ svg.evo-t { flex: none; }
 .card.esq { min-height: 143px; box-sizing: border-box; border-top-color: var(--line); background: linear-gradient(var(--sunk), var(--sunk)) 2px 14px / 40% 10px no-repeat, linear-gradient(var(--sunk), var(--sunk)) 2px 44px / 70% 16px no-repeat, linear-gradient(var(--sunk), var(--sunk)) 2px 74px / 45% 40px no-repeat; }
 .esq-abas .aba { cursor: default; }
 .esq-abas .aba:first-child { color: var(--fg); border-bottom-color: var(--line); }
-body.carregando #filtros { min-height: 161px; }
+body.carregando #filtros { min-height: 207px; } /* com a linha "Comparar com" */
 .carregando-tabela { position: relative; min-height: 744px; }
 .esq-cab { height: 40px; border-bottom: 2px solid var(--line); }
 .carregando-msg { margin: 0; padding: 4px 0; }
@@ -801,7 +801,7 @@ body.carregando #filtros { min-height: 161px; }
 .carregando-aba p { margin: 0; }
 @media (max-width: 980px) { .card.esq { min-height: 135px; } }
 @media (max-width: 560px) {
-  body.carregando #filtros { min-height: 226px; }
+  body.carregando #filtros { min-height: 309px; }
   .esq-cab { height: 37px; }
   .carregando-tabela { min-height: 756px; } /* tabela + nota das colunas */
   .esq-linha { height: 52px; }

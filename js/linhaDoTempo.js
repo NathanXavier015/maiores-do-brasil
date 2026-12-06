@@ -1,15 +1,9 @@
 // Linha do tempo: o ranking recalculado ano a ano, com a base cortada em cada ano (spec, seção 10b).
-import { calcularRanking } from './calculo.js';
+import { calcularRanking, baseAte } from './calculo.js';
 import { normalizarIntervalo } from './periodos.js';
 
-const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
 
-// Base como era no fim do ano `ano`: só linhas até ele, e `ultimoAno` = `ano` (o peso histórico usa blocoDe(ano, ano)).
-export function baseAte(base, ano) {
-  const corte = { ...base, ultimoAno: ano };
-  for (const comp of [...COMPETICOES, 'est']) corte[comp] = (base[comp] ?? []).filter((l) => l.ano <= ano);
-  return corte;
-}
+export { baseAte }; // (mora em calculo.js: a aba Ranking também usa, no modo "ano")
 
 // Estaduais e torcida ligados/desligados só para a linha do tempo (a fórmula original não muda).
 export function comExtras(cfg, { incluirEstaduais, incluirTorcida }) {

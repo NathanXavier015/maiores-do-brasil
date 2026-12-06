@@ -161,4 +161,30 @@ async function verificarClubeNaoAcompanhado(browser, url) {
   await ctx.close();
 }
 
-await rodar('principal', 8765, [verificarDesktop, verificarCelular, verificarCelular360, verificarBaseComErro, verificarClubeNaoAcompanhado]);
+// Um ano: a classificação ao fim do ano escolhido; Comparar com: as setas e o 4º cartão passam a comparar com outro ano.
+async function verificarUmAno(browser, url) {
+  const { contexto: ctx, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  assert.equal(await page.locator('#comparar-com').isVisible(), true, 'comparar na história toda');
+  await page.locator('.pill[data-modo="ano"]').click();
+  assert.equal(await page.locator('select[data-periodo]').inputValue(), '2025', 'começa no último ano');
+  assert.equal(await totalDa(page, 0), '773', 'fim de 2025 = história toda');
+  await page.selectOption('select[data-periodo]', '1985');
+  assert.match(await page.locator('#subtitulo').innerText(), /^Ranking ao fim de 1985/);
+  assert.equal(await nomeDa(page, 0), 'Santos', 'em 1985 o Santos liderava');
+  assert.equal(await page.locator('.card.mv .lbl').innerText().then((t) => t.toUpperCase()), '4º LUGAR', 'fórmula padrão: sem "quem mais subiu"');
+  assert.equal(await page.locator('#comparar-com option[value="1985"]').count(), 0, 'não compara o ano com ele mesmo');
+  await page.selectOption('#comparar-com', '1975');
+  assert.match(await page.locator('.card.mv .lbl').innerText(), /Quem mais subiu em relação a 1975/i);
+  assert.match(await page.locator('#legenda-seta').innerText(), /ranking ao fim de 1975/);
+  assert.ok(await page.locator('#ranking .delta.up, #ranking .delta.down').count() > 0, 'setas em relação a 1975');
+  // Blocos e décadas não comparam: a linha some e as setas voltam à fórmula do autor.
+  await page.locator('.pill[data-modo="blocos"]').click();
+  assert.equal(await page.locator('#comparar-com').isVisible(), false);
+  assert.match(await page.locator('#legenda-seta').innerText(), /fórmula padrão/);
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await ctx.close();
+}
+
+await rodar('principal', 8765, [verificarUmAno, verificarDesktop, verificarCelular, verificarCelular360, verificarBaseComErro, verificarClubeNaoAcompanhado]);

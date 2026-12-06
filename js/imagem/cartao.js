@@ -540,7 +540,7 @@ export function linhaMeta(ctx, texto, logo, y, layout) {
   ctx.fillText(e.texto, x + larguraLogo, y);
 }
 
-export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, link, formato = 'story' }) {
+export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, visao, nomeCfg, link, comparadoA = null, formato = 'story' }) {
   const chave = Object.hasOwn(FORMATOS, formato) ? formato : 'story';
   const f = FORMATOS[chave];
   const layout = { ...LAYOUTS[chave], w: f.w, h: f.h };
@@ -581,7 +581,7 @@ export async function gerarImagem({ linhas, linhasPadrao, base, cfg, padrao, vis
   fundo(ctx, f.w, f.h, (topoPodio + fimPodio) / 2);
   marca(ctx, f.w, layout.topo, layout);
   escrever(ctx, legendaDaImagem(visao, base), f.w / 2, yLegenda, { peso: 600, familia: CORPO, max: 36, min: 28, largura: f.w - 2 * layout.m - 20, alinhar: 'center' });
-  const contexto = contextoDaVisao(visao, base);
+  const contexto = contextoDaVisao(visao, base, comparadoA);
   linhaMeta(ctx, [contexto, rotuloFormula(nomeNaImagem(nomeCfg))].filter(Boolean).join(' · '), logoComp, yMeta, layout);
 
   podio(ctx, dados, mostrados.slice(0, 3), topoPodio, fimPodio, layout);

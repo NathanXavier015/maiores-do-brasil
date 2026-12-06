@@ -86,4 +86,8 @@ test('decodificarVisao recusa o que não existe nesta base (cai na visão padrã
   assert.deepEqual(decodificarVisao('br.decadas.1951', base), { competicao: 'br', modo: 'decadas', periodo: 1951 }, 'a base começa em 1959');
   assert.deepEqual(decodificarVisao('cb.blocos.6', base), { competicao: 'cb', modo: 'blocos', periodo: 6 });
   assert.deepEqual(decodificarVisao('est.blocos.0', base), { competicao: 'est', modo: 'blocos', periodo: 0 }, 'estaduais têm ano: valem nos períodos');
+  // Um ano: a classificação ao fim dele (a torcida vale, por ser acumulada); fora da base, cai na visão padrão.
+  assert.deepEqual(decodificarVisao('todas.ano.1985', base), { competicao: 'todas', modo: 'ano', periodo: 1985 });
+  assert.deepEqual(decodificarVisao('tor.ano.2000', base), { competicao: 'tor', modo: 'ano', periodo: 2000 });
+  for (const t of ['todas.ano.1950', 'todas.ano.2026', 'todas.ano', 'todas.ano.x']) assert.equal(decodificarVisao(t, base), null, t);
 });
