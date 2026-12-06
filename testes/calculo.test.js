@@ -17,7 +17,7 @@ test('totais padrão (golden)', () => {
   // Vasco 14). O título do Bahia em 1959 não conta: o Bahia não é acompanhado.
   // Sem a relevância internacional (2026-12), a torcida vale 1 ponto por milhão (antes: São Paulo 797, Flamengo 789,
   // Palmeiras 721, Corinthians 599, Santos 525).
-  const esperado = { 'São Paulo': 773, Palmeiras: 707, Flamengo: 699, Corinthians: 543, Santos: 517, Internacional: 355, Grêmio: 334, 'Atlético-MG': 309, Cruzeiro: 241, Fluminense: 201, Botafogo: 107, Vasco: 18, Athletico: -18 };
+  const esperado = { 'São Paulo': 773, Palmeiras: 707, Flamengo: 699, Corinthians: 543, Santos: 517, Internacional: 355, Grêmio: 334, 'Atlético-MG': 309, Cruzeiro: 241, Botafogo: 107, Fluminense: 57, Vasco: 18, Athletico: -18 };
   const r = calcularRanking(base, configPadrao(base), TUDO);
   assert.deepEqual(Object.fromEntries(r.map((l) => [l.clube, l.total])), esperado);
   assert.deepEqual(r.map((l) => l.clube), Object.keys(esperado));

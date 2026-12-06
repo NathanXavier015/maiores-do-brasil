@@ -36,10 +36,14 @@ test('Cruzeiro 2019–2021', () => {
   }
 });
 
-test('Fluminense como na planilha', () => {
+test('Fluminense: queda em 1996 (da planilha), queda em 1997, queda para a Série C em 1998 e Série C em 1999', () => {
   const b = ler('brasileirao');
   assert.ok(clubes(linhaDoAno(b, 1996), 'rebaixados_serie_b').includes('Fluminense'));
-  assert.ok(clubes(linhaDoAno(b, 1997), 'fora_da_serie_a').includes('Fluminense'));
+  assert.ok(clubes(linhaDoAno(b, 1997), 'rebaixados_serie_b').includes('Fluminense'));
+  assert.ok(!clubes(linhaDoAno(b, 1997), 'fora_da_serie_a').includes('Fluminense'), 'em 1997 jogou a Série A');
+  assert.ok(clubes(linhaDoAno(b, 1998), 'rebaixados_serie_c').includes('Fluminense'));
+  assert.ok(clubes(linhaDoAno(b, 1999), 'fora_da_serie_a').includes('Fluminense'));
+  assert.ok(!['rebaixados_serie_b', 'rebaixados_serie_c', 'fora_da_serie_a'].some((c) => clubes(linhaDoAno(b, 2000), c).includes('Fluminense')), '2000: de volta à elite');
 });
 
 test('dois rebaixados na mesma célula', () => {

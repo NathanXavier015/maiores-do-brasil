@@ -39,9 +39,9 @@
 1994;Palmeiras;Corinthians;;Atlético-MG;;;Athletico
 1995;Botafogo;Santos;Cruzeiro;Fluminense;;;
 1996;Grêmio;;Atlético-MG;;Fluminense;;
-1997;Vasco;Palmeiras;Internacional;Atlético-MG;;;Fluminense
-1998;Corinthians;Cruzeiro;Santos;;;;
-1999;Corinthians;Atlético-MG;;São Paulo;;;
+1997;Vasco;Palmeiras;Internacional;Atlético-MG;Fluminense;;
+1998;Corinthians;Cruzeiro;Santos;;;Fluminense;
+1999;Corinthians;Atlético-MG;;São Paulo;;;Fluminense
 2000;Vasco;;Cruzeiro;Grêmio;;;
 2001;Athletico;;Fluminense;Atlético-MG;;;
 2002;Santos;Corinthians;Grêmio;Fluminense;Palmeiras/Botafogo;;

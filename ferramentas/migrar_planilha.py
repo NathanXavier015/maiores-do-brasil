@@ -78,6 +78,16 @@ BR_SEGUNDA_LINHA = {
     1967: ["1967", "Palmeiras", "", "", "", "", "", ""],  # Robertão 1967
     1968: ["1968", "Santos", "", "", "", "", "", ""],     # Robertão 1968
 }
+# Correções na queda de divisão que a planilha não tem (pedido do autor, 2026-12-06). Fluminense: caiu em 1996 (a
+# queda foi anulada pela CBF, mas a planilha já a conta), jogou a Série A de 1997 e caiu de novo; em 1998 caiu da
+# Série B para a C; em 1999 jogou a Série C (e foi campeão); em 2000 voltou à elite pela Copa João Havelange.
+# Fonte: pt.wikipedia, "Fluminense Football Club" e os artigos das Séries A de 1997, B de 1998 e C de 1999.
+# (ano, clube): (coluna de onde sai ou None, coluna para onde vai)
+BR_CORRECOES_QUEDA = {
+    (1997, "Fluminense"): ("fora_da_serie_a", "rebaixados_serie_b"),
+    (1998, "Fluminense"): (None, "rebaixados_serie_c"),
+    (1999, "Fluminense"): (None, "fora_da_serie_a"),
+}
 CAB_BR = ["ano", "campeao", "vice", "terceiro", "quarto",
           "rebaixados_serie_b", "rebaixados_serie_c", "fora_da_serie_a"]
 
@@ -130,6 +140,16 @@ def linhas_brasileirao(ws):
     da_planilha = [[ano, celula(r[C]), celula(r[E]), celula(r[G]), celula(r[I]),
                     celula(r[K]), "", juntar(r[M], r[O])]
                    for ano, r in linhas_da_aba(ws)]
+    for (ano, clube), (de, para) in BR_CORRECOES_QUEDA.items():
+        linha = next(l for l in da_planilha if l[0] == str(ano))
+        if de is not None:
+            i = CAB_BR.index(de)
+            nomes = [n for n in linha[i].split("/") if n]
+            if clube not in nomes:
+                sys.exit(f"Brasileirão {ano}: {clube} não está em {de}")
+            linha[i] = "/".join(n for n in nomes if n != clube)
+        j = CAB_BR.index(para)
+        linha[j] = "/".join(n for n in (linha[j], clube) if n)
     primeiro = int(da_planilha[0][0])
     linhas = [l for ano, l in sorted(BR_LINHAS_EXTRAS.items()) if ano < primeiro]
     for l in da_planilha:
