@@ -162,4 +162,26 @@ async function verificarCelular(browser, url) {
   await contexto.close();
 }
 
-await rodar('formula', 8766, [verificarPainel, verificarDetalhamento, verificarCelular]);
+// Peso da época por competição: os pesos de cada competição (e dos estaduais) aparecem e mudam o ranking.
+async function verificarPesoPorCompeticao(browser, url) {
+  const { contexto, page, erros } = await abrir(browser, { width: 1280, height: 900 });
+  await page.goto(url);
+  await linhas(page).first().waitFor();
+  await painel(page).locator('summary', { hasText: 'Peso da época' }).click();
+  assert.equal(await campo(page, 'pesoHistorico.pesos', 0).count(), 1, 'pesos gerais');
+  await page.getByRole('button', { name: 'Por competição' }).click();
+  assert.equal(await campo(page, 'pesoHistorico.pesos', 0).count(), 0, 'sem os pesos gerais');
+  for (const k of ['br', 'lib', 'cb', 'sul', 'mun', 'est']) assert.equal(await campo(page, `pesoHistorico.pesosPorComp.${k}`, 0).count(), 1, k);
+  assert.equal(await campo(page, 'pesoHistorico.pesosPorComp.est', 0).inputValue(), '1', 'estaduais começam em 1');
+  assert.equal(await totalSP(page), '773', 'com os pesos padrão, nada muda');
+  await campo(page, 'pesoHistorico.pesosPorComp.est', 0).fill('3');
+  assert.equal(await totalSP(page), '775', 'o Paulista de 2021 passa a valer 3');
+  await campo(page, 'pesoHistorico.pesosPorComp.br', 1).fill('6'); // 2006–2015: o tri de 2006–2008
+  assert.notEqual(await totalSP(page), '775', 'o peso do Brasileirão muda o total');
+  await page.getByRole('button', { name: 'Iguais para todas' }).click();
+  assert.equal(await totalSP(page), '773', 'de volta aos pesos gerais');
+  assert.deepEqual(erros, [], 'sem erros de console');
+  await contexto.close();
+}
+
+await rodar('formula', 8766, [verificarPainel, verificarDetalhamento, verificarCelular, verificarPesoPorCompeticao]);

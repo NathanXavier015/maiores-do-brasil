@@ -131,3 +131,12 @@ test('resumoDoAmigo com a fórmula de verdade: Brasileirão 20 pts e peso da ép
   assert.deepEqual(resumoDoAmigo(diferencasFormula(cfg, padrao, base)).linhas,
     ['Campeão Brasileiro: 20 pts (padrão 12)', 'Peso da época desligado']);
 });
+
+test('peso da época por competição no resumo da imagem', () => {
+  const so = comMudanca((c) => { c.pesoHistorico.modo = 'competicao'; });
+  assert.deepEqual(diferencasFormula(so, padrao, base), ['Peso da época por competição']);
+  const um = comMudanca((c) => { c.pesoHistorico.modo = 'competicao'; c.pesoHistorico.pesosPorComp.lib[0] = 5; });
+  assert.deepEqual(diferencasFormula(um, padrao, base), ['Peso da época por competição; Libertadores, 2016–2025: 5 (padrão 3)']);
+  const varios = comMudanca((c) => { c.pesoHistorico.modo = 'competicao'; c.pesoHistorico.pesosPorComp.est = [2, 2, 1, 1, 1, 1, 1]; });
+  assert.deepEqual(diferencasFormula(varios, padrao, base), ['Peso da época por competição, alterado em 2 períodos']);
+});

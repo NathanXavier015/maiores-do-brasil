@@ -370,6 +370,13 @@ Cabeçalhos das colunas por competição usam o logo pequeno da competição. Ao
 
 **Ranking padrão (história toda):** igual, exceto o Athletico (−20 → −18).
 
+## 10h. Ajustes finais do lançamento (adicionada em 2026-12-06)
+
+1. **Ranking de qualquer ano.** Período "Um ano" na aba Ranking: a classificação ao fim do ano escolhido (1959 até o último), igual à coluna daquele ano na linha do tempo (base cortada no ano e peso da época contado a partir dele; `rankingDaVisao` e `baseAte` em `calculo.js`). Vale com o filtro de competição; torcida e o bloco de estaduais sem ano entram, como na história toda. No link: `visao=<competição>.ano.<ano>`.
+2. **Comparar com outro ano.** "Comparar com" (na história toda e em "Um ano"): as setas da tabela, o 4º cartão ("Quem mais subiu em relação a 1975"), a legenda e a imagem de compartilhar passam a comparar com o ranking ao fim de outro ano, com a mesma fórmula e competição; o padrão continua a fórmula do autor. Não vai no link.
+3. **Peso da época por competição.** Escolha "Iguais para todas" (como antes) ou "Por competição": pesos por período de 10 anos para Brasileirão, Libertadores, Copa do Brasil, Sul-Americana, Mundial e **estaduais** (`pesoHistorico.modo` e `pesoHistorico.pesosPorComp`). O alcance (títulos e rebaixamentos, ou tudo) vale igual. Padrão de cada competição = os pesos gerais padrão; estaduais = 1 em todos os períodos (trocar de modo não muda o ranking sozinho). O bloco de estaduais de antes da base vale sempre 1. Decisões do construtor: esses padrões e o bloco com peso 1.
+4. **Fluminense:** queda em 1997, queda para a Série C em 1998 e Série C em 1999 (antes, só a queda de 1996 e uma temporada fora em 1997); 201 → 57 pts.
+
 ## 11. Decidido pelo autor
 
 - Opção A (site estático + CSV), mínimo de dependências.

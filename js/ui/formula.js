@@ -1,6 +1,6 @@
 // Painel "Sua fórmula": pontos por competição, peso da época, bônus por sequência, estaduais e torcida.
 import { htmlSelo, SELOS, escaparHtml } from '../escudos.js';
-import { configPadrao, mesclarConfig } from '../config.js';
+import { configPadrao, mesclarConfig, COMPETICOES_DO_PESO } from '../config.js';
 import { numeroDeBlocos, rotuloBloco } from '../periodos.js';
 
 const COMPETICOES = ['br', 'lib', 'cb', 'sul', 'mun'];
@@ -56,10 +56,16 @@ function montarHtml(cfg, base, abertas) {
 
   const ph = cfg.pesoHistorico;
   const blocos = numeroDeBlocos(base.primeiroAno, base.ultimoAno);
+  const pesosDosBlocos = (caminho) => Array.from({ length: blocos }, (_, i) => num(caminho, i, rotuloBloco(i, base.ultimoAno))).join('');
+  const porCompeticao = ph.modo === 'competicao';
   const peso = '<p class="hint" data-ajuda="peso">Resultados recentes valem mais: os pontos de cada resultado são multiplicados pelo peso do período de 10 anos em que ele aconteceu (só em títulos e rebaixamentos, ou em todas as colocações).</p>'
     + chave('pesoHistorico', 'ligado', 'Usar peso da época') + (ph.ligado
     ? segmentos('pesoHistorico', 'alcance', 'Alcance do peso', [['titulos_quedas', 'Só títulos e rebaixamentos'], ['tudo', 'Todas as colocações']])
-      + `<div class="grid2">${Array.from({ length: blocos }, (_, i) => num('pesoHistorico.pesos', i, rotuloBloco(i, base.ultimoAno))).join('')}</div>`
+      + segmentos('pesoHistorico', 'modo', 'Pesos', [['geral', 'Iguais para todas'], ['competicao', 'Por competição']])
+      + (porCompeticao
+        ? '<p class="hint" data-ajuda="peso-competicao">Cada competição tem os seus pesos, inclusive os estaduais (os estaduais de antes do primeiro ano da base valem sempre 1).</p>'
+          + `<div class="grid2">${COMPETICOES_DO_PESO.map((k) => subtitulo(`${htmlSelo(k)} ${SELOS[k].nome}`) + pesosDosBlocos(`pesoHistorico.pesosPorComp.${k}`)).join('')}</div>`
+        : `<div class="grid2">${pesosDosBlocos('pesoHistorico.pesos')}</div>`)
     : '');
 
   const sq = cfg.sequencia;

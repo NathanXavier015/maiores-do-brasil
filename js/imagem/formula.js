@@ -78,7 +78,7 @@ function conta(cfg, visao) {
   // Cada ficha leva uma explicação curta, para quem não é de matemática, dizendo onde o fator vale (alcance).
   const fatores = [{ id: 'pontos', texto: 'Pontos da colocação', detalhe: 'tabela abaixo' }];
   if (ph.ligado) {
-    const recentes = `recentes ${vezes(ph.pesos[0])}`;
+    const recentes = ph.modo === 'competicao' ? 'por competição' : `recentes ${vezes(ph.pesos[0])}`;
     fatores.push({ id: 'peso', texto: 'Peso da época', detalhe: ph.alcance === 'tudo' ? `anos ${recentes}` : `${recentes}; títulos e rebaix.` });
   }
   if (sq.ligado) {
@@ -87,7 +87,7 @@ function conta(cfg, visao) {
       detalhe: sq.alcance === 'titulos_quedas' ? `${titulos} + rebaixamentos` : titulos });
   }
   const extras = [];
-  if (cfg.estaduais.ligado && extraNaVisao(visao, 'est')) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}` });
+  if (cfg.estaduais.ligado && extraNaVisao(visao, 'est')) extras.push({ id: 'estaduais', texto: 'Estaduais', detalhe: `títulos × ${pts(cfg.estaduais.pontosPorTitulo)}${ph.ligado && ph.modo === 'competicao' ? ' × peso' : ''}` });
   if (cfg.torcida.ligado && extraNaVisao(visao, 'tor')) extras.push({ id: 'torcida', texto: 'Torcida', detalhe: '1 pt por milhão' });
   // Ligados na fórmula, mas fora do ranking compartilhado (período ou uma competição só).
   const extrasForaDoRecorte = !extras.length && (cfg.estaduais.ligado || cfg.torcida.ligado);
@@ -108,12 +108,20 @@ function parametros(cfg, padrao, base) {
 
   const ph = cfg.pesoHistorico;
   const php = padrao.pesoHistorico;
-  const peso = ph.ligado
-    ? linha('Peso da época', ph.pesos.map((v, i) => item(rotuloBloco(i, base.ultimoAno), vezes(v), v !== php.pesos[i])), {
-      nota: ph.alcance === 'tudo' ? 'em todas as colocações' : 'em títulos e rebaixamentos',
-      alterado: ph.alcance !== php.alcance || !php.ligado,
-    })
-    : linha('Peso da época', [], { nota: 'desligado: todos os anos valem igual', alterado: php.ligado });
+  const notaAlcance = ph.alcance === 'tudo' ? 'em todas as colocações' : 'em títulos e rebaixamentos';
+  let peso;
+  if (!ph.ligado) peso = linha('Peso da época', [], { nota: 'desligado: todos os anos valem igual', alterado: php.ligado });
+  else if (ph.modo === 'competicao') {
+    // Por competição: o peso mais recente de cada uma (marcado se algum período dela mudou).
+    const mudou = (k) => ph.pesosPorComp[k].some((v, i) => v !== php.pesosPorComp[k][i]);
+    peso = linha('Peso da época', Object.keys(ph.pesosPorComp).map((k) => item(SELOS[k].sigla, vezes(ph.pesosPorComp[k][0]), mudou(k))), {
+      nota: 'por competição (o mais recente)', alterado: true,
+    });
+  } else {
+    peso = linha('Peso da época', ph.pesos.map((v, i) => item(rotuloBloco(i, base.ultimoAno), vezes(v), v !== php.pesos[i])), {
+      nota: notaAlcance, alterado: ph.alcance !== php.alcance || !php.ligado,
+    });
+  }
 
   const sq = cfg.sequencia;
   const sqp = padrao.sequencia;

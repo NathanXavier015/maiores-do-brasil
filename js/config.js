@@ -3,7 +3,13 @@ import { numeroDeBlocos } from './periodos.js';
 
 export const VERSAO_CONFIG = 1;
 
-const ALCANCES = { 'pesoHistorico.alcance': ['titulos_quedas', 'tudo'], 'sequencia.alcance': ['titulos_quedas', 'titulos'] };
+const ALCANCES = {
+  'pesoHistorico.alcance': ['titulos_quedas', 'tudo'],
+  'pesoHistorico.modo': ['geral', 'competicao'],
+  'sequencia.alcance': ['titulos_quedas', 'titulos'],
+};
+// Competições com pesos próprios no peso da época por competição (os estaduais entram só nesse modo).
+export const COMPETICOES_DO_PESO = ['br', 'lib', 'cb', 'sul', 'mun', 'est'];
 // Multiplicadores de sequência com tamanho fixo de 4: títulos (bi, tri, tetra, penta ou mais) e temporadas seguidas
 // fora da Série A (2ª, 3ª, 4ª, 5ª ou mais).
 const TAMANHO_FIXO = new Set(['sequencia.titulos', 'sequencia.quedas']);
@@ -33,7 +39,15 @@ export function configPadrao(base) {
       mun: { campeao: 20 },
     },
     competicoes: { br: true, lib: true, cb: true, sul: true, mun: true },
-    pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: ajustarPesos(PESO_PADRAO, base) },
+    // modo "geral": os mesmos pesos para todas as competições (estaduais sem peso); "competicao": pesosPorComp,
+    // inclusive os estaduais (padrão 1 em todos os períodos, para a troca de modo não mudar nada sozinha).
+    pesoHistorico: {
+      ligado: true,
+      alcance: 'titulos_quedas',
+      pesos: ajustarPesos(PESO_PADRAO, base),
+      modo: 'geral',
+      pesosPorComp: Object.fromEntries(COMPETICOES_DO_PESO.map((k) => [k, ajustarPesos(k === 'est' ? [] : PESO_PADRAO, base)])),
+    },
     sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4, 5] },
     estaduais: { ligado: true, pontosPorTitulo: 1 },
     torcida: { ligado: true },
@@ -42,7 +56,7 @@ export function configPadrao(base) {
 
 // Copia de `padrao` (sempre independente), aproveitando de `entrada` só o que tem o tipo certo.
 function mesclar(padrao, entrada, caminho, base) {
-  if (caminho === 'pesoHistorico.pesos') {
+  if (caminho === 'pesoHistorico.pesos' || caminho.startsWith('pesoHistorico.pesosPorComp.')) {
     if (!Array.isArray(entrada)) return padrao.slice();
     const ok = entrada.filter(ehNumero);
     return ok.length === entrada.length && ok.length ? ajustarPesos(ok, base) : padrao.slice();

@@ -297,3 +297,25 @@ test('ranking de um ano: a classificação ao fim do ano, igual à linha do temp
   const blocos = { competicao: 'todas', modo: 'blocos', periodo: 1 };
   assert.deepEqual(resumo(rankingDaVisao(base, cfg, blocos)), resumo(calcularRanking(base, cfg, blocos)));
 });
+
+test('peso da época por competição: cada competição com os seus pesos; estaduais com peso só nesse modo', () => {
+  const geral = configPadrao(base);
+  const porComp = configPadrao(base);
+  porComp.pesoHistorico.modo = 'competicao';
+  // Com os pesos padrão de cada competição (estaduais em 1), nada muda.
+  assert.deepEqual(calcularRanking(base, porComp, TUDO).map((l) => [l.clube, l.total]), calcularRanking(base, geral, TUDO).map((l) => [l.clube, l.total]));
+  porComp.pesoHistorico.pesosPorComp.lib = [10, 10, 10, 10, 10, 10, 10];
+  porComp.pesoHistorico.pesosPorComp.est = [2, 1, 1, 1, 1, 1, 1];
+  const ev = gerarEventos(base, porComp);
+  assert.ok(ev.filter((e) => e.comp === 'lib' && e.tipo === 'campeao').every((e) => e.peso === 10));
+  assert.ok(ev.filter((e) => e.comp === 'br' && e.tipo === 'campeao').some((e) => e.peso === 3), 'o Brasileirão segue os seus pesos');
+  const est = ev.filter((e) => e.comp === 'est');
+  assert.ok(est.filter((e) => e.ano >= 2016).every((e) => e.peso === 2 && e.pontos === 2), 'estaduais recentes com peso 2');
+  assert.ok(est.filter((e) => e.ano < 2016).every((e) => e.peso === 1));
+  // O bloco de antes de 1959 vale sempre 1: Atlético-MG = 20 (antes) + 7 recentes × 2 + 23 outros × 1.
+  assert.equal(linha(calcularRanking(base, porComp, TUDO), 'Atlético-MG').porComp.est, 20 + 7 * 2 + 23);
+  // No modo geral, os pesos por competição não valem e os estaduais ficam sem peso.
+  geral.pesoHistorico.pesosPorComp.lib = [10, 10, 10, 10, 10, 10, 10];
+  assert.ok(gerarEventos(base, geral).every((e) => e.comp !== 'lib' || e.peso !== 10));
+  assert.ok(gerarEventos(base, geral).filter((e) => e.comp === 'est').every((e) => e.peso === 1));
+});

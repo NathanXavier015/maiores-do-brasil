@@ -55,6 +55,8 @@ export function gerarEventos(base, cfg, opcoes = {}) {
   const seqTitulos = seq.ligado;
   const seqQuedas = seq.ligado && seq.alcance === 'titulos_quedas';
   const peso = cfg.pesoHistorico;
+  // Pesos de cada competição: os gerais ou, no modo "por competição", os dela.
+  const pesosDe = (comp) => (peso.modo === 'competicao' ? peso.pesosPorComp?.[comp] ?? peso.pesos : peso.pesos);
 
   for (const comp of COMPETICOES) {
     if (!cfg.competicoes[comp]) continue;
@@ -69,7 +71,7 @@ export function gerarEventos(base, cfg, opcoes = {}) {
     const empilhar = (clube, ano, tipo, valorBase, passo, mult) => {
       if (!base.clubes.has(clube)) return;
       const noAlcance = peso.alcance === 'tudo' || TIPOS_TITULO_E_QUEDA.has(tipo);
-      const p = peso.ligado && noAlcance ? finito(peso.pesos[blocoDe(ano, base.ultimoAno)], 1) : 1;
+      const p = peso.ligado && noAlcance ? finito(pesosDe(comp)[blocoDe(ano, base.ultimoAno)], 1) : 1;
       const b = finito(valorBase, 0);
       eventos.push({ clube, comp, ano, tipo, base: b, peso: p, mult, passo, pontos: b * p * mult, edicao });
     };
@@ -99,9 +101,10 @@ export function gerarEventos(base, cfg, opcoes = {}) {
       }
     }
   }
-  // Estaduais de primeiroAno a ultimoAno: um evento por título, no ano da conquista, sempre com os pontos por título
-  // (sem peso da época nem bônus por sequência, decisão do autor). Os de antes de primeiroAno são o bloco sem ano
-  // (calcularRanking); os depois de ultimoAno ainda não contam.
+  // Estaduais de primeiroAno a ultimoAno: um evento por título, no ano da conquista, com os pontos por título, sem
+  // bônus por sequência e sem peso da época, a não ser no peso por competição, que tem pesos próprios para eles
+  // (decisões do autor). Os de antes de primeiroAno são o bloco sem ano (calcularRanking, peso 1); os depois de
+  // ultimoAno ainda não contam.
   if (cfg.estaduais.ligado) {
     const valor = finito(cfg.estaduais.pontosPorTitulo, 0);
     const vistas = new Map();
@@ -111,7 +114,8 @@ export function gerarEventos(base, cfg, opcoes = {}) {
       if (l.ano < base.primeiroAno || l.ano > base.ultimoAno) continue;
       for (const clube of l.campeao) {
         if (!base.clubes.has(clube)) continue;
-        eventos.push({ clube, comp: 'est', ano: l.ano, tipo: 'campeao', base: valor, peso: 1, mult: 1, passo: 1, pontos: valor, edicao,
+        const p = peso.ligado && peso.modo === 'competicao' ? finito(pesosDe('est')[blocoDe(l.ano, base.ultimoAno)], 1) : 1;
+        eventos.push({ clube, comp: 'est', ano: l.ano, tipo: 'campeao', base: valor, peso: p, mult: 1, passo: 1, pontos: valor * p, edicao,
           estado: base.clubes.get(clube).estado });
       }
     }

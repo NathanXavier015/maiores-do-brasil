@@ -21,7 +21,11 @@ test('padrão igual à spec', () => {
       mun: { campeao: 20 },
     },
     competicoes: { br: true, lib: true, cb: true, sul: true, mun: true },
-    pesoHistorico: { ligado: true, alcance: 'titulos_quedas', pesos: [3, 3, 2, 2, 1, 1, 1] },
+    pesoHistorico: {
+      ligado: true, alcance: 'titulos_quedas', pesos: [3, 3, 2, 2, 1, 1, 1], modo: 'geral',
+      pesosPorComp: { br: [3, 3, 2, 2, 1, 1, 1], lib: [3, 3, 2, 2, 1, 1, 1], cb: [3, 3, 2, 2, 1, 1, 1], sul: [3, 3, 2, 2, 1, 1, 1],
+        mun: [3, 3, 2, 2, 1, 1, 1], est: [1, 1, 1, 1, 1, 1, 1] },
+    },
     sequencia: { ligado: true, alcance: 'titulos_quedas', titulos: [2, 3, 4, 5], quedas: [2, 3, 4, 5] },
     estaduais: { ligado: true, pontosPorTitulo: 1 },
     torcida: { ligado: true },
@@ -137,5 +141,17 @@ test('fórmula guardada ou link antigo com relevância internacional: ignorada',
   assert.equal(c.pontos.br.campeao, 20);
   const r = decodificarConfig(b64({ v: VERSAO_CONFIG, d: antiga }), base);
   assert.equal(r.ok, true);
+  assert.deepEqual(r.cfg, c);
+});
+
+test('peso da época por competição: modo validado, pesos de cada competição ajustados aos blocos e no link', () => {
+  const c = mesclarConfig({ pesoHistorico: { modo: 'competicao', pesosPorComp: { lib: [5], est: [2, 2], xyz: [9] } } }, base);
+  assert.equal(c.pesoHistorico.modo, 'competicao');
+  assert.deepEqual(c.pesoHistorico.pesosPorComp.lib, [5, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(c.pesoHistorico.pesosPorComp.est, [2, 2, 1, 1, 1, 1, 1]);
+  assert.deepEqual(c.pesoHistorico.pesosPorComp.br, [3, 3, 2, 2, 1, 1, 1], 'as outras no padrão');
+  assert.equal('xyz' in c.pesoHistorico.pesosPorComp, false);
+  assert.equal(mesclarConfig({ pesoHistorico: { modo: 'outro' } }, base).pesoHistorico.modo, 'geral');
+  const r = decodificarConfig(codificarConfig(c, base), base);
   assert.deepEqual(r.cfg, c);
 });

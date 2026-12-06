@@ -47,11 +47,21 @@ export function diferencasFormula(cfg, padrao, base) {
     if (ph.alcance !== padrao.pesoHistorico.alcance) {
       linhas.push(ph.alcance === 'tudo' ? 'Peso da época em todas as colocações' : 'Peso da época só em títulos e rebaixamentos');
     }
-    const mudados = ph.pesos.map((v, i) => i).filter((i) => ph.pesos[i] !== padrao.pesoHistorico.pesos[i]);
-    if (mudados.length === 1) {
-      const i = mudados[0];
-      linhas.push(`Peso de ${rotuloBloco(i, base.ultimoAno)}: ${numero(ph.pesos[i])} (padrão ${numero(padrao.pesoHistorico.pesos[i])})`);
-    } else if (mudados.length > 1) linhas.push(`Peso da época alterado em ${mudados.length} períodos`);
+    if (ph.modo === 'competicao') {
+      // Por competição: o que mudou em relação aos pesos padrão de cada uma (os estaduais começam em 1).
+      const php = padrao.pesoHistorico.pesosPorComp;
+      const mudados = Object.keys(php).flatMap((k) => php[k].map((p, i) => ({ k, i, v: ph.pesosPorComp[k][i], p })).filter((x) => x.v !== x.p));
+      if (mudados.length === 1) {
+        const { k, i, v, p } = mudados[0];
+        linhas.push(`Peso da época por competição; ${SELOS[k].nome}, ${rotuloBloco(i, base.ultimoAno)}: ${numero(v)} (padrão ${numero(p)})`);
+      } else linhas.push(mudados.length ? `Peso da época por competição, alterado em ${mudados.length} períodos` : 'Peso da época por competição');
+    } else {
+      const mudados = ph.pesos.map((v, i) => i).filter((i) => ph.pesos[i] !== padrao.pesoHistorico.pesos[i]);
+      if (mudados.length === 1) {
+        const i = mudados[0];
+        linhas.push(`Peso de ${rotuloBloco(i, base.ultimoAno)}: ${numero(ph.pesos[i])} (padrão ${numero(padrao.pesoHistorico.pesos[i])})`);
+      } else if (mudados.length > 1) linhas.push(`Peso da época alterado em ${mudados.length} períodos`);
+    }
   }
 
   const sq = cfg.sequencia;
