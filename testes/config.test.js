@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { VERSAO_CONFIG, configPadrao, mesclarConfig, codificarConfig, decodificarConfig, nomeAtualDoClube } from '../js/config.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 

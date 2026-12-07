@@ -8,10 +8,12 @@ const ler = (nome) =>
 const linhaDoAno = (csv, ano) => csv.linhas.find((l) => l.ano === String(ano));
 const clubes = (linha, coluna) => celulaParaClubes(linha[coluna]);
 
-test('brasileirão de 1959 (1ª Taça Brasil) a 2025, com duas linhas em 1967 e 1968 (Taça Brasil e Robertão)', () => {
+test('brasileirão de 1959 (1ª Taça Brasil) até a última temporada, com duas linhas em 1967 e 1968 (Taça Brasil e Robertão)', () => {
   const { linhas } = ler('brasileirao');
-  assert.equal(linhas.length, 69);
-  assert.equal(new Set(linhas.map((l) => l.ano)).size, 67);
+  const ultimo = Number(linhas.at(-1).ano);
+  assert.ok(ultimo >= 2026);
+  assert.equal(new Set(linhas.map((l) => l.ano)).size, ultimo - 1959 + 1, 'um ano por temporada, sem buracos');
+  assert.equal(linhas.length, ultimo - 1959 + 1 + 2);
   assert.equal(linhas[0].ano, '1959');
   const doAno = (ano) => linhas.filter((l) => l.ano === String(ano)).map((l) => [l.campeao, l.vice, l.terceiro, l.quarto].join(';'));
   assert.deepEqual(doAno(1959), [';Santos;Grêmio;Vasco']);
@@ -104,13 +106,13 @@ test('torcida em clubes.csv vem do Datafolha de julho de 2026', () => {
 });
 
 // Estaduais por ano (2026-12): conferidos com as tabelas de títulos por clube da Wikipédia em português, até 2025.
-test('estaduais.csv: títulos por clube até 2025, com o bloco de antes de 1959', () => {
-  const { cabecalho, linhas } = ler('estaduais');
+test('estaduais.csv: títulos por clube até 2025 (conferidos), com o bloco de antes de 1959', () => {
+  const { cabecalho, linhas: todas } = ler('estaduais');
+  const linhas = todas.filter((l) => Number(l.ano) <= 2025);
   assert.deepEqual(cabecalho, ['ano', 'campeoes']);
   const total = {};
   const antes = {};
   for (const l of linhas) {
-    assert.ok(Number(l.ano) <= 2025, `sem títulos depois de 2025 (${l.ano})`);
     for (const c of celulaParaClubes(l.campeoes)) {
       total[c] = (total[c] ?? 0) + 1;
       if (Number(l.ano) < 1959) antes[c] = (antes[c] ?? 0) + 1;
@@ -125,4 +127,16 @@ test('estaduais.csv: títulos por clube até 2025, com o bloco de antes de 1959'
   assert.ok(['Atlético-MG', 'Cruzeiro'].every((c) => celulaParaClubes(linhas.find((l) => l.ano === '1956').campeoes).includes(c)));
   // Athletico: os Paranaenses de 2023 e 2024.
   assert.ok(['2023', '2024'].every((a) => celulaParaClubes(linhas.find((l) => l.ano === a).campeoes).includes('Athletico')));
+});
+
+// Temporada 2026 (Wikipédia em português, conferida pelo autor em 2026-12-07). Mundial: a Copa Intercontinental 2026
+// termina em 16/12; a linha entra depois, se o Palmeiras for campeão.
+test('temporada 2026', () => {
+  const doAno = (arq, ano) => ler(arq).linhas.filter((l) => l.ano === String(ano));
+  assert.deepEqual(doAno('brasileirao', 2026), [{ ano: '2026', campeao: 'Flamengo', vice: 'Palmeiras', terceiro: 'Cruzeiro', quarto: 'Fluminense',
+    rebaixados_serie_b: 'Botafogo/Internacional', rebaixados_serie_c: '', fora_da_serie_a: '' }]);
+  assert.deepEqual(doAno('libertadores', 2026), [{ ano: '2026', campeao: 'Palmeiras', vice: '', semifinalistas: 'Fluminense/Flamengo' }]);
+  assert.deepEqual(doAno('copa_do_brasil', 2026), [{ ano: '2026', campeao: 'Palmeiras', vice: 'Grêmio', semifinalistas: 'Vasco/Atlético-MG' }]);
+  assert.deepEqual(doAno('sul_americana', 2026), [{ ano: '2026', campeao: '', vice: 'Atlético-MG', semifinalistas: 'Vasco' }]);
+  assert.deepEqual(doAno('estaduais', 2026), [{ ano: '2026', campeoes: 'Cruzeiro/Flamengo/Grêmio/Palmeiras' }]);
 });

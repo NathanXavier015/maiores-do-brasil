@@ -6,7 +6,7 @@ import { configPadrao } from '../js/config.js';
 import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { faixaDaPosicao, htmlTabelaPosicoes } from '../js/ui/tabelaPosicoes.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const tudo = calcularLinhaDoTempo(base, configPadrao(base));
 const medio = calcularLinhaDoTempo(base, configPadrao(base), 'todas', { de: 2003, ate: 2019 });

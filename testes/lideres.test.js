@@ -6,7 +6,7 @@ import { configPadrao } from '../js/config.js';
 import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { htmlLideres, textoSegmento } from '../js/ui/lideres.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const contar = (texto, re) => (texto.match(re) || []).length;
 

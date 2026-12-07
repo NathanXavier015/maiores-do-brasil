@@ -37,6 +37,8 @@ node testes/tela/sobre.mjs
 node testes/tela/navegacao.mjs
 ```
 
+Os testes (de unidade e de tela) usam a base congelada até 2025, em `testes/fixtures/base-2025/`, para que os números esperados não mudem a cada temporada. Só `testes/migracao.test.js` confere os dados de `dados/`, inclusive cada temporada nova.
+
 ## Estrutura
 
 - `index.html`, `sobre.html` (dados e método), `conferencia.html` (só para o autor) e `404.html`.

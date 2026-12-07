@@ -1,0 +1,14 @@
+﻿nome;sigla;torcida_milhoes;cor_primaria;cor_secundaria;escudo;estado
+Atlético-MG;CAM;4;#111111;#FFFFFF;cam.svg;MG
+Athletico;CAP;2;#C8102E;#111111;cap.svg;PR
+Botafogo;BOT;2;#111111;#FFFFFF;bot.svg;RJ
+Corinthians;COR;28;#FFFFFF;#111111;cor.png;SP
+Cruzeiro;CRU;8;#0033A0;#FFFFFF;cru.svg;MG
+Flamengo;FLA;45;#C8102E;#111111;fla.svg;RJ
+Fluminense;FLU;4;#7A1E3A;#00704A;flu.svg;RJ
+Grêmio;GRE;6;#0D80BF;#111111;gre.svg;RS
+Internacional;INT;4;#D7141A;#FFFFFF;int.svg;RS
+Palmeiras;PAL;14;#006437;#FFFFFF;pal.svg;SP
+São Paulo;SAO;12;#FFFFFF;#D7141A;sao.svg;SP
+Santos;SAN;4;#FFFFFF;#111111;san.png;SP
+Vasco;VAS;6;#111111;#FFFFFF;vas.svg;RJ

@@ -1,9 +1,38 @@
 // Apoio às verificações de tela: servidor estático local, Playwright (já instalado no ambiente) e páginas com coleta de erros.
-import { spawn, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
+// As verificações usam a base congelada até 2025 (testes/fixtures/base-2025), não dados/: a cada temporada nova os
+// dados mudam, e os números esperados aqui (totais, posições, anos) continuam valendo.
+const BASE_DOS_TESTES = fileURLToPath(new URL('../fixtures/base-2025/', import.meta.url));
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+
+// Servidor estático da raiz do projeto, com /dados/ vindo da base dos testes.
+function servir(porta) {
+  const servidor = createServer(async (req, res) => {
+    const caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const arquivo = caminho.startsWith('/dados/')
+      ? join(BASE_DOS_TESTES, normalize(caminho.slice('/dados/'.length)))
+      : join(RAIZ, normalize(caminho.endsWith('/') ? `${caminho}index.html` : caminho));
+    try {
+      const corpo = await readFile(arquivo);
+      res.writeHead(200, { 'Content-Type': TIPOS[extname(arquivo)] ?? 'application/octet-stream' });
+      res.end(corpo);
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('não encontrado');
+    }
+  });
+  servidor.listen(porta);
+  return servidor;
+}
 
 async function carregarPlaywright() {
   try {
@@ -44,7 +73,7 @@ export const linhas = (page) => page.locator('#ranking tbody tr.row');
 // Sobe o servidor na porta dada, roda cada verificação com o navegador e sai com 0 (OK) ou 1 (FALHOU).
 export async function rodar(nome, porta, verificacoes) {
   const url = `http://localhost:${porta}/index.html`;
-  const servidor = spawn('python3', ['-m', 'http.server', String(porta)], { cwd: RAIZ, stdio: 'ignore' });
+  const servidor = servir(porta);
   let codigo = 0;
   let browser;
   try {
@@ -58,7 +87,7 @@ export async function rodar(nome, porta, verificacoes) {
     codigo = 1;
   } finally {
     await browser?.close();
-    servidor.kill();
+    servidor.close();
   }
   process.exit(codigo);
 }

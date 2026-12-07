@@ -5,7 +5,7 @@ import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { configPadrao } from '../js/config.js';
 import { diferencasFormula, resumoChaves, enderecoDoSite, contextoDaVisao, linhasDoResumo, resumoDoAmigo } from '../js/imagem/resumo.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const padrao = configPadrao(base);
 const comMudanca = (mudar) => {

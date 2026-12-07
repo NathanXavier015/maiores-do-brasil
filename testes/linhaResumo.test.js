@@ -66,7 +66,7 @@ test('fatos: um líder só e período de um ano', () => {
 });
 
 test('fatos com os dados reais (toda a história, fórmula padrão)', () => {
-  const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+  const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
   const base = montarBase(textos);
   const lt = calcularLinhaDoTempo(base, configPadrao(base));
   const seg = segmentosLideres(lt);

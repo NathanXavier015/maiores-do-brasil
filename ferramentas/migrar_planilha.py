@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Conversão única da planilha do autor (.xlsx) para os CSVs do site.
 
+A planilha vai até 2025. A partir da temporada 2026 os CSVs de dados/ são atualizados à mão (COMO_ATUALIZAR.md):
+rodar este script de novo sobre dados/ apagaria as temporadas novas. Para conferir a conversão, rode numa pasta
+à parte e compare com testes/fixtures/base-2025/.
+
 Uso: python3 ferramentas/migrar_planilha.py <caminho.xlsx> <pasta_dados>
 """
 import csv

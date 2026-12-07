@@ -5,7 +5,7 @@ import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { configPadrao } from '../js/config.js';
 import { gerarEventos, calcularRanking } from '../js/calculo.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
 const ev = (cfg, filtro) => gerarEventos(base, cfg).filter(filtro);

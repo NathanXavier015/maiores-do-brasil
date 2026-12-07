@@ -8,7 +8,7 @@ import { calcularLinhaDoTempo } from '../js/linhaDoTempo.js';
 import { analisarTime } from '../js/meuTime/analise.js';
 import { renderMeuTime, fraseMomento, daComp, descricaoFormula } from '../js/ui/meuTime.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const cfg = configPadrao(base);
 const linha = calcularLinhaDoTempo(base, cfg);

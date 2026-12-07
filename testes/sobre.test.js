@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ARQUIVOS, montarBase } from '../js/dados.js';
 import { resumoSobre, textoMundiais } from '../js/sobre.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 
 test('resumo da página "Sobre os dados": período, clubes e Mundiais tirados da base', () => {

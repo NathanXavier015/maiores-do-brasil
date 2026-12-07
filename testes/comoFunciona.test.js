@@ -6,7 +6,7 @@ import { configPadrao } from '../js/config.js';
 import { calcularRanking } from '../js/calculo.js';
 import { exemploComoFunciona } from '../js/comoFunciona.js';
 
-const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('../dados/' + a, import.meta.url), 'utf8')]));
+const textos = Object.fromEntries(Object.entries(ARQUIVOS).map(([k, a]) => [k, readFileSync(new URL('./fixtures/base-2025/' + a, import.meta.url), 'utf8')]));
 const base = montarBase(textos);
 const TUDO = { competicao: 'todas', modo: 'tudo', periodo: 0 };
 const linhasDe = (cfg) => calcularRanking(base, cfg, TUDO);
